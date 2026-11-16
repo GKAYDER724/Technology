@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class ProductSeeder extends Seeder
@@ -107,78 +108,147 @@ class ProductSeeder extends Seeder
             ],
         ];
 
-        foreach ($products as $item) {
-            $product = Product::firstOrCreate(
-                [
-                    'name' => $item['name'],
-                    'category_id' => $item['category_id'],
-                ],
-                [
-                    'description' => $item['description'],
-                    'base_price' => $item['base_price'],
-                    'sale_price' => $item['sale_price'],
-                    'stock' => $item['stock'],
-                    'status' => $item['status'],
-                ]
-            );
+        DB::transaction(function () use ($products) {
+            foreach ($products as $item) {
+                // Kiểm tra SKU trước khi tạo sản phẩm.
+                $skuConflict = false;
 
-            // Thêm ảnh thư viện sản phẩm
-            foreach ($item['images'] as $index => $filename) {
-                $path = 'products/gallery/' . $filename;
+                foreach ($item['variants'] as $variant) {
+                    $existingVariant = ProductVariant::query()
+                        ->where('sku', $variant['sku'])
+                        ->first();
 
-                if (! Storage::disk('public')->exists($path)) {
-                    $this->command->warn("Không tìm thấy ảnh: {$path}");
+                    if ($existingVariant) {
+                        $sameProduct = Product::query()
+                            ->where('product_id', $existingVariant->product_id)
+                            ->where('name', $item['name'])
+                            ->where('category_id', $item['category_id'])
+                            ->exists();
+
+                        if (!$sameProduct) {
+                            $this->command->warn(
+                                "SKU {$variant['sku']} đã thuộc sản phẩm khác. Bỏ qua sản phẩm {$item['name']}."
+                            );
+
+                            $skuConflict = true;
+                            break;
+                        }
+                    }
+                }
+
+                if ($skuConflict) {
                     continue;
                 }
 
-                ProductImage::firstOrCreate(
-                    [
+                // Tìm sản phẩm hiện có.
+                $product = Product::query()
+                    ->where('name', $item['name'])
+                    ->where('category_id', $item['category_id'])
+                    ->first();
+
+                $isNewProduct = !$product;
+
+                // Chỉ tạo sản phẩm khi chưa tồn tại.
+                if ($isNewProduct) {
+                    $product = Product::create([
+                        'category_id' => $item['category_id'],
+                        'name' => $item['name'],
+                        'description' => $item['description'],
+                        'base_price' => $item['base_price'],
+                        'sale_price' => $item['sale_price'],
+                        'stock' => $item['stock'],
+                        'status' => $item['status'],
+                    ]);
+                }
+
+                // Bổ sung ảnh còn thiếu, không ghi đè ảnh hiện có.
+                $hasPrimaryImage = $product->images()
+                    ->where('is_primary', true)
+                    ->exists();
+
+                foreach ($item['images'] as $filename) {
+                    $path = 'products/gallery/' . $filename;
+
+                    if (!Storage::disk('public')->exists($path)) {
+                        $this->command->warn(
+                            "Không tìm thấy ảnh sản phẩm: {$path}"
+                        );
+                        continue;
+                    }
+
+                    $imageExists = $product->images()
+                        ->where('image', $path)
+                        ->exists();
+
+                    if ($imageExists) {
+                        continue;
+                    }
+
+                    ProductImage::create([
                         'product_id' => $product->product_id,
                         'image' => $path,
-                    ],
-                    [
-                        'is_primary' => $index === 0,
-                    ]
-                );
-            }
+                        'is_primary' => !$hasPrimaryImage,
+                    ]);
 
-            // Thêm biến thể
-            foreach ($item['variants'] as $variant) {
-                $imagePath = 'products/gallery/' . $variant['image'];
-
-                if (! Storage::disk('public')->exists($imagePath)) {
-                    $this->command->warn("Không tìm thấy ảnh biến thể: {$imagePath}");
-                    continue;
+                    $hasPrimaryImage = true;
                 }
 
-                ProductVariant::firstOrCreate(
-                    [
-                        'sku' => $variant['sku'],
-                    ],
-                    [
+                // Bổ sung biến thể còn thiếu theo SKU.
+                foreach ($item['variants'] as $variant) {
+                    $existingVariant = ProductVariant::query()
+                        ->where('sku', $variant['sku'])
+                        ->first();
+
+                    if ($existingVariant) {
+                        continue;
+                    }
+
+                    $imagePath = null;
+
+                    if (!empty($variant['image'])) {
+                        $candidatePath = 'products/gallery/' . $variant['image'];
+
+                        if (Storage::disk('public')->exists($candidatePath)) {
+                            $imagePath = $candidatePath;
+                        } else {
+                            $this->command->warn(
+                                "Không tìm thấy ảnh biến thể: {$candidatePath}. "
+                                . "Vẫn tạo biến thể không có ảnh."
+                            );
+                        }
+                    }
+
+                    ProductVariant::create([
                         'product_id' => $product->product_id,
                         'variant_name' => $variant['variant_name'],
+                        'sku' => $variant['sku'],
                         'image' => $imagePath,
                         'price' => $variant['price'],
                         'sale_price' => $variant['sale_price'],
                         'stock' => $variant['stock'],
                         'status' => $variant['status'],
-                    ]
-                );
+                    ]);
+                }
+
+                // Đồng bộ giá và tồn kho chỉ cho sản phẩm mới có biến thể.
+                if ($isNewProduct && !empty($item['variants'])) {
+                    $variants = $product->variants();
+
+                    $variantCount = $variants->count();
+
+                    if ($variantCount > 0) {
+                        $product->update([
+                            'base_price' => $variants->min('price'),
+                            'sale_price' => null,
+                            'stock' => $variants->sum('stock'),
+                        ]);
+                    }
+                }
             }
+        });
 
-            // Đồng bộ giá và tồn kho tổng từ biến thể
-            $variants = $product->variants();
-
-            if ($variants->exists()) {
-                $product->update([
-                    'base_price' => $variants->min('price'),
-                    'sale_price' => null,
-                    'stock' => $variants->sum('stock'),
-                ]);
-            }
-        }
-
-        $this->command->info('Đã hoàn thành ProductSeeder!');
+        $this->command->info(
+            'Đã hoàn thành ProductSeeder an toàn!'
+        );
     }
 }

@@ -188,7 +188,8 @@ $search = trim($request->input('search', ''));
 
         // Không tìm thấy sản phẩm thì trả về trang 404
         abort_if(!$product, 404);
-// 2. LẤY DANH SÁCH ẢNH CỦA SẢN PHẨM
+
+        // 2. LẤY DANH SÁCH ẢNH CỦA SẢN PHẨM
         // Ảnh chính được đưa lên đầu danh sách
         $productImages = DB::table('product_images')
             ->where('product_id', $product->product_id)

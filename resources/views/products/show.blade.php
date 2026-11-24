@@ -68,7 +68,11 @@
         {{-- BREADCRUMB --}}
         <nav class="pd-breadcrumb">
             <a href="{{ url('/') }}">Trang chủ</a>
+<<<<<<< HEAD
 <i class="bi bi-chevron-right"></i>
+=======
+            <i class="bi bi-chevron-right"></i>
+>>>>>>> 6225c07 (FE04_Frontend_Giỏ hàng_Hiển thị/cập nhật/xóa item, tổng tiền)
             <a href="{{ url('/products') }}">Sản phẩm</a>
             <i class="bi bi-chevron-right"></i>
             @if (!empty($product->category_name))
@@ -1127,7 +1131,8 @@ let max = Number(quantityInput.max);
                     });
 
                 });
-input.addEventListener('change', function() {
+
+                input.addEventListener('change', function() {
 
                     let quantity = parseInt(input.value) || 1;
 

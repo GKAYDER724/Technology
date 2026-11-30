@@ -346,19 +346,48 @@ if (profileForm) {
 
     if (checkoutForm) {
         checkoutForm.addEventListener('submit', function (e) {
-            e.preventDefault();
-
-            window.showToast(
-                'Đặt hàng thành công! Mã đơn: #DH-20261010-891',
-                'success'
+            const paymentMethod = checkoutForm.querySelector(
+                'input[name="payment_method"]:checked'
             );
 
-            setTimeout(() => {
-                window.location.href = '/orders/DH-20261010-891';
-            }, 1200);
+            if (!paymentMethod) {
+                e.preventDefault();
+
+                window.showToast(
+                    'Vui lòng chọn phương thức thanh toán.',
+                    'danger'
+                );
+
+                return;
+            }
+
+            if (paymentMethod.value !== 'cod') {
+                e.preventDefault();
+
+                window.showToast(
+                    'Hiện tại hệ thống chỉ hỗ trợ thanh toán COD.',
+                    'info'
+                );
+
+                return;
+            }
+
+            const submitButton = checkoutForm.querySelector(
+                'button[type="submit"], input[type="submit"]'
+            );
+
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.dataset.originalText =
+                    submitButton.textContent;
+
+                submitButton.textContent = 'Đang xử lý đơn hàng...';
+            }
+
+            // Không preventDefault().
+            // Để Laravel tiếp nhận POST /checkout và xử lý đơn hàng.
         });
     }
-
 
     // 12. Account Dropdown Menu
     const accountWrapper = document.querySelector('.et-account-wrapper');
@@ -727,6 +756,47 @@ if (profileForm) {
 
     const passwordForm = document.getElementById('profile-password-form');
 
+    if (passwordForm) {
+        passwordForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const currentPassword =
+                document.getElementById('current-password').value;
+
+            const newPassword =
+                document.getElementById('new-password').value;
+
+            const confirmPassword =
+                document.getElementById('confirm-password').value;
+
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                window.showToast('Vui lòng nhập đầy đủ thông tin.', 'danger');
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                window.showToast(
+                    'Mật khẩu mới phải có ít nhất 6 ký tự.',
+                    'danger'
+                );
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                window.showToast(
+                    'Mật khẩu xác nhận không khớp.',
+                    'danger'
+                );
+                return;
+            }
+
+            window.showToast(
+                'Giao diện đã kiểm tra thông tin. Chưa có backend đổi mật khẩu.',
+                'info'
+            );
+        });
+    }
+
     const page = document.querySelector('.et-notification-page');
 
     if (!page) return;
@@ -897,6 +967,5 @@ if (profileForm) {
             }
         });
     }
-    
 
 });

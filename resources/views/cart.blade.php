@@ -293,7 +293,7 @@
                                 (Đã bao gồm VAT 10%)
                             </p>
 
-                            <a href="{{ url('/checkout') }}" class="et-cart-checkout-btn" id="checkout-button">
+                            <a href="{{ route('cart.checkout') }}" class="et-cart-checkout-btn" id="checkout-button">
                                 Tiến Hành Đặt Hàng
                                 <i class="bi bi-arrow-right"></i>
                             </a>

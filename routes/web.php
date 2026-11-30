@@ -1,7 +1,9 @@
 <?php
+
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
@@ -103,8 +105,14 @@ Route::middleware('auth')->group(function () {
             ->name('cart.remove');
 
         // Thanh toán
-        Route::get('/checkout', [CartController::class, 'checkout'])
+        Route::get('/checkout', [CheckoutController::class, 'index'])
             ->name('cart.checkout');
+
+        Route::post('/checkout', [CheckoutController::class, 'store'])
+            ->name('checkout.store');
+
+        Route::get('/checkout/success/{order_code}', [CheckoutController::class, 'success'])
+            ->name('checkout.success');
 
         // Đơn hàng
         Route::get('/orders/{id}', [OrderController::class, 'show']);
@@ -135,12 +143,12 @@ Route::middleware('auth')->group(function () {
         ->name('logout');
     // Chat
     Route::get('/chat', [ChatController::class, 'index'])
-    ->name('chat.index');
+        ->name('chat.index');
 
     Route::post('/chat', [ChatController::class, 'store'])
-    ->name('chat.store');
+        ->name('chat.store');
     Route::get('/chat/messages', [ChatController::class, 'messages'])
-    ->name('chat.messages');
+        ->name('chat.messages');
 });
 
 Route::prefix('warranty')

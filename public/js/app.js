@@ -346,19 +346,48 @@ if (profileForm) {
 
     if (checkoutForm) {
         checkoutForm.addEventListener('submit', function (e) {
-            e.preventDefault();
-
-            window.showToast(
-                'Đặt hàng thành công! Mã đơn: #DH-20261010-891',
-                'success'
+            const paymentMethod = checkoutForm.querySelector(
+                'input[name="payment_method"]:checked'
             );
 
-            setTimeout(() => {
-                window.location.href = '/orders/DH-20261010-891';
-            }, 1200);
+            if (!paymentMethod) {
+                e.preventDefault();
+
+                window.showToast(
+                    'Vui lòng chọn phương thức thanh toán.',
+                    'danger'
+                );
+
+                return;
+            }
+
+            if (paymentMethod.value !== 'cod') {
+                e.preventDefault();
+
+                window.showToast(
+                    'Hiện tại hệ thống chỉ hỗ trợ thanh toán COD.',
+                    'info'
+                );
+
+                return;
+            }
+
+            const submitButton = checkoutForm.querySelector(
+                'button[type="submit"], input[type="submit"]'
+            );
+
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.dataset.originalText =
+                    submitButton.textContent;
+
+                submitButton.textContent = 'Đang xử lý đơn hàng...';
+            }
+
+            // Không preventDefault().
+            // Để Laravel tiếp nhận POST /checkout và xử lý đơn hàng.
         });
     }
-
 
     // 12. Account Dropdown Menu
     const accountWrapper = document.querySelector('.et-account-wrapper');

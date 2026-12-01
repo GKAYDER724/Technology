@@ -95,7 +95,7 @@ class CartController extends Controller
     }
 
     /**
-     * Thêm sản phẩm vào giỏ hàng.
+* Thêm sản phẩm vào giỏ hàng.
      */
     public function add(Request $request, $id)
     {
@@ -177,7 +177,7 @@ class CartController extends Controller
                     $itemQuery->where('variant_id', $variant->variant_id);
                 } else {
                     $itemQuery->whereNull('variant_id');
-                }
+}
 
                 $cartItem = $itemQuery->lockForUpdate()->first();
 
@@ -264,7 +264,7 @@ class CartController extends Controller
         }
 
         // Cập nhật số lượng trong cart_items
-        $item->quantity = $validated['quantity'];
+$item->quantity = $validated['quantity'];
         $item->save();
 
         return redirect()

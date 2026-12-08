@@ -13,6 +13,7 @@ use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Filament\Models\Contracts\HasName;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'role_id',
@@ -58,5 +59,34 @@ class User extends Authenticatable implements FilamentUser, HasName
     public function getFilamentName(): string
 {
     return (string) ($this->fullname ?? $this->email ?? 'Admin');
+}
+// Các đơn hàng nhân viên đang phụ trách
+public function assignedOrders(): HasMany
+{
+    return $this->hasMany(
+        Order::class,
+        'assigned_to',
+        'user_id'
+    );
+}
+
+// Lịch sử thay đổi trạng thái do người này thực hiện
+public function orderStatusChanges(): HasMany
+{
+    return $this->hasMany(
+        OrderStatusHistory::class,
+        'changed_by',
+        'user_id'
+    );
+}
+
+// Lịch sử phân công do người này thực hiện
+public function orderAssignmentsMade(): HasMany
+{
+    return $this->hasMany(
+        OrderAssignmentHistory::class,
+        'assigned_by',
+        'user_id'
+    );
 }
 }

@@ -32,12 +32,12 @@ class OrdersTable
                     ->label('Khách hàng')
                     ->searchable()
                     ->sortable()
-                    ->description(fn (Order $record) => $record->phone),
+                    ->description(fn(Order $record) => $record->phone),
 
                 TextColumn::make('total_amount')
                     ->label('Tổng tiền')
                     ->formatStateUsing(
-                        fn ($state) => number_format(
+                        fn($state) => number_format(
                             (float) $state,
                             0,
                             ',',
@@ -50,21 +50,23 @@ class OrdersTable
                 TextColumn::make('payment_method')
                     ->label('Thanh toán')
                     ->badge()
-                    ->formatStateUsing(fn ($state) => match ($state) {
+                    ->formatStateUsing(fn($state) => match (strtoupper((string) $state)) {
                         'COD' => 'COD',
                         'BANKING' => 'Chuyển khoản',
+                        'VNPAY' => 'VNPay',
                         default => $state,
                     })
-                    ->color(fn ($state) => match ($state) {
+                    ->color(fn($state) => match (strtoupper((string) $state)) {
                         'COD' => 'info',
                         'BANKING' => 'primary',
+                        'VNPAY' => 'success',
                         default => 'gray',
                     }),
 
                 TextColumn::make('status')
                     ->label('Trạng thái đơn hàng')
                     ->badge()
-                    ->formatStateUsing(fn ($state) => match ($state) {
+                    ->formatStateUsing(fn($state) => match ($state) {
                         'pending' => 'Chờ xử lý',
                         'processing' => 'Đang xử lý',
                         'shipping' => 'Đang giao hàng',
@@ -73,14 +75,43 @@ class OrdersTable
                         'cancelled' => 'Đã hủy',
                         default => $state,
                     })
-                    ->color(fn ($state) => match ($state) {
+                    ->color(fn($state) => match ($state) {
                         'pending' => 'warning',
-                        'processing' => 'info',
+'processing' => 'info',
                         'shipping' => 'primary',
                         'completed', 'delivered' => 'success',
                         'cancelled' => 'danger',
                         default => 'gray',
                     }),
+
+                TextColumn::make('cancellation_status')
+                    ->label('Yêu cầu hủy')
+                    ->state(function (Order $record): string {
+                        $cancellation = $record->cancellation
+                            ->sortByDesc('requested_at')
+                            ->first();
+
+                        return match ($cancellation?->status) {
+                            'requested' => 'Chờ Admin duyệt',
+                            'approved' => 'Đã duyệt hủy',
+                            'rejected' => 'Đã từ chối',
+                            default => 'Không có yêu cầu',
+                        };
+                    })
+                    ->badge()
+                    ->color(function (Order $record): string {
+                        $cancellation = $record->cancellation
+                            ->sortByDesc('requested_at')
+                            ->first();
+
+                        return match ($cancellation?->status) {
+                            'requested' => 'warning',
+                            'approved' => 'danger',
+                            'rejected' => 'gray',
+                            default => 'gray',
+                        };
+                    })
+                    ->visible(fn(): bool => (int) auth()->user()?->role_id === 1),
 
                 TextColumn::make('assignedStaff.fullname')
                     ->label('Nhân viên phụ trách')
@@ -110,19 +141,20 @@ class OrdersTable
                     ->options([
                         'COD' => 'Thanh toán khi nhận hàng',
                         'BANKING' => 'Chuyển khoản',
+                        'VNPAY' => 'VNPay',
                     ]),
 
                 SelectFilter::make('assigned_to')
                     ->label('Nhân viên phụ trách')
-                    ->options(
-                        fn (): array => User::query()
+->options(
+                        fn(): array => User::query()
                             ->where('role_id', 2)
                             ->orderBy('fullname')
                             ->pluck('fullname', 'user_id')
                             ->all()
                     )
                     ->visible(
-                        fn (): bool => (int) auth()->user()?->role_id === 1
+                        fn(): bool => (int) auth()->user()?->role_id === 1
                     ),
             ])
             ->recordActions([
@@ -134,8 +166,8 @@ class OrdersTable
                     ->icon('heroicon-o-hand-raised')
                     ->color('primary')
                     ->visible(
-                        fn (Order $record): bool =>
-                            (int) auth()->user()?->role_id === 2
+                        fn(Order $record): bool =>
+                        (int) auth()->user()?->role_id === 2
                             && $record->status === 'pending'
                             && $record->assigned_to === null
                     )
@@ -165,12 +197,12 @@ class OrdersTable
                     ->icon('heroicon-o-arrow-path')
                     ->color('success')
                     ->visible(
-                        fn (Order $record): bool =>
-                            in_array(
-                                (int) auth()->user()?->role_id,
-                                [1, 2],
-                                true
-                            )
+                        fn(Order $record): bool =>
+                        in_array(
+                            (int) auth()->user()?->role_id,
+                            [1, 2],
+                            true
+                        )
                             && in_array(
                                 $record->status,
                                 ['pending', 'processing'],
@@ -178,12 +210,12 @@ class OrdersTable
                             )
                             && $record->assigned_to !== null
                     )
-                    ->modalHeading('Cập nhật trạng thái đơn hàng')
+->modalHeading('Cập nhật trạng thái đơn hàng')
                     ->modalDescription(
                         'Chỉ chuyển sang Đang giao hàng khi đơn hàng đã được bàn giao thực tế cho đơn vị vận chuyển.'
                     )
                     ->modalSubmitActionLabel('Xác nhận cập nhật')
-                    ->schema(fn (Order $record): array => [
+                    ->schema(fn(Order $record): array => [
                         Select::make('new_status')
                             ->label('Trạng thái tiếp theo')
                             ->options(
@@ -231,12 +263,12 @@ class OrdersTable
                     ->label('Chi tiết')
                     ->icon('heroicon-o-eye')
                     ->visible(
-                        fn (Order $record): bool =>
-                            (int) auth()->user()?->role_id === 1
+                        fn(Order $record): bool =>
+                        (int) auth()->user()?->role_id === 1
                             || (
                                 (int) auth()->user()?->role_id === 2
                                 && (int) $record->assigned_to
-                                    === (int) auth()->user()?->user_id
+                                === (int) auth()->user()?->user_id
                             )
                     ),
             ])

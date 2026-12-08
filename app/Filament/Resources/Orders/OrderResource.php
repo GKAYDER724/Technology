@@ -37,6 +37,8 @@ class OrderResource extends Resource
     {
         $query = parent::getEloquentQuery();
 
+        $query->with('cancellation');
+        
         $user = auth()->user();
 
         if (! $user) {
@@ -104,8 +106,7 @@ class OrderResource extends Resource
     {
         return OrdersTable::configure($table);
     }
-
-    public static function infolist(Schema $schema): Schema
+public static function infolist(Schema $schema): Schema
     {
         return OrderInfolist::configure($schema);
     }

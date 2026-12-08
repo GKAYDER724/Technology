@@ -94,7 +94,7 @@ class OrderStatusService
             if (
                 (int) $user->role_id === 2
                 && (int) $order->assigned_to !== (int) $user->user_id
-            ) {
+) {
                 abort(403);
             }
 
@@ -106,7 +106,7 @@ class OrderStatusService
             $oldStatus = $order->status;
 
             if (
-                ! in_array(
+                !in_array(
                     $newStatus,
                     $allowedTransitions[$oldStatus] ?? [],
                     true
@@ -118,15 +118,29 @@ class OrderStatusService
                 ]);
             }
 
-            // Không cho xử lý hoặc giao hàng nếu chưa có người phụ trách.
+            /*
+             * Bảo vệ đơn VNPay:
+             * Chỉ cho phép xử lý/giao hàng khi thanh toán
+             * đã được IPN xác nhận thành công.
+             *
+             * Đơn COD vẫn giữ nguyên quy trình hiện tại.
+             */
             if (
-                in_array($newStatus, ['processing', 'shipping'], true)
-                && $order->assigned_to === null
+                strtoupper((string) $order->payment_method) === 'VNPAY'
+                && in_array($newStatus, ['processing', 'delivered'], true)
             ) {
-                throw ValidationException::withMessages([
-                    'new_status' =>
-                        'Đơn hàng cần có nhân viên phụ trách trước khi xử lý.',
-                ]);
+                $payment = $order->payments()
+                    ->where('payment_method', 'vnpay')
+                    ->orderByDesc('payment_id')
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$payment || $payment->status !== 'paid') {
+                    throw ValidationException::withMessages([
+                        'new_status' =>
+                            'Đơn hàng VNPay chưa được xác nhận thanh toán thành công. Không thể chuyển trạng thái.',
+                    ]);
+                }
             }
 
             OrderStatusHistory::create([

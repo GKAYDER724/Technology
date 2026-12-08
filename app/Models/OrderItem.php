@@ -13,12 +13,23 @@ class OrderItem extends Model
 
     public $timestamps = false;
 
+
+    protected $fillable = [
+        'order_id',
+        'product_id',
+        'variant_id',
+        'quantity',
+        'unit_price',
+    ];
+
+    // Thuộc đơn hàng
     protected $guarded = [];
 
     protected $casts = [
         'quantity' => 'integer',
         'unit_price' => 'decimal:2',
     ];
+
 
     public function order(): BelongsTo
     {
@@ -29,6 +40,8 @@ class OrderItem extends Model
         );
     }
 
+
+    // Sản phẩm
     public function product(): BelongsTo
     {
         return $this->belongsTo(
@@ -38,6 +51,8 @@ class OrderItem extends Model
         );
     }
 
+
+    // Biến thể
     public function variant(): BelongsTo
     {
         return $this->belongsTo(

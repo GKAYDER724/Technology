@@ -91,7 +91,7 @@ class OrderInfolist
                     ->size('lg'),
 
                 TextEntry::make('status')
-                    ->label('Trạng thái')
+->label('Trạng thái')
                     ->badge()
                     ->size('lg')
                     ->formatStateUsing(fn ($state) => self::statusLabel($state))
@@ -161,7 +161,7 @@ class OrderInfolist
 
     protected static function statusHistorySection(): Section
     {
-        return Section::make('Lịch sử xử lý đơn hàng')
+return Section::make('Lịch sử xử lý đơn hàng')
             ->description('Theo dõi các lần thay đổi trạng thái, người thực hiện và ghi chú.')
             ->icon('heroicon-o-clock')
             ->collapsible()
@@ -227,7 +227,7 @@ class OrderInfolist
                             ->placeholder('Không xác định'),
 
                         TextEntry::make('created_at')
-                            ->label('Thời gian phân công')
+->label('Thời gian phân công')
                             ->dateTime('d/m/Y H:i:s'),
                     ]),
             ]);

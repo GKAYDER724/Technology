@@ -30,6 +30,13 @@ class OrderItem extends Model
 
 
     // Thuộc đơn hàng
+    protected $guarded = [];
+
+    protected $casts = [
+        'quantity' => 'integer',
+        'unit_price' => 'decimal:2',
+    ];
+
     public function order(): BelongsTo
     {
         return $this->belongsTo(
@@ -61,3 +68,4 @@ class OrderItem extends Model
         );
     }
 }
+

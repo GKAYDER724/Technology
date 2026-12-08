@@ -94,7 +94,7 @@ class OrderStatusService
             if (
                 (int) $user->role_id === 2
                 && (int) $order->assigned_to !== (int) $user->user_id
-            ) {
+) {
                 abort(403);
             }
 

@@ -33,6 +33,7 @@ class Order extends Model
 
 
     // Người đặt hàng
+    // Khách hàng đặt đơn
     public function user(): BelongsTo
     {
         return $this->belongsTo(
@@ -42,18 +43,6 @@ class Order extends Model
         );
     }
 
-
-    // Chi tiết đơn hàng
-    public function items(): HasMany
-    {
-        return $this->hasMany(
-            OrderItem::class,
-            'order_id',
-            'order_id'
-        );
-    }
-
-
     // Yêu cầu hủy đơn
     public function cancellation(): HasMany
     {
@@ -62,5 +51,41 @@ class Order extends Model
             'order_id',
             'order_id'
         );
+    }
+
+    // Nhân viên đang phụ trách đơn hàng
+    public function assignedStaff(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_to', 'user_id');
+    }
+
+    // Các sản phẩm trong đơn hàng
+    public function items(): HasMany
+    {
+        return $this->hasMany(
+            OrderItem::class,
+            'order_id',
+            'order_id'
+        )->with(['product', 'variant']);
+    }
+
+    // Lịch sử thay đổi trạng thái
+    public function statusHistories(): HasMany
+    {
+        return $this->hasMany(
+            OrderStatusHistory::class,
+            'order_id',
+            'order_id'
+        )->orderBy('created_at');
+    }
+
+    // Lịch sử phân công nhân viên
+    public function assignmentHistories(): HasMany
+    {
+        return $this->hasMany(
+            OrderAssignmentHistory::class,
+            'order_id',
+            'order_id'
+        )->orderBy('created_at');
     }
 }

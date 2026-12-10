@@ -67,14 +67,17 @@ class OrdersTable
                     ->formatStateUsing(fn ($state) => match ($state) {
                         'pending' => 'Chờ xử lý',
                         'processing' => 'Đang xử lý',
-                        'delivered' => 'Đã giao',
+                        'shipping' => 'Đang giao hàng',
+                        'completed' => 'Hoàn thành',
+                        'delivered' => 'Đã giao (cũ)',
                         'cancelled' => 'Đã hủy',
                         default => $state,
                     })
                     ->color(fn ($state) => match ($state) {
                         'pending' => 'warning',
                         'processing' => 'info',
-                        'delivered' => 'success',
+                        'shipping' => 'primary',
+                        'completed', 'delivered' => 'success',
                         'cancelled' => 'danger',
                         default => 'gray',
                     }),
@@ -96,7 +99,9 @@ class OrdersTable
                     ->options([
                         'pending' => 'Chờ xử lý',
                         'processing' => 'Đang xử lý',
-                        'delivered' => 'Đã giao',
+                        'shipping' => 'Đang giao hàng',
+                        'completed' => 'Hoàn thành',
+                        'delivered' => 'Đã giao (cũ)',
                         'cancelled' => 'Đã hủy',
                     ]),
 
@@ -121,6 +126,40 @@ class OrdersTable
                     ),
             ])
             ->recordActions([
+                // ==========================================
+                // NHÂN VIÊN TỰ TIẾP NHẬN ĐƠN
+                // ==========================================
+                Action::make('acceptOrder')
+                    ->label('Tiếp nhận đơn')
+                    ->icon('heroicon-o-hand-raised')
+                    ->color('primary')
+                    ->visible(
+                        fn (Order $record): bool =>
+                            (int) auth()->user()?->role_id === 2
+                            && $record->status === 'pending'
+                            && $record->assigned_to === null
+                    )
+                    ->requiresConfirmation()
+                    ->modalHeading('Tiếp nhận đơn hàng')
+                    ->modalDescription(
+                        'Bạn sẽ trở thành nhân viên phụ trách đơn hàng này và trạng thái đơn sẽ chuyển sang Đang xử lý.'
+                    )
+                    ->modalSubmitActionLabel('Xác nhận tiếp nhận')
+                    ->action(function (Order $record): void {
+                        app(OrderStatusService::class)->accept($record);
+
+                        Notification::make()
+                            ->title('Tiếp nhận đơn thành công')
+                            ->body(
+                                'Đơn hàng đã được giao cho bạn và chuyển sang Đang xử lý.'
+                            )
+                            ->success()
+                            ->send();
+                    }),
+
+                // ==========================================
+                // CẬP NHẬT TRẠNG THÁI
+                // ==========================================
                 Action::make('updateStatus')
                     ->label('Cập nhật')
                     ->icon('heroicon-o-arrow-path')
@@ -128,14 +167,20 @@ class OrdersTable
                     ->visible(
                         fn (Order $record): bool =>
                             in_array(
+                                (int) auth()->user()?->role_id,
+                                [1, 2],
+                                true
+                            )
+                            && in_array(
                                 $record->status,
                                 ['pending', 'processing'],
                                 true
                             )
+                            && $record->assigned_to !== null
                     )
                     ->modalHeading('Cập nhật trạng thái đơn hàng')
                     ->modalDescription(
-                        'Xác nhận bước xử lý tiếp theo của đơn hàng.'
+                        'Chỉ chuyển sang Đang giao hàng khi đơn hàng đã được bàn giao thực tế cho đơn vị vận chuyển.'
                     )
                     ->modalSubmitActionLabel('Xác nhận cập nhật')
                     ->schema(fn (Order $record): array => [
@@ -147,7 +192,7 @@ class OrdersTable
                                         'processing' => 'Đang xử lý',
                                     ],
                                     'processing' => [
-                                        'delivered' => 'Đã giao',
+                                        'shipping' => 'Đang giao hàng',
                                     ],
                                     default => [],
                                 }
@@ -179,9 +224,21 @@ class OrdersTable
                             ->send();
                     }),
 
+                // ==========================================
+                // XEM CHI TIẾT
+                // ==========================================
                 ViewAction::make()
                     ->label('Chi tiết')
-                    ->icon('heroicon-o-eye'),
+                    ->icon('heroicon-o-eye')
+                    ->visible(
+                        fn (Order $record): bool =>
+                            (int) auth()->user()?->role_id === 1
+                            || (
+                                (int) auth()->user()?->role_id === 2
+                                && (int) $record->assigned_to
+                                    === (int) auth()->user()?->user_id
+                            )
+                    ),
             ])
             ->defaultPaginationPageOption(25);
     }

@@ -13,6 +13,7 @@ use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\WarrantyController;
 use App\Http\Controllers\GoogleController;
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\ConfirmOrderReceiptController;
 use Illuminate\Support\Facades\Route;
 
 // Trang chủ
@@ -33,14 +34,12 @@ Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:5,1')
     ->name('login.submit');
 
-
 // ================= GOOGLE LOGIN =================
 
 Route::get('/auth/google', [GoogleController::class, 'redirect'])
     ->name('google.login');
 
 Route::get('/auth/google/callback', [GoogleController::class, 'callback']);
-
 
 // ================= ĐĂNG KÝ =================
 
@@ -54,14 +53,15 @@ Route::post('/register', [AuthController::class, 'register'])
 // Các chức năng yêu cầu đăng nhập
 Route::middleware('auth')->group(function () {
 
-    // Các chức năng dành cho Customer
+    // ================= CUSTOMER =================
+
     Route::middleware('role:customer')->group(function () {
+
         // ================= QUÊN MẬT KHẨU =================
 
         Route::get('/forgot-password', function () {
             return view('auth.forgot-password');
         })->name('password.request');
-
 
         Route::post('/forgot-password', [AuthController::class, 'sendOtp'])
             ->name('password.sendOtp');
@@ -79,19 +79,19 @@ Route::middleware('auth')->group(function () {
             return view('auth.verify-otp');
         })->name('password.verifyOtp');
 
-
         Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])
             ->name('password.verifyOtp.submit');
 
         Route::get('/resend-otp', [AuthController::class, 'resendOtp'])
             ->name('password.resendOtp');
+
         // ================= ĐĂNG XUẤT =================
 
         Route::post('/logout', [AuthController::class, 'logout'])
-            ->middleware('auth')
-->name('logout');
+            ->name('logout');
 
-        // Giỏ hàng và thanh toán
+        // ================= GIỎ HÀNG =================
+
         Route::get('/cart', [CartController::class, 'index'])
             ->name('cart.index');
 
@@ -104,7 +104,8 @@ Route::middleware('auth')->group(function () {
         Route::delete('/cart/remove/{cartItemId}', [CartController::class, 'remove'])
             ->name('cart.remove');
 
-        // Thanh toán
+        // ================= THANH TOÁN =================
+
         Route::get('/checkout', [CheckoutController::class, 'index'])
             ->name('cart.checkout');
 
@@ -114,20 +115,34 @@ Route::middleware('auth')->group(function () {
         Route::get('/checkout/success/{order_code}', [CheckoutController::class, 'success'])
             ->name('checkout.success');
 
-        // Đơn hàng
-        Route::get('/orders/{id}', [OrderController::class, 'show']);
+        // ================= ĐƠN HÀNG =================
+
+        Route::get('/orders/{id}', [OrderController::class, 'show'])
+            ->name('orders.show');
+
+        // Khách hàng xác nhận đã nhận hàng
+        Route::post(
+            '/orders/{id}/confirm-received',
+            ConfirmOrderReceiptController::class
+        )
+            ->whereNumber('id')
+            ->middleware('throttle:5,1')
+            ->name('orders.confirm-received');
+
+        // ================= ĐÁNH GIÁ =================
+
         Route::get('/reviews', [ReviewController::class, 'index'])
             ->name('reviews.index');
 
-        // Gửi đánh giá sản phẩm
         Route::post('/products/{id}/reviews', [ReviewController::class, 'store'])
             ->name('products.reviews.store');
     });
 
-    // Xem hồ sơ cá nhân
+    // ================= TÀI KHOẢN =================
+
     Route::get('/account/profile', [AccountController::class, 'profile'])
         ->name('account.profile');
-    // Cập nhật hồ sơ cá nhân
+
     Route::put('/account/profile', [AccountController::class, 'update'])
         ->name('account.profile.update');
 
@@ -135,21 +150,28 @@ Route::middleware('auth')->group(function () {
     Route::put('/account/password', [AccountController::class, 'changePassword'])
         ->name('account.password.update');
 
-    // Thông báo
+    // ================= THÔNG BÁO =================
+
     Route::get('/notifications', [NotificationController::class, 'index']);
 
-    // Đăng xuất
+    // ================= ĐĂNG XUẤT =================
+
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
-    // Chat
+
+    // ================= CHAT =================
+
     Route::get('/chat', [ChatController::class, 'index'])
         ->name('chat.index');
 
     Route::post('/chat', [ChatController::class, 'store'])
         ->name('chat.store');
+
     Route::get('/chat/messages', [ChatController::class, 'messages'])
         ->name('chat.messages');
 });
+
+// ================= BẢO HÀNH =================
 
 Route::prefix('warranty')
     ->name('warranty.')

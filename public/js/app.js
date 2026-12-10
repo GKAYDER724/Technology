@@ -294,25 +294,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
-    // 8. Cancel Order Form
-    const cancelForm = document.getElementById('cancel-order-form');
-
-    if (cancelForm) {
-        cancelForm.addEventListener('submit', function (e) {
-            e.preventDefault();
-
-            window.showToast(
-                'Yêu cầu hủy đơn hàng đã được ghi nhận thành công!',
-                'success'
-            );
-
-            setTimeout(() => {
-                window.location.href = '/orders';
-            }, 1200);
-        });
-    }
-
-
     // 9. Review Form
     const reviewForm = document.getElementById('submit-review-form');
 
@@ -361,16 +342,6 @@ if (profileForm) {
                 return;
             }
 
-            if (paymentMethod.value !== 'cod') {
-                e.preventDefault();
-
-                window.showToast(
-                    'Hiện tại hệ thống chỉ hỗ trợ thanh toán COD.',
-                    'info'
-                );
-
-                return;
-            }
 
             const submitButton = checkoutForm.querySelector(
                 'button[type="submit"], input[type="submit"]'
@@ -484,11 +455,11 @@ if (profileForm) {
             const rows = getCartRows();
             const subtotal = getSubtotal();
             const discount = getDiscount(subtotal);
-            const shipping = subtotal === 0 || subtotal >= 5000000
-                ? 0
-                : 30000;
+           // Không tính phí vận chuyển
+            const shipping = 0;
 
-            const total = Math.max(0, subtotal + shipping - discount);
+            // Tổng thanh toán chỉ gồm tiền hàng trừ giảm giá
+            const total = Math.max(0, subtotal - discount);
 
             const quantity = rows.reduce((sum, row) => {
                 return sum + (
@@ -499,18 +470,11 @@ if (profileForm) {
             document.getElementById('cart-item-count').textContent = quantity;
 
             const subtotalEl = document.getElementById('cart-subtotal');
-            const shippingEl = document.getElementById('cart-shipping');
             const discountEl = document.getElementById('cart-discount');
             const totalEl = document.getElementById('cart-total');
             const checkoutBtn = document.getElementById('checkout-button');
 
             if (subtotalEl) subtotalEl.textContent = money(subtotal);
-
-            if (shippingEl) {
-                shippingEl.textContent = shipping === 0
-                    ? 'Miễn phí'
-                    : money(shipping);
-            }
 
             if (discountEl) {
                 discountEl.textContent = '-' + money(discount);
@@ -920,51 +884,6 @@ if (profileForm) {
     if (note && charCount) {
         note.addEventListener('input', function () {
             charCount.textContent = this.value.length;
-        });
-    }
-
-    // Radio selection styling is handled by CSS.
-    // Prevent duplicate form submission.
-    if (form && submitButton) {
-        form.addEventListener('submit', function (event) {
-            const selectedReason = form.querySelector(
-                'input[name="reason"]:checked'
-            );
-
-            if (!selectedReason) {
-                event.preventDefault();
-
-                if (window.showToast) {
-                    window.showToast(
-                        'Vui lòng chọn lý do hủy đơn hàng.',
-                        'danger'
-                    );
-                } else {
-                    alert('Vui lòng chọn lý do hủy đơn hàng.');
-                }
-
-                return;
-            }
-
-            // This is a frontend-only confirmation.
-            // Replace with the actual Laravel cancellation endpoint
-            // when backend processing is implemented.
-            event.preventDefault();
-
-            const confirmed = window.confirm(
-                'Bạn có chắc chắn muốn gửi yêu cầu hủy đơn hàng #ORD-20261010-891 không?'
-            );
-
-            if (!confirmed) return;
-
-            if (window.showToast) {
-                window.showToast(
-                    'Giao diện đã ghi nhận thao tác. Cần kết nối API để lưu yêu cầu hủy đơn.',
-                    'info'
-                );
-            } else {
-                alert('Cần kết nối API Laravel để xử lý yêu cầu hủy đơn.');
-            }
         });
     }
 

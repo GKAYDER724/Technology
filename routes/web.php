@@ -13,7 +13,7 @@ use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\WarrantyController;
 use App\Http\Controllers\GoogleController;
 use App\Http\Controllers\ChatController;
-use App\Http\Controllers\ConfirmOrderReceiptController;
+use App\Http\Controllers\VnPayController;
 use Illuminate\Support\Facades\Route;
 
 // Trang chủ
@@ -50,6 +50,16 @@ Route::post('/register', [AuthController::class, 'register'])
     ->middleware('throttle:5,1')
     ->name('register.submit');
 
+// ================= VNPAY =================
+
+// VNPay Return URL - trình duyệt quay về sau thanh toán
+Route::get('/payment/vnpay/return', [VnPayController::class, 'handleReturn'])
+    ->name('payment.vnpay.return');
+
+// VNPay IPN - VNPay gọi trực tiếp đến máy chủ
+Route::post('/payment/vnpay/ipn', [VnPayController::class, 'handleIpn'])
+    ->name('payment.vnpay.ipn');
+
 // Các chức năng yêu cầu đăng nhập
 Route::middleware('auth')->group(function () {
 
@@ -77,7 +87,7 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/verify-otp', function () {
             return view('auth.verify-otp');
-        })->name('password.verifyOtp');
+})->name('password.verifyOtp');
 
         Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])
             ->name('password.verifyOtp.submit');
@@ -88,6 +98,7 @@ Route::middleware('auth')->group(function () {
         // ================= ĐĂNG XUẤT =================
 
         Route::post('/logout', [AuthController::class, 'logout'])
+            ->middleware('auth')
             ->name('logout');
 
         // ================= GIỎ HÀNG =================
@@ -117,17 +128,29 @@ Route::middleware('auth')->group(function () {
 
         // ================= ĐƠN HÀNG =================
 
+        // Lịch sử đơn hàng
+        Route::get('/orders', [OrderController::class, 'index'])
+            ->name('orders.index');
+
+        // Chi tiết đơn hàng
         Route::get('/orders/{id}', [OrderController::class, 'show'])
+            ->whereNumber('id')
             ->name('orders.show');
 
-        // Khách hàng xác nhận đã nhận hàng
-        Route::post(
-            '/orders/{id}/confirm-received',
-            ConfirmOrderReceiptController::class
-        )
+        Route::post('/orders/{id}/confirm-received', [OrderController::class, 'confirmReceived'])
+            ->name('orders.confirmReceived');
+        // ================= YÊU CẦU HỦY ĐƠN HÀNG =================
+
+        // Hiển thị trang gửi yêu cầu hủy
+        Route::get('/orders/{id}/cancel', [OrderController::class, 'cancelForm'])
             ->whereNumber('id')
-            ->middleware('throttle:5,1')
-            ->name('orders.confirm-received');
+            ->name('orders.cancel');
+
+        // Gửi yêu cầu hủy đơn hàng
+        Route::post('/orders/{id}/cancel', [OrderController::class, 'submitCancellation'])
+            ->whereNumber('id')
+            ->name('orders.cancel.store');
+
 
         // ================= ĐÁNH GIÁ =================
 
@@ -140,11 +163,13 @@ Route::middleware('auth')->group(function () {
 
     // ================= TÀI KHOẢN =================
 
+    // Xem hồ sơ cá nhân
     Route::get('/account/profile', [AccountController::class, 'profile'])
         ->name('account.profile');
 
+    // Cập nhật hồ sơ cá nhân
     Route::put('/account/profile', [AccountController::class, 'update'])
-        ->name('account.profile.update');
+->name('account.profile.update');
 
     // Đổi mật khẩu
     Route::put('/account/password', [AccountController::class, 'changePassword'])

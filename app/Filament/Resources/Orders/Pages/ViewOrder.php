@@ -45,7 +45,7 @@ class ViewOrder extends ViewRecord
                 )
                 ->modalHeading('Cập nhật trạng thái đơn hàng')
                 ->modalDescription(
-                    'Chọn trạng thái tiếp theo và ghi chú quá trình xử lý nếu cần.'
+                    'Chỉ chuyển sang Đang giao hàng khi đơn hàng đã được bàn giao thực tế cho đơn vị vận chuyển.'
                 )
                 ->modalSubmitActionLabel('Xác nhận cập nhật')
                 ->schema(fn (Order $record): array => [
@@ -57,7 +57,7 @@ class ViewOrder extends ViewRecord
                                     'processing' => 'Đang xử lý',
                                 ],
                                 'processing' => [
-                                    'delivered' => 'Đã giao',
+                                    'shipping' => 'Đang giao hàng',
                                 ],
                                 default => [],
                             }

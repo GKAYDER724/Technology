@@ -3,12 +3,70 @@
 namespace App\Services;
 
 use App\Models\Order;
+use App\Models\OrderAssignmentHistory;
 use App\Models\OrderStatusHistory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class OrderStatusService
 {
+    /**
+     * Nhân viên tự tiếp nhận đơn hàng.
+     */
+    public function accept(Order $record): void
+    {
+        $user = auth()->user();
+
+        // Chỉ nhân viên mới được tự tiếp nhận đơn.
+        abort_unless(
+            $user !== null && (int) $user->role_id === 2,
+            403
+        );
+
+        DB::transaction(function () use ($record, $user): void {
+            $order = Order::query()
+                ->lockForUpdate()
+                ->findOrFail($record->getKey());
+
+            // Chỉ nhận đơn đang chờ và chưa có người phụ trách.
+            if (
+                $order->status !== 'pending'
+                || $order->assigned_to !== null
+            ) {
+                throw ValidationException::withMessages([
+                    'order' =>
+                        'Đơn hàng đã được tiếp nhận hoặc không còn ở trạng thái chờ xử lý.',
+                ]);
+            }
+
+            // Ghi lịch sử tiếp nhận.
+            OrderAssignmentHistory::create([
+                'order_id' => $order->order_id,
+                'old_assigned_to' => null,
+                'new_assigned_to' => $user->user_id,
+                'assigned_by' => $user->user_id,
+                'note' => 'Nhân viên tự tiếp nhận đơn hàng.',
+            ]);
+
+            // Ghi lịch sử chuyển trạng thái.
+            OrderStatusHistory::create([
+                'order_id' => $order->order_id,
+                'old_status' => 'pending',
+                'new_status' => 'processing',
+                'changed_by' => $user->user_id,
+                'note' => 'Nhân viên tiếp nhận và bắt đầu xử lý đơn hàng.',
+            ]);
+
+            // Cập nhật người phụ trách và trạng thái.
+            $order->assigned_to = $user->user_id;
+            $order->status = 'processing';
+            $order->save();
+        }, 3);
+    }
+
+    /**
+     * Cập nhật trạng thái đơn hàng.
+     */
     public function update(
         Order $record,
         string $newStatus,
@@ -17,7 +75,8 @@ class OrderStatusService
         $user = auth()->user();
 
         abort_unless(
-            in_array((int) $user?->role_id, [1, 2], true),
+            $user !== null
+            && in_array((int) $user->role_id, [1, 2], true),
             403
         );
 
@@ -31,7 +90,7 @@ class OrderStatusService
                 ->lockForUpdate()
                 ->findOrFail($record->getKey());
 
-            // Staff chỉ được xử lý đơn hàng được phân công.
+            // Staff chỉ được xử lý đơn được giao cho mình.
             if (
                 (int) $user->role_id === 2
                 && (int) $order->assigned_to !== (int) $user->user_id
@@ -41,7 +100,7 @@ class OrderStatusService
 
             $allowedTransitions = [
                 'pending' => ['processing'],
-                'processing' => ['delivered'],
+                'processing' => ['shipping'],
             ];
 
             $oldStatus = $order->status;

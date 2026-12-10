@@ -361,16 +361,6 @@ if (profileForm) {
                 return;
             }
 
-            if (paymentMethod.value !== 'cod') {
-                e.preventDefault();
-
-                window.showToast(
-                    'Hiện tại hệ thống chỉ hỗ trợ thanh toán COD.',
-                    'info'
-                );
-
-                return;
-            }
 
             const submitButton = checkoutForm.querySelector(
                 'button[type="submit"], input[type="submit"]'

@@ -5,11 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Payment;
+use App\Services\VnPayService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;  
+use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
 class CheckoutController extends Controller
 {
@@ -82,9 +85,9 @@ class CheckoutController extends Controller
     }
 
     /**
-     * Xử lý đặt hàng COD.
+     * Xử lý đặt hàng COD và VNPay.
      */
-    public function store(Request $request)
+    public function store(Request $request, VnPayService $vnPayService)
     {
         $validated = $request->validate([
             'receiver_name' => ['required', 'string', 'max:120'],
@@ -98,7 +101,7 @@ class CheckoutController extends Controller
             'district' => ['required', 'string', 'max:120'],
             'ward' => ['required', 'string', 'max:120'],
             'address' => ['required', 'string', 'max:250'],
-            'payment_method' => ['required', 'in:cod'],
+            'payment_method' => ['required', 'in:cod,vnpay'],
         ], [
             'receiver_name.required' => 'Vui lòng nhập tên người nhận.',
             'receiver_phone.required' => 'Vui lòng nhập số điện thoại.',
@@ -107,11 +110,31 @@ class CheckoutController extends Controller
             'district.required' => 'Vui lòng chọn quận/huyện.',
             'ward.required' => 'Vui lòng nhập phường/xã.',
             'address.required' => 'Vui lòng nhập địa chỉ cụ thể.',
-            'payment_method.in' => 'Hiện tại hệ thống chỉ hỗ trợ COD.',
+            'payment_method.in' => 'Phương thức thanh toán không hợp lệ.',
         ]);
 
+        $paymentMethod = $validated['payment_method'];
+
+        // Không tạo đơn VNPay nếu chưa có thông tin xác thực.
+        if (
+            $paymentMethod === 'vnpay' &&
+            !$vnPayService->isConfigured()
+        ) {
+            return back()
+                ->withInput()
+                ->with(
+                    'error',
+                    'VNPay chưa được cấu hình. Vui lòng chọn COD hoặc thử lại sau.'
+                );
+        }
+
         try {
-            $order = DB::transaction(function () use ($validated) {
+            $result = DB::transaction(function () use (
+                $validated,
+                $paymentMethod,
+                $request,
+                $vnPayService
+            ) {
                 $cart = Cart::where('user_id', Auth::id())
                     ->lockForUpdate()
                     ->first();
@@ -171,29 +194,32 @@ class CheckoutController extends Controller
                             : $product->stock
                     );
 
-                    if ($cartItem->quantity <= 0 || $cartItem->quantity > $stock) {
+                    $quantity = (int) $cartItem->quantity;
+
+                    if ($quantity <= 0 || $quantity > $stock) {
                         throw ValidationException::withMessages([
                             'cart' => "Sản phẩm {$product->name} không đủ tồn kho. Hiện còn {$stock} sản phẩm.",
                         ]);
                     }
 
-                    // Lấy lại giá hiện tại từ database.
+                    // Lấy giá hiện tại từ database.
                     if ($variant) {
-                        $price = $variant->sale_price > 0
-                            ? $variant->sale_price
-                            : $variant->price;
+                        $salePrice = (float) ($variant->sale_price ?? 0);
+
+                        $price = $salePrice > 0
+                            ? $salePrice
+                            : (float) $variant->price;
                     } else {
-                        $price = $product->sale_price > 0
-                            ? $product->sale_price
-                            : $product->base_price;
+                        $salePrice = (float) ($product->sale_price ?? 0);
+
+                        $price = $salePrice > 0
+                            ? $salePrice
+                            : (float) $product->base_price;
                     }
 
-                    $price = (float) $price;
-                    $quantity = (int) $cartItem->quantity;
-
-                    if ($price < 0) {
+                    if ($price <= 0) {
                         throw ValidationException::withMessages([
-                            'cart' => 'Giá sản phẩm không hợp lệ.',
+                            'cart' => "Giá sản phẩm {$product->name} không hợp lệ.",
                         ]);
                     }
 
@@ -206,15 +232,21 @@ class CheckoutController extends Controller
                         'unit_price' => $price,
                     ];
 
-                    // Trừ tồn kho theo đúng sản phẩm hoặc biến thể.
-                    if ($variant) {
-                        DB::table('product_variants')
-                            ->where('variant_id', $variant->variant_id)
-                            ->decrement('stock', $quantity);
-                    } else {
-                        DB::table('products')
-                            ->where('product_id', $product->product_id)
-                            ->decrement('stock', $quantity);
+                    /*
+                     * COD: trừ tồn kho ngay khi tạo đơn.
+                     * VNPay: chưa trừ tồn kho.
+                     * Chỉ IPN hợp lệ mới thực hiện trừ kho.
+                     */
+                    if ($paymentMethod === 'cod') {
+                        if ($variant) {
+                            DB::table('product_variants')
+                                ->where('variant_id', $variant->variant_id)
+                                ->decrement('stock', $quantity);
+                        } else {
+                            DB::table('products')
+                                ->where('product_id', $product->product_id)
+                                ->decrement('stock', $quantity);
+                        }
                     }
                 }
 
@@ -225,7 +257,7 @@ class CheckoutController extends Controller
                     $validated['city'],
                 ]);
 
-                // Sinh mã đơn hàng duy nhất.
+                // Sinh mã đơn hàng.
                 do {
                     $orderCode = 'ET' . now()->format('YmdHis')
                         . strtoupper(Str::random(5));
@@ -242,7 +274,9 @@ class CheckoutController extends Controller
                 $order->phone = $validated['receiver_phone'];
                 $order->address = $fullAddress;
                 $order->total_amount = $totalAmount;
-                $order->payment_method = 'COD';
+                $order->payment_method = $paymentMethod === 'cod'
+                    ? 'COD'
+                    : 'VNPAY';
                 $order->status = 'pending';
                 $order->created_at = now();
 
@@ -259,19 +293,60 @@ class CheckoutController extends Controller
                     ]);
                 }
 
-                // Chỉ xóa giỏ hàng sau khi đã tạo đơn thành công.
+                $payment = null;
+                $paymentUrl = null;
+
+                if ($paymentMethod === 'vnpay') {
+                    // Sinh mã giao dịch duy nhất.
+                    do {
+                        $paymentCode = 'ETPAY'
+                            . now()->format('YmdHis')
+                            . strtoupper(Str::random(8));
+                    } while (
+                        Payment::where('payment_code', $paymentCode)->exists()
+                    );
+
+                    // Tạo bản ghi thanh toán chờ xử lý.
+                    $payment = Payment::create([
+                        'order_id' => $order->order_id,
+                        'payment_code' => $paymentCode,
+                        'payment_method' => 'vnpay',
+                        'amount' => $totalAmount,
+                        'status' => 'pending',
+                    ]);
+
+                    // Tạo URL trước khi xóa giỏ hàng.
+                    // Nếu có lỗi, transaction sẽ rollback.
+                    $paymentUrl = $vnPayService->createPaymentUrl(
+                        $payment,
+                        $request,
+                        'Thanh toan don hang ' . $orderCode
+                    );
+                }
+
+                // Chỉ xóa giỏ hàng khi đã tạo đơn thành công.
                 DB::table('cart_items')
                     ->where('cart_id', $cart->cart_id)
                     ->delete();
 
-                return $order;
-            });
+                return [
+                    'order' => $order,
+                    'payment' => $payment,
+                    'payment_url' => $paymentUrl,
+                ];
+            }, 3);
 
-            return redirect()
-                ->route('checkout.success', [
-                    'order_code' => $order->order_code,
-                ])
-                ->with('success', 'Đặt hàng COD thành công!');
+            // COD: chuyển tới trang xác nhận đơn hàng.
+            if ($paymentMethod === 'cod') {
+                return redirect()
+                    ->route('checkout.success', [
+                        'order_code' => $result['order']->order_code,
+                    ])
+                    ->with('success', 'Đặt hàng COD thành công!');
+            }
+
+            // VNPay: chuyển khách tới cổng thanh toán.
+            return redirect()->away($result['payment_url']);
 
         } catch (ValidationException $e) {
             throw $e;
@@ -280,7 +355,10 @@ class CheckoutController extends Controller
 
             return back()
                 ->withInput()
-                ->with('error', 'Không thể đặt hàng lúc này. Vui lòng thử lại.');
+                ->with(
+                    'error',
+                    'Không thể đặt hàng lúc này. Vui lòng kiểm tra cấu hình và thử lại.'
+                );
         }
     }
 

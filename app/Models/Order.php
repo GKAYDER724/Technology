@@ -43,6 +43,15 @@ class Order extends Model
         );
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(
+            Payment::class,
+            'order_id',
+            'order_id'
+        );
+    }
+
     // Yêu cầu hủy đơn
     public function cancellation(): HasMany
     {

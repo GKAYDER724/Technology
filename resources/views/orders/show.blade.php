@@ -1,247 +1,246 @@
-
 @extends('layouts.app')
 
-@section('title', 'Chi Tiết Đơn Hàng - ElectroTech')
+@section('title', 'Chi tiết đơn hàng | ElectroTech')
 
 @section('content')
+    @php
+        $statusLabels = [
+            'pending' => 'Chờ xác nhận',
+            'processing' => 'Đang xử lý',
+            'confirmed' => 'Đã xác nhận',
+            'shipping' => 'Đang giao hàng',
+            'delivered' => 'Đã giao thành công',
+            'completed' => 'Đã giao thành công',
+            'cancelled' => 'Đã hủy',
+        ];
 
-<div class="order-detail-page">
-    <div class="order-container">
+        $statusClasses = [
+            'pending' => 'status-pending',
+            'processing' => 'status-processing',
+            'confirmed' => 'status-processing',
+            'shipping' => 'status-shipping',
+            'delivered' => 'status-completed',
+            'completed' => 'status-completed',
+            'cancelled' => 'status-cancelled',
+        ];
 
-        {{-- Breadcrumb --}}
-        <nav class="breadcrumb-custom" aria-label="breadcrumb">
-            <a href="/">Trang chủ</a>
-            <span>›</span>
-            <a href="{{ url('/orders') }}">Lịch sử đặt hàng</a>
-            <span>›</span>
-            <span class="current">Đơn hàng #ORD-202610-891</span>
-        </nav>
+        $status = strtolower((string) $order->status);
+        $statusText = $statusLabels[$status] ?? ucfirst($status);
+        $statusClass = $statusClasses[$status] ?? '';
 
-        {{-- Order heading --}}
-        <section class="order-card order-heading">
-            <div>
-                <h1 class="order-title">
-                    Chi Tiết Đơn Hàng #ORD-202610-891
-                    <span class="order-status">Đang giao hàng</span>
-                </h1>
+        $paymentLabels = [
+            'cod' => 'Thanh toán khi nhận hàng (COD)',
+            'vnpay' => 'VNPay',
+            'vietqr' => 'VietQR',
+        ];
 
-                <div class="order-date">
-                    Thời gian đặt hàng:
-                    <strong>08/10/2026 14:30</strong>
-                </div>
-            </div>
+        $paymentText =
+            $paymentLabels[strtolower((string) $order->payment_method)] ?? ($order->payment_method ?: 'Chưa xác định');
 
-            <a href="{{ url('/orders') }}" class="btn-order-back">
-                <i class="bi bi-arrow-left me-1"></i>
-                Danh sách đơn hàng
-            </a>
-        </section>
+        $orderDate = !empty($order->created_at)
+            ? \Illuminate\Support\Carbon::parse($order->created_at)->format('d/m/Y H:i')
+            : 'Không có thông tin ngày đặt';
 
-        {{-- Shipping progress --}}
-        <section class="order-card tracking-card">
-            <div class="tracking-title">
-                <h2 class="section-title">
-                    <i class="bi bi-truck"></i>
-                    Tiến trình vận chuyển đơn hàng
-                </h2>
-            </div>
+        $formatPrice = fn($price) => number_format((float) $price, 0, ',', '.') . '₫';
 
-            <ul class="tracking-list">
-                <li class="tracking-step">
-                    <span class="tracking-dot"></span>
-                    <div>
-                        <strong>Đặt hàng thành công</strong>
-                        <span class="tracking-description">
-                            Đơn hàng đã được tạo trên hệ thống
+        $subtotal = $items->sum(function ($item) {
+            return (float) $item->unit_price * (int) $item->quantity;
+        });
+    @endphp
+
+    <div class="order-detail-page">
+        <div class="order-container">
+
+            {{-- Breadcrumb --}}
+            <nav class="breadcrumb-custom" aria-label="breadcrumb">
+                <a href="{{ url('/') }}">Trang chủ</a>
+                <span>›</span>
+                <a href="{{ route('orders.index') }}">Lịch sử đặt hàng</a>
+                <span>›</span>
+                <span class="current">
+                    Đơn hàng #{{ $order->order_code }}
+                </span>
+            </nav>
+
+            {{-- Thông tin đơn hàng --}}
+            <section class="order-card order-heading">
+                <div>
+                    <h1 class="order-title">
+                        Chi Tiết Đơn Hàng #{{ $order->order_code }}
+
+                        <span class="order-status {{ $statusClass }}">
+                            {{ $statusText }}
                         </span>
-                    </div>
-                    <span class="tracking-time">08/10 14:30</span>
-                </li>
+                    </h1>
 
-                <li class="tracking-step">
-                    <span class="tracking-dot"></span>
-                    <div>
-                        <strong>Đã xác nhận thanh toán</strong>
-                        <span class="tracking-description">
-                            Giao dịch VietQR thành công
-                        </span>
-                    </div>
-                    <span class="tracking-time">08/10 14:35</span>
-                </li>
-
-                <li class="tracking-step">
-                    <span class="tracking-dot"></span>
-                    <div>
-                        <strong>Đã đóng gói hàng</strong>
-                        <span class="tracking-description">
-                            Kho Tân Bình hoàn tất kiểm tra và đóng kiện
-                        </span>
-                    </div>
-                    <span class="tracking-time">08/10 16:00</span>
-                </li>
-
-                <li class="tracking-step">
-                    <span class="tracking-dot"></span>
-                    <div>
-                        <strong>Đang vận chuyển</strong>
-                        <span class="tracking-description">
-                            Bưu tá Viettel Post đang trên đường giao hàng
-                        </span>
-                    </div>
-                    <span class="tracking-time">09/10 08:30</span>
-                </li>
-
-                <li class="tracking-step pending">
-                    <span class="tracking-dot"></span>
-                    <div>
-                        <strong>Giao hàng thành công</strong>
-                        <span class="tracking-description">
-                            Khách hàng ký nhận và nghiệm thu thiết bị
-                        </span>
-                    </div>
-                    <span class="tracking-time">Dự kiến 10/10</span>
-                </li>
-            </ul>
-        </section>
-
-        {{-- Products and order information --}}
-        <div class="bottom-grid">
-
-            {{-- Left: products and total --}}
-            <section class="order-card products-card">
-                <div class="card-heading">
-                    <h2 class="section-title">Sản phẩm trong đơn hàng (2)</h2>
-                </div>
-
-                {{-- Product 1 --}}
-                <div class="product-row">
-                    <img
-                        src="https://placehold.co/100x100/ffdc48/161616?text=SONY"
-                        alt="Tai nghe Sony"
-                        class="product-image"
-                    >
-
-                    <div class="product-information">
-                        <span class="product-name">
-                            Tai nghe Chống ồn đỉnh cao Sony WH-1000XM5 Hi-Res Audio
-                        </span>
-                        <div class="product-meta">Phân loại: Màu Đen Tinh Tế</div>
-                        <div class="product-meta">Đơn giá: 6.990.000₫ × 1</div>
-                    </div>
-
-                    <div class="product-price">6.990.000₫</div>
-                </div>
-
-                {{-- Product 2 --}}
-                <div class="product-row">
-                    <img
-                        src="https://placehold.co/100x100/222222/ffffff?text=LOGI"
-                        alt="Chuột Logitech"
-                        class="product-image"
-                    >
-
-                    <div class="product-information">
-                        <span class="product-name">
-                            Chuột không dây Logitech MX Master 3S For Mac / Windows
-                        </span>
-                        <div class="product-meta">Phân loại: Màu Graphite (Xám đậm)</div>
-                        <div class="product-meta">Đơn giá: 2.190.000₫ × 1</div>
-                    </div>
-
-                    <div class="product-price">2.190.000₫</div>
-                </div>
-
-                {{-- Cost breakdown --}}
-                <div class="order-costs">
-                    <div class="cost-line">
-                        <span>Tạm tính tiền hàng:</span>
-                        <strong>9.180.000₫</strong>
-                    </div>
-
-                    <div class="cost-line">
-                        <span>Phí vận chuyển:</span>
-                        <strong>Miễn phí</strong>
-                    </div>
-
-                    <div class="cost-line discount">
-                        <span>Voucher giảm giá (TECH500):</span>
-                        <strong>-500.000₫</strong>
+                    <div class="order-date">
+                        Thời gian đặt hàng:
+                        <strong>{{ $orderDate }}</strong>
                     </div>
                 </div>
 
-                <div class="total-line">
-                    <span class="total-label">Tổng thanh toán:</span>
-                    <span class="total-price">8.680.000₫</span>
+                <div class="d-flex align-items-center flex-wrap gap-2">
+
+                    {{-- Nút yêu cầu hủy đơn --}}
+                    @if (
+                        !in_array(strtolower((string) $order->status),
+                            ['delivered', 'completed', 'cancelled', 'canceled', 'returned'],
+                            true))
+                        <a href="{{ route('orders.cancel', $order->order_id) }}"
+                            class="btn btn-outline-danger rounded-3 px-3">
+                            <i class="bi bi-x-circle me-2"></i>
+                            Yêu cầu hủy đơn hàng
+                        </a>
+                    @endif
+
+                    {{-- Nút quay lại --}}
+                    <a href="{{ route('orders.index') }}" class="btn-order-back">
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Danh sách đơn hàng
+                    </a>
+
                 </div>
             </section>
 
-            {{-- Right: shipping and payment --}}
-            <aside class="right-column">
+            {{-- Trạng thái đơn hàng --}}
+            <section class="order-card tracking-card">
+                <div class="tracking-title">
+                    <h2 class="section-title">
+                        <i class="bi bi-truck"></i>
+                        Trạng thái đơn hàng
+                    </h2>
+                </div>
 
-                {{-- Shipping address --}}
-                <section class="order-card side-card">
+                <div class="tracking-list">
+                    <div class="tracking-step">
+                        <span class="tracking-dot"></span>
+                        <div>
+                            <strong>{{ $statusText }}</strong>
+                            <span class="tracking-description">
+                                Trạng thái hiện tại của đơn hàng.
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="bottom-grid">
+
+                {{-- Sản phẩm và tổng tiền --}}
+                <section class="order-card products-card">
                     <div class="card-heading">
                         <h2 class="section-title">
-                            <i class="bi bi-geo-alt"></i>
-                            Địa chỉ giao hàng
+                            Sản phẩm trong đơn hàng ({{ $items->count() }})
                         </h2>
                     </div>
 
-                    <div class="receiver-name">Nguyễn Văn Hùng</div>
+                    @forelse($items as $item)
+                        @php
+                            $image = $item->image ?? null;
 
-                    <div class="receiver-phone">
-                        <i class="bi bi-telephone"></i>
-                        0912 345 678
+                            if ($image && !\Illuminate\Support\Str::startsWith($image, ['http://', 'https://'])) {
+                                $image = asset('storage/' . ltrim($image, '/'));
+                            }
+
+                            $lineTotal = (float) $item->unit_price * (int) $item->quantity;
+                        @endphp
+
+                        <div class="product-row">
+                            <img src="{{ $image ?: asset('images/no-image.png') }}" alt="{{ $item->product_name }}"
+                                class="product-image" loading="lazy">
+
+                            <div class="product-information">
+                                <span class="product-name">
+                                    {{ $item->product_name }}
+                                </span>
+
+                                @if ($item->variant_name)
+                                    <div class="product-meta">
+                                        Phân loại: {{ $item->variant_name }}
+                                    </div>
+                                @endif
+
+                                <div class="product-meta">
+                                    Đơn giá:
+                                    {{ $formatPrice($item->unit_price) }}
+                                    × {{ $item->quantity }}
+                                </div>
+                            </div>
+
+                            <div class="product-price">
+                                {{ $formatPrice($lineTotal) }}
+                            </div>
+                        </div>
+                    @empty
+                        <p>Đơn hàng chưa có thông tin sản phẩm.</p>
+                    @endforelse
+
+                    <div class="order-costs">
+                        <div class="cost-line">
+                            <span>Tạm tính tiền hàng:</span>
+                            <strong>{{ $formatPrice($subtotal) }}</strong>
+                        </div>
                     </div>
 
-                    <div class="receiver-address">
-                        Số 45, Đường Lê Duẩn, Phường Bến Nghé,
-                        Quận 1, TP. Hồ Chí Minh
-                    </div>
-
-                    <div class="delivery-note">
-                        <strong>Ghi chú:</strong>
-                        Giao giờ hành chính, gọi trước 15 phút khi đến
+                    <div class="total-line">
+                        <span class="total-label">Tổng thanh toán:</span>
+                        <span class="total-price">
+                            {{ $formatPrice($order->total_amount) }}
+                        </span>
                     </div>
                 </section>
 
-                {{-- Payment method --}}
-                <section class="order-card side-card">
-                    <div class="card-heading">
-                        <h2 class="section-title">
-                            <i class="bi bi-credit-card"></i>
-                            Phương thức thanh toán
-                        </h2>
-                    </div>
+                {{-- Thông tin giao hàng và thanh toán --}}
+                <aside class="right-column">
 
-                    <div class="payment-line">
-                        <span class="payment-label">Hình thức:</span>
-                        <span class="payment-value">CHUYỂN KHOẢN VIETQR</span>
-                    </div>
+                    <section class="order-card side-card">
+                        <div class="card-heading">
+                            <h2 class="section-title">
+                                <i class="bi bi-geo-alt"></i>
+                                Địa chỉ giao hàng
+                            </h2>
+                        </div>
 
-                    <div class="payment-line">
-                        <span class="payment-label">Trạng thái tiền:</span>
-                        <span class="paid-badge">Đã thanh toán</span>
-                    </div>
-                </section>
+                        <div class="receiver-name">
+                            {{ $order->name }}
+                        </div>
 
-                {{-- Warranty --}}
-                <section class="order-card side-card warranty-card">
-                    <div class="warranty-title">
-                        <i class="bi bi-shield-check"></i>
-                        Bảo hành chính hãng ElectroCare
-                    </div>
+                        <div class="receiver-phone">
+                            <i class="bi bi-telephone"></i>
+                            {{ $order->phone }}
+                        </div>
 
-                    <p class="warranty-text">
-                        Tất cả sản phẩm trong đơn được bảo hành điện tử
-                        theo số điện thoại đặt hàng 0912 345 678.
-                    </p>
-                </section>
+                        <div class="receiver-address">
+                            {{ $order->address }}
+                        </div>
+                    </section>
 
-            </aside>
+                    <section class="order-card side-card">
+                        <div class="card-heading">
+                            <h2 class="section-title">
+                                <i class="bi bi-credit-card"></i>
+                                Phương thức thanh toán
+                            </h2>
+                        </div>
+
+                        <div class="payment-line">
+                            <span class="payment-label">Hình thức:</span>
+                            <span class="payment-value">
+                                {{ $paymentText }}
+                            </span>
+                        </div>
+
+                        <div class="payment-line">
+                            <span class="payment-label">Trạng thái đơn:</span>
+                            <span class="payment-value">
+                                {{ $statusText }}
+                            </span>
+                        </div>
+                    </section>
+
+                </aside>
+            </div>
+
         </div>
-
     </div>
-</div>
-
 @endsection

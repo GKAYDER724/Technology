@@ -11,76 +11,76 @@ class HomeController extends Controller
     {
         /*
         |--------------------------------------------------------------------------
-        | 1. HÀM XỬ LÝ ĐƯỜNG DẪN HÌNH ẢNH
+        | 1. HÀM XỬ LÝ ĐƯỜNG DẪN ẢNH
         |--------------------------------------------------------------------------
         */
 
         $resolveProductImage = function ($image) {
             $defaultImage = asset('images/no-image.png');
 
-            // Không có đường dẫn ảnh
             if (empty($image)) {
                 return $defaultImage;
             }
 
-            // Ảnh Cloudinary hoặc URL bên ngoài
-            // Sử dụng trực tiếp URL lưu trong database
+            // Ưu tiên URL Cloudinary hoặc URL ảnh đầy đủ.
             if (filter_var($image, FILTER_VALIDATE_URL)) {
                 return $image;
             }
 
-            // Chuẩn hóa đường dẫn ảnh local
+            // Chuẩn hóa đường dẫn.
             $path = str_replace('\\', '/', trim($image));
             $path = ltrim($path, '/');
 
-            // Loại bỏ tiền tố storage/ nếu đã có
+            // Bỏ tiền tố storage/ nếu đã có.
             if (str_starts_with($path, 'storage/')) {
-                $path = substr($path, strlen('storage/'));
+                $path = substr($path, 8);
             }
 
-            // Kiểm tra ảnh trong storage/app/public
+            // Bỏ tiền tố public/ nếu có.
+            if (str_starts_with($path, 'public/')) {
+                $path = substr($path, 7);
+            }
+
+            // Kiểm tra storage/app/public.
             if (Storage::disk('public')->exists($path)) {
                 return asset('storage/' . $path);
             }
 
-            // Kiểm tra ảnh trong thư mục public
+            // Kiểm tra trực tiếp trong public.
             if (file_exists(public_path($path))) {
                 return asset($path);
             }
 
-            // Kiểm tra ảnh trong public/storage
+            // Kiểm tra public/storage.
             if (file_exists(public_path('storage/' . $path))) {
                 return asset('storage/' . $path);
             }
 
-            // Không tìm thấy ảnh
             return $defaultImage;
         };
 
 
         /*
         |--------------------------------------------------------------------------
-        | 2. LẤY DANH MỤC ĐANG HOẠT ĐỘNG
+        | 2. DANH MỤC ĐANG HOẠT ĐỘNG
         |--------------------------------------------------------------------------
         */
 
         $categories = DB::table('categories')
             ->where('status', 'active')
+            ->orderBy('category_id')
             ->get();
 
 
         /*
         |--------------------------------------------------------------------------
-        | 3. TRUY VẤN ẢNH ĐẠI DIỆN SẢN PHẨM
+        | 3. TRUY VẤN ẢNH SẢN PHẨM
         |--------------------------------------------------------------------------
         |
-        | Ưu tiên:
-        | 1. Ảnh Cloudinary.
-        | 2. Ảnh local có is_primary = 1.
-        | 3. Ảnh mới nhất theo image_id.
-        |
-        | Sử dụng truy vấn con để tránh nhân bản sản phẩm
-        | khi một sản phẩm có nhiều hình ảnh.
+        | Thứ tự ưu tiên:
+        | - Ảnh Cloudinary.
+        | - Ảnh chính is_primary = 1.
+        | - image_id mới nhất.
         |
         */
 
@@ -100,11 +100,11 @@ class HomeController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | 4. THỐNG KÊ SẢN PHẨM ĐÃ BÁN THÀNH CÔNG
+        | 4. THỐNG KÊ SẢN PHẨM ĐÃ BÁN
         |--------------------------------------------------------------------------
         |
-        | Chỉ tính đơn hàng có trạng thái delivered.
-        | Không tạo thêm bảng thống kê bán hàng.
+        | Chỉ tính đơn hàng đã giao thành công.
+        | Không loại bỏ sản phẩm chưa có đơn hàng.
         |
         */
 
@@ -121,62 +121,40 @@ class HomeController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | 5. TRUY VẤN SẢN PHẨM BÁN CHẠY
+        | 5. LẤY TOÀN BỘ SẢN PHẨM ĐANG KINH DOANH
         |--------------------------------------------------------------------------
+        |
+        | LEFT JOIN giúp sản phẩm chưa có đơn hàng vẫn được hiển thị.
+        | COALESCE chuyển số lượng bán NULL thành 0.
+        | Ưu tiên sản phẩm bán được nhiều trước.
+        | Mỗi trang hiển thị 8 sản phẩm.
+        |
         */
 
-        $bestSellingQuery = DB::table('products as p')
-            ->joinSub($sales, 'sales', function ($join) {
+        $products = DB::table('products as p')
+            ->leftJoinSub($sales, 'sales', function ($join) {
                 $join->on('p.product_id', '=', 'sales.product_id');
             })
             ->where('p.status', 'active')
             ->select(
                 'p.*',
-                'sales.total_sold',
-                'sales.total_revenue'
+                DB::raw('COALESCE(sales.total_sold, 0) AS total_sold'),
+                DB::raw('COALESCE(sales.total_revenue, 0) AS total_revenue')
             )
             ->selectSub(clone $productImageQuery, 'product_image')
-            ->orderByDesc('sales.total_sold')
-            ->orderByDesc('p.product_id');
+            ->orderByRaw('COALESCE(sales.total_sold, 0) DESC')
+            ->orderByDesc('p.product_id')
+            ->paginate(8)
+            ->withQueryString();
 
 
         /*
         |--------------------------------------------------------------------------
-        | 6. PHÂN TRANG SẢN PHẨM TRANG HOME
-        |--------------------------------------------------------------------------
-        |
-        | Mỗi trang hiển thị 8 sản phẩm.
-        | Nếu chưa có sản phẩm bán thành công thì hiển thị
-        | toàn bộ sản phẩm đang hoạt động theo thứ tự mới nhất.
-        |
-        */
-
-        if ($bestSellingQuery->exists()) {
-
-            $products = $bestSellingQuery
-                ->paginate(8)
-                ->withQueryString();
-
-        } else {
-
-            $products = DB::table('products as p')
-                ->where('p.status', 'active')
-                ->select('p.*')
-                ->selectSub(clone $productImageQuery, 'product_image')
-                ->orderByDesc('p.product_id')
-                ->paginate(8)
-                ->withQueryString();
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | 7. XỬ LÝ HÌNH ẢNH SẢN PHẨM
+        | 6. XỬ LÝ ẢNH SẢN PHẨM TRANG CHỦ
         |--------------------------------------------------------------------------
         */
 
         $products->through(function ($product) use ($resolveProductImage) {
-
             $product->image_url = $resolveProductImage(
                 $product->product_image
             );
@@ -187,13 +165,14 @@ class HomeController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | 8. LẤY SẢN PHẨM FLASH SALE
+        | 7. LẤY SẢN PHẨM FLASH SALE
         |--------------------------------------------------------------------------
         |
         | Điều kiện:
-        | - Sản phẩm đang hoạt động.
-        | - Có giá khuyến mãi.
-        | - Giá khuyến mãi nhỏ hơn giá gốc.
+        | - Sản phẩm đang kinh doanh.
+        | - Có giá khuyến mãi lớn hơn 0.
+        | - Giá gốc lớn hơn 0.
+        | - Giá khuyến mãi thấp hơn giá gốc.
         |
         */
 
@@ -211,12 +190,11 @@ class HomeController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | 9. XỬ LÝ HÌNH ẢNH FLASH SALE
+        | 8. XỬ LÝ ẢNH FLASH SALE
         |--------------------------------------------------------------------------
         */
 
         $flashSaleProducts->transform(function ($product) use ($resolveProductImage) {
-
             $product->image_url = $resolveProductImage(
                 $product->product_image
             );
@@ -227,7 +205,7 @@ class HomeController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | 10. TRẢ DỮ LIỆU VỀ TRANG HOME
+        | 9. TRẢ DỮ LIỆU VỀ TRANG CHỦ
         |--------------------------------------------------------------------------
         */
 

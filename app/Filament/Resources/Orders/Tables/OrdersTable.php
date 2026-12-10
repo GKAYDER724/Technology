@@ -50,14 +50,16 @@ class OrdersTable
                 TextColumn::make('payment_method')
                     ->label('Thanh toán')
                     ->badge()
-                    ->formatStateUsing(fn ($state) => match ($state) {
+                    ->formatStateUsing(fn ($state) => match (strtoupper((string) $state)) {
                         'COD' => 'COD',
                         'BANKING' => 'Chuyển khoản',
+                        'VNPAY' => 'VNPay',
                         default => $state,
                     })
-                    ->color(fn ($state) => match ($state) {
+                    ->color(fn ($state) => match (strtoupper((string) $state)) {
                         'COD' => 'info',
                         'BANKING' => 'primary',
+                        'VNPAY' => 'success',
                         default => 'gray',
                     }),
 
@@ -105,6 +107,7 @@ class OrdersTable
                     ->options([
                         'COD' => 'Thanh toán khi nhận hàng',
                         'BANKING' => 'Chuyển khoản',
+                        'VNPAY' => 'VNPay',
                     ]),
 
                 SelectFilter::make('assigned_to')

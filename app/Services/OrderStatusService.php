@@ -47,7 +47,7 @@ class OrderStatusService
             $oldStatus = $order->status;
 
             if (
-                ! in_array(
+                !in_array(
                     $newStatus,
                     $allowedTransitions[$oldStatus] ?? [],
                     true
@@ -57,6 +57,31 @@ class OrderStatusService
                     'new_status' =>
                         'Trạng thái không hợp lệ hoặc đơn hàng đã được cập nhật trước đó.',
                 ]);
+            }
+
+            /*
+             * Bảo vệ đơn VNPay:
+             * Chỉ cho phép xử lý/giao hàng khi thanh toán
+             * đã được IPN xác nhận thành công.
+             *
+             * Đơn COD vẫn giữ nguyên quy trình hiện tại.
+             */
+            if (
+                strtoupper((string) $order->payment_method) === 'VNPAY'
+                && in_array($newStatus, ['processing', 'delivered'], true)
+            ) {
+                $payment = $order->payments()
+                    ->where('payment_method', 'vnpay')
+                    ->orderByDesc('payment_id')
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$payment || $payment->status !== 'paid') {
+                    throw ValidationException::withMessages([
+                        'new_status' =>
+                            'Đơn hàng VNPay chưa được xác nhận thanh toán thành công. Không thể chuyển trạng thái.',
+                    ]);
+                }
             }
 
             OrderStatusHistory::create([

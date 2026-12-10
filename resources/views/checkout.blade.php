@@ -3,6 +3,7 @@
 @section('title', 'Thanh Toán Đơn Hàng - ElectroTech')
 
 @section('content')
+
     <div class="checkout-page">
 
         {{-- Breadcrumb --}}
@@ -90,6 +91,7 @@
                                 <label>Email tài khoản</label>
 
                                 <input type="email" value="{{ $user['email'] ?? '' }}" autocomplete="email" readonly>
+
                                 <small class="text-muted">
                                     Email chỉ hiển thị từ tài khoản, chưa được lưu vào đơn hàng.
                                 </small>
@@ -171,7 +173,10 @@
 
                         <div class="checkout-payment-list">
 
-                            <label class="checkout-payment-option selected">
+                            {{-- THANH TOÁN COD --}}
+                            <label
+                                class="checkout-payment-option
+                                {{ old('payment_method', 'cod') === 'cod' ? 'selected' : '' }}">
 
                                 <input type="radio" name="payment_method" value="cod"
                                     {{ old('payment_method', 'cod') === 'cod' ? 'checked' : '' }} required>
@@ -195,10 +200,38 @@
 
                             </label>
 
+                            {{-- THANH TOÁN VNPAY --}}
+                            <label
+                                class="checkout-payment-option
+                                {{ old('payment_method') === 'vnpay' ? 'selected' : '' }}">
+
+                                <input type="radio" name="payment_method" value="vnpay"
+                                    {{ old('payment_method') === 'vnpay' ? 'checked' : '' }}>
+
+                                <span class="checkout-payment-icon" style="color:#0066b3">
+                                    <i class="bi bi-qr-code-scan"></i>
+                                </span>
+
+                                <div class="checkout-payment-content">
+
+                                    <div class="checkout-payment-name">
+                                        Thanh toán trực tuyến qua VNPay
+                                    </div>
+
+                                    <div class="checkout-payment-desc">
+                                        Chuyển đến cổng thanh toán VNPay để thanh toán
+                                        bằng ứng dụng ngân hàng hoặc phương thức được hỗ trợ.
+                                    </div>
+
+                                </div>
+
+                            </label>
+
                             <div class="alert alert-info mt-3 mb-0">
                                 <i class="bi bi-info-circle"></i>
-                                Hiện tại ElectroTech đang hỗ trợ thanh toán COD.
-                                Thanh toán trực tuyến sẽ được tích hợp ở giai đoạn tiếp theo.
+                                Khi chọn VNPay, bạn sẽ được chuyển đến cổng thanh toán
+                                để hoàn tất giao dịch. Hệ thống xác minh kết quả thanh toán
+                                thông qua thông báo IPN từ VNPay.
                             </div>
 
                         </div>
@@ -219,7 +252,6 @@
                         </div>
 
                         <div>
-
 
                             @forelse($cartItems as $item)
                                 <div class="checkout-product">
@@ -259,7 +291,9 @@
                                     </div>
 
                                 </div>
+
                             @empty
+
                                 <div style="padding:12px 0;color:#8090a8">
                                     Giỏ hàng hiện chưa có sản phẩm.
 
@@ -268,7 +302,6 @@
                                     </a>
                                 </div>
                             @endforelse
-
 
                         </div>
 
@@ -308,9 +341,16 @@
 
                         </div>
 
-                        <button type="submit" class="checkout-submit" {{ empty($cart['items']) ? 'disabled' : '' }}>
+                        {{-- NÚT XÁC NHẬN --}}
+                        <button type="submit" id="checkout-submit-button" class="checkout-submit"
+                            {{ empty($cart['items']) ? 'disabled' : '' }}>
+
                             <i class="bi bi-lock"></i>
-                            Xác Nhận Đặt Hàng COD
+
+                            <span id="checkout-submit-text">
+                                {{ old('payment_method', 'cod') === 'vnpay' ? 'Thanh Toán Qua VNPay' : 'Xác Nhận Đặt Hàng COD' }}
+                            </span>
+
                         </button>
 
                         <div class="checkout-terms">
@@ -352,4 +392,56 @@
         </form>
 
     </div>
+
 @endsection
+
+{{-- Cập nhật giao diện theo phương thức thanh toán --}}
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+
+            const paymentInputs = document.querySelectorAll(
+                'input[name="payment_method"]'
+            );
+
+            const submitText = document.getElementById(
+                'checkout-submit-text'
+            );
+
+            function updatePaymentUI() {
+
+                paymentInputs.forEach(function(input) {
+
+                    const label = input.closest('.checkout-payment-option');
+
+                    if (label) {
+                        label.classList.toggle('selected', input.checked);
+                    }
+
+                });
+
+                const selected = document.querySelector(
+                    'input[name="payment_method"]:checked'
+                );
+
+                if (!selected || !submitText) {
+                    return;
+                }
+
+                if (selected.value === 'vnpay') {
+                    submitText.textContent = 'Thanh Toán Qua VNPay';
+                } else {
+                    submitText.textContent = 'Xác Nhận Đặt Hàng COD';
+                }
+
+            }
+
+            paymentInputs.forEach(function(input) {
+                input.addEventListener('change', updatePaymentUI);
+            });
+
+            updatePaymentUI();
+
+        });
+    </script>
+@endpush

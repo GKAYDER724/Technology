@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Tất cả sản phẩm | ElectroTech Vietnam')
@@ -26,9 +27,7 @@
 
             <form class="catalog-search" method="GET" action="{{ url('/products') }}">
                 <input type="hidden" name="category" value="{{ $selectedCategory }}">
-
                 <input type="hidden" name="price" value="{{ $selectedPrice }}">
-
                 <input type="hidden" name="sort" value="{{ $sort }}">
 
                 @if ($inStockOnly)
@@ -37,8 +36,13 @@
 
                 <i class="bi bi-search"></i>
 
-                <input type="text" name="search" value="{{ $search }}" placeholder="Tìm theo tên sản phẩm..."
-                    aria-label="Tìm sản phẩm">
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ $search }}"
+                    placeholder="Tìm theo tên sản phẩm..."
+                    aria-label="Tìm sản phẩm"
+                >
 
                 <button type="submit" aria-label="Tìm kiếm">
                     <i class="bi bi-arrow-right"></i>
@@ -55,7 +59,6 @@
                 <form method="GET" action="{{ url('/products') }}" id="catalog-filter-form">
 
                     <input type="hidden" name="search" value="{{ $search }}">
-
                     <input type="hidden" name="sort" value="{{ $sort }}">
 
                     {{-- TIÊU ĐỀ BỘ LỌC --}}
@@ -79,8 +82,13 @@
                         {{-- TẤT CẢ SẢN PHẨM --}}
                         <label class="filter-option {{ $selectedCategory === 'all' ? 'selected' : '' }}">
 
-                            <input type="radio" name="category" value="all"
-                                {{ $selectedCategory === 'all' ? 'checked' : '' }} onchange="this.form.submit()">
+                            <input
+                                type="radio"
+                                name="category"
+                                value="all"
+                                {{ $selectedCategory === 'all' ? 'checked' : '' }}
+                                onchange="this.form.submit()"
+                            >
 
                             <span>Tất cả sản phẩm</span>
 
@@ -108,8 +116,13 @@
                         @foreach ($priceRanges as $value => $label)
                             <label class="filter-option {{ $selectedPrice === $value ? 'selected' : '' }}">
 
-                                <input type="radio" name="price" value="{{ $value }}"
-                                    {{ $selectedPrice === $value ? 'checked' : '' }} onchange="this.form.submit()">
+                                <input
+                                    type="radio"
+                                    name="price"
+                                    value="{{ $value }}"
+                                    {{ $selectedPrice === $value ? 'checked' : '' }}
+                                    onchange="this.form.submit()"
+                                >
 
                                 <span>{{ $label }}</span>
 
@@ -126,8 +139,13 @@
                     <div class="filter-stock">
 
                         <label>
-                            <input type="checkbox" name="in_stock" value="1" {{ $inStockOnly ? 'checked' : '' }}
-                                onchange="this.form.submit()">
+                            <input
+                                type="checkbox"
+                                name="in_stock"
+                                value="1"
+                                {{ $inStockOnly ? 'checked' : '' }}
+                                onchange="this.form.submit()"
+                            >
 
                             <span>Chỉ hiện sản phẩm còn hàng</span>
                         </label>
@@ -160,11 +178,13 @@
                         @endphp
 
                         @foreach ($sortOptions as $value => $label)
-                            <a href="{{ request()->fullUrlWithQuery([
-                                'sort' => $value,
-                                'page' => null,
-                            ]) }}"
-                                class="sort-link {{ $sort === $value ? 'active' : '' }}">
+                            <a
+                                href="{{ request()->fullUrlWithQuery([
+                                    'sort' => $value,
+                                    'page' => null,
+                                ]) }}"
+                                class="sort-link {{ $sort === $value ? 'active' : '' }}"
+                            >
                                 {{ $label }}
                             </a>
                         @endforeach
@@ -179,33 +199,67 @@
                     <div class="catalog-product-grid">
 
                         @foreach ($products as $product)
+
                             @php
-                                // Giá bán thực tế
+                                // GIÁ BÁN THỰC TẾ
                                 $sellingPrice =
                                     $product->sale_price !== null && $product->sale_price > 0
                                         ? $product->sale_price
                                         : $product->base_price;
 
-                                // Tính phần trăm giảm giá
+                                // TÍNH PHẦN TRĂM GIẢM GIÁ
                                 $discount =
                                     $product->base_price > 0 &&
                                     $product->sale_price !== null &&
                                     $product->sale_price > 0 &&
                                     $product->sale_price < $product->base_price
                                         ? round(
-                                            (($product->base_price - $product->sale_price) / $product->base_price) *
-                                                100,
+                                            (($product->base_price - $product->sale_price) / $product->base_price) * 100
                                         )
                                         : 0;
+
+                                // XỬ LÝ ĐƯỜNG DẪN ẢNH
+                                $imagePath = trim((string) ($product->product_image ?? ''));
+
+                                if ($imagePath !== '') {
+
+                                    // ẢNH TỪ URL BÊN NGOÀI
+                                    if (preg_match('/^(https?:)?\/\//i', $imagePath)) {
+                                        $imageUrl = $imagePath;
+                                    } else {
+                                        // Chuẩn hóa dấu phân cách
+                                        $imagePath = str_replace('\\', '/', $imagePath);
+                                        $imagePath = ltrim($imagePath, '/');
+
+                                        // Loại bỏ tiền tố không cần thiết
+                                        $imagePath = preg_replace(
+                                            '/^(public\/)?storage\//i',
+                                            '',
+                                            $imagePath
+                                        );
+
+                                        $imageUrl = asset('storage/' . $imagePath);
+                                    }
+
+                                } else {
+                                    $imageUrl = asset('images/no-image.png');
+                                }
                             @endphp
 
                             <article class="catalog-product-card">
 
                                 {{-- ẢNH SẢN PHẨM --}}
-                                <a href="{{ route('products.show', $product->product_id) }}" class="catalog-product-image">
+                                <a
+                                    href="{{ route('products.show', $product->product_id) }}"
+                                    class="catalog-product-image"
+                                >
 
-                                    <img src="{{ $product->product_image ? asset('storage/' . $product->product_image) : asset('images/no-image.png') }}"
-                                        alt="{{ $product->name }}" loading="{{ $loop->index < 6 ? 'eager' : 'lazy' }}">
+                                    <img
+                                        src="{{ $imageUrl }}"
+                                        alt="{{ $product->name }}"
+                                        loading="{{ $loop->index < 6 ? 'eager' : 'lazy' }}"
+                                        onerror="this.onerror=null;this.src='{{ asset('images/no-image.png') }}';"
+                                    >
 
                                     {{-- NHÃN GIẢM GIÁ --}}
                                     @if ($discount > 0)
@@ -221,16 +275,16 @@
 
                                     {{-- DANH MỤC --}}
                                     <div class="catalog-product-meta">
-
                                         <span>
                                             {{ $product->category_name ?? 'Sản phẩm' }}
                                         </span>
-
                                     </div>
 
                                     {{-- TÊN SẢN PHẨM --}}
-                                    <a href="{{ route('products.show', $product->product_id) }}"
-                                        class="catalog-product-name">
+                                    <a
+                                        href="{{ route('products.show', $product->product_id) }}"
+                                        class="catalog-product-name"
+                                    >
                                         {{ $product->name }}
                                     </a>
 
@@ -274,32 +328,44 @@
                                         <div class="catalog-action-buttons">
 
                                             {{-- CHI TIẾT --}}
-                                            <a href="{{ route('products.show', $product->product_id) }}"
-                                                class="catalog-detail-btn">
+                                            <a
+                                                href="{{ route('products.show', $product->product_id) }}"
+                                                class="catalog-detail-btn"
+                                            >
                                                 Chi tiết
                                             </a>
 
                                             {{-- THÊM GIỎ HÀNG --}}
                                             @if ($product->stock > 0)
+
                                                 @auth
-                                                    <form method="POST"
-                                                        action="{{ route('cart.add', $product->product_id) }}">
+                                                    <form
+                                                        method="POST"
+                                                        action="{{ route('cart.add', $product->product_id) }}"
+                                                    >
                                                         @csrf
 
                                                         <input type="hidden" name="quantity" value="1">
 
-                                                        <button type="submit" class="catalog-cart-btn"
-                                                            aria-label="Thêm vào giỏ hàng">
+                                                        <button
+                                                            type="submit"
+                                                            class="catalog-cart-btn"
+                                                            aria-label="Thêm vào giỏ hàng"
+                                                        >
                                                             <i class="bi bi-cart3"></i>
                                                         </button>
                                                     </form>
                                                 @else
-                                                    <button type="button" class="catalog-cart-btn"
+                                                    <button
+                                                        type="button"
+                                                        class="catalog-cart-btn"
                                                         aria-label="Đăng nhập để thêm vào giỏ hàng"
-                                                        onclick="requireLoginToCart()">
+                                                        onclick="requireLoginToCart()"
+                                                    >
                                                         <i class="bi bi-cart3"></i>
                                                     </button>
                                                 @endauth
+
                                             @endif
 
                                         </div>
@@ -309,6 +375,7 @@
                                 </div>
 
                             </article>
+
                         @endforeach
 
                     </div>
@@ -317,7 +384,9 @@
                     <div class="catalog-pagination">
                         {{ $products->links() }}
                     </div>
+
                 @else
+
                     {{-- KHÔNG TÌM THẤY SẢN PHẨM --}}
                     <div class="catalog-empty">
 
@@ -343,16 +412,21 @@
 
     </div>
 
+    {{-- XỬ LÝ ĐÓNG/MỞ DANH MỤC --}}
     <script>
         document.addEventListener('click', function(event) {
 
             const toggle = event.target.closest('.category-toggle');
 
-            if (!toggle) return;
+            if (!toggle) {
+                return;
+            }
 
             const node = toggle.closest('.category-node');
 
-            if (!node) return;
+            if (!node) {
+                return;
+            }
 
             node.classList.toggle('is-open');
 
@@ -367,9 +441,12 @@
 
         });
     </script>
+
+    {{-- YÊU CẦU ĐĂNG NHẬP KHI THÊM GIỎ HÀNG --}}
     @guest
         <script>
             function requireLoginToCart() {
+
                 const confirmLogin = confirm(
                     'Bạn cần đăng nhập tài khoản để thêm sản phẩm vào giỏ hàng. Bạn có muốn đăng nhập ngay không?'
                 );
@@ -377,7 +454,9 @@
                 if (confirmLogin) {
                     window.location.href = "{{ route('login') }}";
                 }
+
             }
         </script>
     @endguest
+
 @endsection

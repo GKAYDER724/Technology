@@ -42,4 +42,16 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
 
+    'vnpay' => [
+        'tmn_code' => env('VNPAY_TMN_CODE'),
+        'hash_secret' => env('VNPAY_HASH_SECRET'),
+        'url' => env('VNPAY_URL'),
+        'return_url' => env('VNPAY_RETURN_URL'),
+        'ipn_url' => env('VNPAY_IPN_URL'),
+        'version' => env('VNPAY_VERSION', '2.1.0'),
+        'command' => env('VNPAY_COMMAND', 'pay'),
+        'currency' => env('VNPAY_CURRENCY', 'VND'),
+        'locale' => env('VNPAY_LOCALE', 'vn'),
+    ],
+
 ];

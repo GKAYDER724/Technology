@@ -64,7 +64,8 @@ Route::post('/payment/vnpay/ipn', [VnPayController::class, 'handleIpn'])
 // Các chức năng yêu cầu đăng nhập
 Route::middleware('auth')->group(function () {
 
-    // Các chức năng dành cho Customer
+    // ================= CUSTOMER =================
+
     Route::middleware('role:customer')->group(function () {
 
         // ================= QUÊN MẬT KHẨU =================
@@ -178,7 +179,8 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/notifications', [NotificationController::class, 'index']);
 
-    // Đăng xuất
+    // ================= ĐĂNG XUẤT =================
+
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 

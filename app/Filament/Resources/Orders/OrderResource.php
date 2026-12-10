@@ -48,12 +48,22 @@ class OrderResource extends Resource
             return $query;
         }
 
-        // Staff chỉ được xem đơn được giao cho mình.
+        // Staff xem:
+        // - Đơn pending chưa có người phụ trách.
+        // - Đơn đã được phân công cho chính mình.
         if ((int) $user->role_id === 2) {
-            return $query->where(
-                'assigned_to',
-                $user->getKey()
-            );
+            return $query->where(function (Builder $query) use ($user) {
+                $query
+                    ->where(function (Builder $subQuery) {
+                        $subQuery
+                            ->whereNull('assigned_to')
+                            ->where('status', 'pending');
+                    })
+                    ->orWhere(
+                        'assigned_to',
+                        $user->user_id
+                    );
+            });
         }
 
         return $query->whereRaw('1 = 0');
@@ -80,8 +90,9 @@ class OrderResource extends Resource
             return true;
         }
 
+        // Staff chỉ xem chi tiết đơn đã được giao cho mình.
         return (int) $user->role_id === 2
-            && (int) $record->assigned_to === (int) $user->getKey();
+            && (int) $record->assigned_to === (int) $user->user_id;
     }
 
     public static function canCreate(): bool

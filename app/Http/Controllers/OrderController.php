@@ -161,16 +161,12 @@ class OrderController extends Controller
     /**
      * Hiển thị trang yêu cầu hủy đơn hàng.
      */
-    /**
-     * Hiển thị trang yêu cầu hủy đơn hàng.
-     */
     public function cancelForm($id)
     {
         $order = Order::where('order_id', $id)
             ->where('user_id', Auth::id())
             ->firstOrFail();
 
-        // Chỉ cho phép hủy những đơn hàng còn đang xử lý.
         $allowedStatuses = [
             'pending',
             'processing',
@@ -189,7 +185,6 @@ class OrderController extends Controller
                 );
         }
 
-        // Kiểm tra yêu cầu hủy gần nhất.
         $existingRequest = OrderCancellation::where(
             'order_id',
             $order->order_id
@@ -206,7 +201,6 @@ class OrderController extends Controller
                 );
         }
 
-        // Lấy danh sách sản phẩm.
         $items = DB::table('order_items as oi')
             ->join('products as p', 'oi.product_id', '=', 'p.product_id')
             ->leftJoin(
@@ -233,7 +227,6 @@ class OrderController extends Controller
             }, 'image')
             ->get();
 
-        // Lấy thông tin thanh toán VNPay nếu có.
         $payment = DB::table('payments')
             ->where('order_id', $order->order_id)
             ->orderByDesc('payment_id')
@@ -247,9 +240,6 @@ class OrderController extends Controller
         ]);
     }
 
-    /**
-     * Lưu yêu cầu hủy đơn hàng của khách.
-     */
     /**
      * Lưu yêu cầu hủy đơn hàng của khách.
      */
@@ -268,14 +258,11 @@ class OrderController extends Controller
         ]);
 
         DB::transaction(function () use ($validated, $id) {
-
-            // Khóa đơn hàng để tránh gửi yêu cầu trùng.
             $order = Order::where('order_id', $id)
                 ->where('user_id', Auth::id())
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            // Trạng thái được phép gửi yêu cầu.
             $allowedStatuses = [
                 'pending',
                 'processing',
@@ -291,7 +278,6 @@ class OrderController extends Controller
                 ]);
             }
 
-            // Kiểm tra yêu cầu hủy đã tồn tại.
             $existingRequest = OrderCancellation::where(
                 'order_id',
                 $order->order_id
@@ -306,7 +292,6 @@ class OrderController extends Controller
                 ]);
             }
 
-            // Kết hợp lý do và ghi chú.
             $reason = trim($validated['reason']);
             $note = trim((string) ($validated['note'] ?? ''));
 
@@ -314,7 +299,6 @@ class OrderController extends Controller
                 $reason .= "\nChi tiết: " . $note;
             }
 
-            // Giới hạn đúng độ dài cột reason VARCHAR(1000).
             $reason = mb_substr($reason, 0, 1000);
 
             OrderCancellation::create([
@@ -332,6 +316,66 @@ class OrderController extends Controller
             ->with(
                 'success',
                 'Gửi yêu cầu hủy đơn hàng thành công. Vui lòng chờ ElectroTech kiểm tra và phản hồi.'
+            );
+    }
+
+
+    /**
+     * Khách hàng xác nhận đã nhận được hàng.
+     *
+     * Chỉ chủ sở hữu đơn hàng mới được xác nhận.
+     * Chỉ đơn hàng đang giao (shipping) mới được xác nhận.
+     */
+    public function confirmReceived($id)
+    {
+        DB::transaction(function () use ($id) {
+            $order = DB::table('orders')
+                ->where('order_id', $id)
+                ->where('user_id', Auth::id())
+                ->lockForUpdate()
+                ->first();
+
+            if (!$order) {
+                abort(404);
+            }
+
+            $currentStatus = strtolower(trim((string) $order->status));
+
+            if ($currentStatus !== 'shipping') {
+                throw ValidationException::withMessages([
+                    'order' => 'Bạn chỉ có thể xác nhận đã nhận hàng khi đơn hàng đang giao.',
+                ]);
+            }
+
+            $updated = DB::table('orders')
+                ->where('order_id', $order->order_id)
+                ->where('user_id', Auth::id())
+                ->where('status', 'shipping')
+                ->update([
+                    'status' => 'completed',
+                ]);
+
+            if ($updated !== 1) {
+                throw ValidationException::withMessages([
+                    'order' => 'Không thể xác nhận đơn hàng. Vui lòng tải lại trang.',
+                ]);
+            }
+
+            DB::table('order_status_histories')->insert([
+                'order_id' => $order->order_id,
+                'old_status' => 'shipping',
+                'new_status' => 'completed',
+                'changed_by' => Auth::id(),
+                'note' => 'Khách hàng xác nhận đã nhận được hàng.',
+                'created_at' => now(),
+            ]);
+        }, 3);
+
+        return redirect()
+            ->route('orders.show', $id)
+            ->with(
+                'success',
+                'Cảm ơn bạn! Bạn đã xác nhận nhận hàng thành công.'
             );
     }
 }

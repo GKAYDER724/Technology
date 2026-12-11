@@ -81,7 +81,7 @@ class CartController extends Controller
         // Tạm thời chưa áp dụng giảm giá và phí vận chuyển
         $discount = 0;
         $shipping = 0;
-        $total = $subtotal - $discount + $shipping;
+        $total = $subtotal - $discount;
 
         return view('cart', compact(
             'cart',

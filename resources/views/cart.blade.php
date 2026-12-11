@@ -257,7 +257,7 @@
                                 </strong>
                             </div>
 
-                            <div class="et-summary-row">
+                            {{-- <div class="et-summary-row">
                                 <span>Phí vận chuyển:</span>
 
                                 <strong class="et-free-shipping" id="cart-shipping">
@@ -267,7 +267,7 @@
                                         Miễn phí
                                     @endif
                                 </strong>
-                            </div>
+                            </div> --}}
 
                             <div class="et-summary-row et-discount-row">
                                 <span>Giảm giá Voucher:</span>

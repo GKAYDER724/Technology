@@ -74,40 +74,65 @@ class VnPayController extends Controller
                     ->first();
 
                 if (!$order) {
-                    return ['code' => '01', 'message' => 'Order not found'];
+                    return [
+                        'code' => '01',
+                        'message' => 'Order not found',
+                    ];
                 }
 
-                $payment = Payment::where('payment_id', $paymentSnapshot->payment_id)
+                $payment = Payment::where(
+                    'payment_id',
+                    $paymentSnapshot->payment_id
+                )
                     ->lockForUpdate()
                     ->first();
 
                 if (!$payment) {
-                    return ['code' => '01', 'message' => 'Payment not found'];
+                    return [
+                        'code' => '01',
+                        'message' => 'Payment not found',
+                    ];
                 }
 
-                // Kiểm tra giao dịch thuộc đúng đơn VNPay.
+                // 5. Kiểm tra giao dịch thuộc đúng đơn VNPay.
                 if (
                     strtoupper((string) $order->payment_method) !== 'VNPAY' ||
                     strtolower((string) $payment->payment_method) !== 'vnpay'
                 ) {
-                    return ['code' => '04', 'message' => 'Invalid payment method'];
+                    return [
+                        'code' => '04',
+                        'message' => 'Invalid payment method',
+                    ];
                 }
 
                 if (
                     $this->toVnPayAmount($payment->amount) !== $receivedAmount ||
                     $this->toVnPayAmount($order->total_amount) !== $receivedAmount
                 ) {
-                    return ['code' => '04', 'message' => 'Invalid amount'];
+                    return [
+                        'code' => '04',
+                        'message' => 'Invalid amount',
+                    ];
                 }
 
-                // IPN gửi lặp: không trừ kho lần thứ hai.
-                if (in_array($payment->status, ['paid', 'paid_stock_issue'], true)) {
-                    return ['code' => '00', 'message' => 'Confirm Success'];
+                // 6. IPN gửi lặp: không trừ kho lần thứ hai.
+                if (in_array(
+                    $payment->status,
+                    ['paid', 'paid_stock_issue'],
+                    true
+                )) {
+                    return [
+                        'code' => '00',
+                        'message' => 'Confirm Success',
+                    ];
                 }
 
-                // Giao dịch đã xử lý thất bại trước đó: không xử lý lại.
+                // Giao dịch đã xử lý trước đó: không xử lý lại.
                 if ($payment->status !== 'pending') {
-                    return ['code' => '00', 'message' => 'Confirm Success'];
+                    return [
+                        'code' => '00',
+                        'message' => 'Confirm Success',
+                    ];
                 }
 
                 $transactionData = array_merge(
@@ -116,20 +141,28 @@ class VnPayController extends Controller
                 );
 
                 $responseCode = (string) ($params['vnp_ResponseCode'] ?? '');
-                $transactionStatus = (string) ($params['vnp_TransactionStatus'] ?? '');
+                $transactionStatus = (string) (
+                    $params['vnp_TransactionStatus'] ?? ''
+                );
 
-                // VNPay phải xác nhận đồng thời cả hai mã là 00.
-                if ($responseCode !== '00' || $transactionStatus !== '00') {
+                // 7. Chỉ xác nhận thành công khi cả hai mã đều bằng 00.
+                if (
+                    $responseCode !== '00' ||
+                    $transactionStatus !== '00'
+                ) {
                     $payment->update([
                         'status' => 'failed',
                         'transaction_no' => $params['vnp_TransactionNo'] ?? null,
                         'transaction_data' => $transactionData,
                     ]);
 
-                    return ['code' => '00', 'message' => 'Confirm Success'];
+                    return [
+                        'code' => '00',
+                        'message' => 'Confirm Success',
+                    ];
                 }
 
-                // 5. Lấy chi tiết sản phẩm trong đơn.
+                // 8. Lấy chi tiết sản phẩm trong đơn hàng.
                 $items = OrderItem::where('order_id', $order->order_id)
                     ->orderBy('product_id')
                     ->orderBy('variant_id')
@@ -139,82 +172,141 @@ class VnPayController extends Controller
                     $payment->update([
                         'status' => 'paid_stock_issue',
                         'transaction_no' => $params['vnp_TransactionNo'] ?? null,
-                        'transaction_data' => array_merge($transactionData, [
-                            'stock_issue' => 'Đơn hàng không có sản phẩm.',
-                        ]),
+                        'transaction_data' => array_merge(
+                            $transactionData,
+                            [
+                                'stock_issue' => 'Đơn hàng không có sản phẩm.',
+                            ]
+                        ),
                         'paid_at' => now(),
                     ]);
 
-                    return ['code' => '00', 'message' => 'Confirm Success'];
+                    return [
+                        'code' => '00',
+                        'message' => 'Confirm Success',
+                    ];
                 }
 
-                // Gộp số lượng theo sản phẩm và biến thể để tránh kiểm tra thiếu.
+                // 9. Gộp số lượng theo sản phẩm và biến thể.
+                $productIds = [];
                 $productQuantities = [];
                 $variantQuantities = [];
+                $variantProductIds = [];
+                $stockIssue = null;
 
                 foreach ($items as $item) {
                     $productId = (int) $item->product_id;
                     $quantity = (int) $item->quantity;
 
-                    $productQuantities[$productId] =
-                        ($productQuantities[$productId] ?? 0) + $quantity;
+                    if ($productId <= 0 || $quantity <= 0) {
+                        $stockIssue = 'Chi tiết đơn hàng có sản phẩm hoặc số lượng không hợp lệ.';
+                        break;
+                    }
+
+                    // Luôn ghi nhận sản phẩm cha để kiểm tra trạng thái.
+                    $productIds[$productId] = true;
 
                     if ($item->variant_id !== null) {
+                        // Có biến thể: chỉ quản lý tồn kho ở bảng biến thể.
                         $variantId = (int) $item->variant_id;
+
+                        if ($variantId <= 0) {
+                            $stockIssue = 'Đơn hàng có biến thể không hợp lệ.';
+                            break;
+                        }
 
                         $variantQuantities[$variantId] =
                             ($variantQuantities[$variantId] ?? 0) + $quantity;
+
+                        // Ghi nhận sản phẩm cha của biến thể.
+                        if (
+                            isset($variantProductIds[$variantId]) &&
+                            $variantProductIds[$variantId] !== $productId
+                        ) {
+                            $stockIssue = "Biến thể ID {$variantId} được liên kết với nhiều sản phẩm.";
+                            break;
+                        }
+
+                        $variantProductIds[$variantId] = $productId;
+                    } else {
+                        // Không có biến thể: quản lý tồn kho ở bảng products.
+                        $productQuantities[$productId] =
+                            ($productQuantities[$productId] ?? 0) + $quantity;
                     }
                 }
 
-                // 6. Khóa tất cả sản phẩm theo thứ tự ID.
-                $products = DB::table('products')
-                    ->whereIn('product_id', array_keys($productQuantities))
-                    ->orderBy('product_id')
-                    ->lockForUpdate()
-                    ->get()
-                    ->keyBy('product_id');
+                // 10. Khóa tất cả sản phẩm cha theo thứ tự ID.
+                $products = collect();
+
+                if (!empty($productIds)) {
+                    $products = DB::table('products')
+                        ->whereIn('product_id', array_keys($productIds))
+                        ->orderBy('product_id')
+                        ->lockForUpdate()
+                        ->get()
+                        ->keyBy('product_id');
+                }
 
                 // Khóa tất cả biến thể theo thứ tự ID.
                 $variants = collect();
 
                 if (!empty($variantQuantities)) {
                     $variants = DB::table('product_variants')
-                        ->whereIn('variant_id', array_keys($variantQuantities))
+                        ->whereIn(
+                            'variant_id',
+                            array_keys($variantQuantities)
+                        )
                         ->orderBy('variant_id')
                         ->lockForUpdate()
                         ->get()
                         ->keyBy('variant_id');
                 }
 
-                // 7. Kiểm tra toàn bộ tồn kho trước khi trừ bất kỳ sản phẩm nào.
-                $stockIssue = null;
+                // 11. Kiểm tra toàn bộ tồn kho trước khi trừ.
+                // Kiểm tra sản phẩm cha tồn tại và đang hoạt động.
+                if ($stockIssue === null) {
+                    foreach (array_keys($productIds) as $productId) {
+                        $product = $products->get($productId);
 
-                foreach ($productQuantities as $productId => $quantity) {
-                    $product = $products->get($productId);
+                        if (!$product) {
+                            $stockIssue = "Không tìm thấy sản phẩm ID {$productId}.";
+                            break;
+                        }
 
-                    if (!$product) {
-                        $stockIssue = "Không tìm thấy sản phẩm ID {$productId}.";
-                        break;
-                    }
-
-                    if ($product->status !== 'active') {
-                        $stockIssue = "Sản phẩm ID {$productId} không còn hoạt động.";
-                        break;
-                    }
-
-                    if ((int) $product->stock < $quantity) {
-                        $stockIssue = "Sản phẩm ID {$productId} không đủ tồn kho.";
-                        break;
+                        if ($product->status !== 'active') {
+                            $stockIssue = "Sản phẩm ID {$productId} không còn hoạt động.";
+                            break;
+                        }
                     }
                 }
 
+                // Chỉ kiểm tra products.stock đối với sản phẩm không có biến thể.
+                if ($stockIssue === null) {
+                    foreach ($productQuantities as $productId => $quantity) {
+                        $product = $products->get($productId);
+
+                        if ((int) $product->stock < $quantity) {
+                            $stockIssue = "Sản phẩm ID {$productId} không đủ tồn kho.";
+                            break;
+                        }
+                    }
+                }
+
+                // Kiểm tra biến thể, trạng thái và quan hệ với sản phẩm cha.
                 if ($stockIssue === null) {
                     foreach ($variantQuantities as $variantId => $quantity) {
                         $variant = $variants->get($variantId);
+                        $parentProductId = $variantProductIds[$variantId];
 
                         if (!$variant) {
                             $stockIssue = "Không tìm thấy biến thể ID {$variantId}.";
+                            break;
+                        }
+
+                        if (
+                            (int) $variant->product_id !== $parentProductId
+                        ) {
+                            $stockIssue = "Biến thể ID {$variantId} không thuộc sản phẩm ID {$parentProductId}.";
                             break;
                         }
 
@@ -230,21 +322,26 @@ class VnPayController extends Controller
                     }
                 }
 
-                // Đã thu tiền nhưng kho không đủ: ghi nhận để quản trị viên xử lý.
+                // 12. Đã thu tiền nhưng kho không đủ:
+                // Ghi nhận để quản trị viên xử lý.
                 if ($stockIssue !== null) {
                     $payment->update([
                         'status' => 'paid_stock_issue',
                         'transaction_no' => $params['vnp_TransactionNo'] ?? null,
-                        'transaction_data' => array_merge($transactionData, [
-                            'stock_issue' => $stockIssue,
-                        ]),
+                        'transaction_data' => array_merge(
+                            $transactionData,
+                            ['stock_issue' => $stockIssue]
+                        ),
                         'paid_at' => now(),
                     ]);
 
-                    return ['code' => '00', 'message' => 'Confirm Success'];
+                    return [
+                        'code' => '00',
+                        'message' => 'Confirm Success',
+                    ];
                 }
 
-                // 8. Trừ tồn kho sản phẩm.
+                // 13. Chỉ trừ tồn kho sản phẩm KHÔNG có biến thể.
                 foreach ($productQuantities as $productId => $quantity) {
                     $affected = DB::table('products')
                         ->where('product_id', $productId)
@@ -258,7 +355,7 @@ class VnPayController extends Controller
                     }
                 }
 
-                // 9. Trừ tồn kho biến thể.
+                // 14. Chỉ trừ tồn kho biến thể.
                 foreach ($variantQuantities as $variantId => $quantity) {
                     $affected = DB::table('product_variants')
                         ->where('variant_id', $variantId)
@@ -272,7 +369,7 @@ class VnPayController extends Controller
                     }
                 }
 
-                // 10. Chỉ đánh dấu đã thanh toán sau khi trừ kho thành công.
+                // 15. Chỉ đánh dấu đã thanh toán sau khi trừ kho thành công.
                 $payment->update([
                     'status' => 'paid',
                     'transaction_no' => $params['vnp_TransactionNo'] ?? null,
@@ -280,10 +377,16 @@ class VnPayController extends Controller
                     'paid_at' => now(),
                 ]);
 
-                return ['code' => '00', 'message' => 'Confirm Success'];
+                return [
+                    'code' => '00',
+                    'message' => 'Confirm Success',
+                ];
             });
 
-            return $this->ipnResponse($result['code'], $result['message']);
+            return $this->ipnResponse(
+                $result['code'],
+                $result['message']
+            );
         } catch (Throwable $e) {
             Log::error('VNPay IPN processing error', [
                 'payment_code' => $paymentCode,
@@ -296,7 +399,8 @@ class VnPayController extends Controller
     }
 
     /**
-     * VNPay Return URL: chỉ hiển thị trạng thái, không xác nhận thanh toán.
+     * VNPay Return URL: chỉ hiển thị trạng thái,
+     * không tự xác nhận thanh toán.
      */
     public function handleReturn(Request $request)
     {
@@ -314,7 +418,10 @@ class VnPayController extends Controller
 
         if ($isValidSignature && $isValidTmnCode) {
             $payment = Payment::with('order')
-                ->where('payment_code', (string) ($params['vnp_TxnRef'] ?? ''))
+                ->where(
+                    'payment_code',
+                    (string) ($params['vnp_TxnRef'] ?? '')
+                )
                 ->first();
 
             if (

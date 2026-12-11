@@ -474,11 +474,11 @@ if (profileForm) {
             const rows = getCartRows();
             const subtotal = getSubtotal();
             const discount = getDiscount(subtotal);
-            const shipping = subtotal === 0 || subtotal >= 5000000
-                ? 0
-                : 30000;
+           // Không tính phí vận chuyển
+            const shipping = 0;
 
-            const total = Math.max(0, subtotal + shipping - discount);
+            // Tổng thanh toán chỉ gồm tiền hàng trừ giảm giá
+            const total = Math.max(0, subtotal - discount);
 
             const quantity = rows.reduce((sum, row) => {
                 return sum + (
@@ -489,18 +489,11 @@ if (profileForm) {
             document.getElementById('cart-item-count').textContent = quantity;
 
             const subtotalEl = document.getElementById('cart-subtotal');
-            const shippingEl = document.getElementById('cart-shipping');
             const discountEl = document.getElementById('cart-discount');
             const totalEl = document.getElementById('cart-total');
             const checkoutBtn = document.getElementById('checkout-button');
 
             if (subtotalEl) subtotalEl.textContent = money(subtotal);
-
-            if (shippingEl) {
-                shippingEl.textContent = shipping === 0
-                    ? 'Miễn phí'
-                    : money(shipping);
-            }
 
             if (discountEl) {
                 discountEl.textContent = '-' + money(discount);

@@ -64,10 +64,13 @@
         $selectedVariantName = $selectedVariant ? $selectedVariant->variant_name : 'Mặc định';
     @endphp
 
-    <div class="product-detail-page" data-product-name="{{ $product->name }}" data-product-id="{{ $product->product_id }}">
+
+    <div class="product-detail-page" data-product-name="{{ $product->name }}" data-product-id="{{ $product->product_id }}"
+        data-product-stock="{{ $stock }}">
+
         {{-- BREADCRUMB --}}
         <nav class="pd-breadcrumb">
-            <a href="{{ url('/') }}">Trang chủ</a>
+<a href="{{ url('/') }}">Trang chủ</a>
             <i class="bi bi-chevron-right"></i>
             <a href="{{ url('/products') }}">Sản phẩm</a>
             <i class="bi bi-chevron-right"></i>
@@ -130,9 +133,9 @@
                         {{ $product->category_name ?? 'ELECTROTECH' }}
                     </span>
                     <span class="pd-meta-divider">|</span>
-                    <span>
+<span>
                         Mã SP:
-<span id="pdSku">
+                        <span id="pdSku">
                             {{ $sku ?? 'Đang cập nhật' }}
                         </span>
                     </span>
@@ -144,11 +147,12 @@
                 {{-- RATING --}}
                 <div class="pd-rating-row">
                     <span class="pd-rating">
-                        <i class="bi bi-star"></i>
-                        Chưa có đánh giá
+                        <i class="bi bi-star-fill"></i>
+                        {{ $reviewCount > 0 ? number_format($averageRating, 1) . '/5' : 'Chưa có đánh giá' }}
                     </span>
+
                     <a href="#pd-reviews" class="pd-review-count">
-                        Xem đánh giá sản phẩm
+                        {{ $reviewCount }} đánh giá
                     </a>
                 </div>
                 {{-- PRICE --}}
@@ -199,9 +203,10 @@
                                 $variantSalePrice !== null &&
                                 $variantSalePrice > 0 &&
                                 $variantSalePrice < $variantBasePrice
-                                    ? round((($variantBasePrice - $variantSalePrice) / $variantBasePrice) * 100)
+? round((($variantBasePrice - $variantSalePrice) / $variantBasePrice) * 100)
                                     : 0;
-$variantImage = !empty($variant->image) ? $imageUrl($variant->image) : $mainImageUrl;
+
+                            $variantImage = !empty($variant->image) ? $imageUrl($variant->image) : $mainImageUrl;
                         @endphp
 
                         <button type="button"
@@ -274,11 +279,11 @@ $variantImage = !empty($variant->image) ? $imageUrl($variant->image) : $mainImag
                         </li>
 
                         <li>
-                            Hỗ trợ tư vấn và hướng dẫn sử dụng sản phẩm.
+Hỗ trợ tư vấn và hướng dẫn sử dụng sản phẩm.
                         </li>
 
                         <li>
-Chính sách bảo hành theo quy định của cửa hàng.
+                            Chính sách bảo hành theo quy định của cửa hàng.
                         </li>
                     </ul>
 
@@ -371,11 +376,11 @@ Chính sách bảo hành theo quy định của cửa hàng.
         <section class="pd-details-card" id="pd-details">
 
             <div class="pd-detail-tabs" role="tablist">
-
-                <button type="button" class="pd-detail-tab active" data-tab="specifications">
+<button type="button" class="pd-detail-tab active" data-tab="specifications">
                     Thông Tin Sản Phẩm
                 </button>
-<button type="button" class="pd-detail-tab" data-tab="description">
+
+                <button type="button" class="pd-detail-tab" data-tab="description">
                     Mô Tả Chi Tiết
                 </button>
 
@@ -383,7 +388,7 @@ Chính sách bảo hành theo quy định của cửa hàng.
 
                     Đánh Giá &amp; Nhận Xét
 
-                    <span class="pd-review-number">0</span>
+                    <span class="pd-review-number">{{ $reviewCount }}</span>
 
                 </button>
 
@@ -454,14 +459,16 @@ Chính sách bảo hành theo quy định của cửa hàng.
 
                         <div class="pd-spec-row">
                             <div>SKU</div>
-                            <div>{{ $selectedVariant->sku }}</div>
+<div>{{ $selectedVariant->sku }}</div>
                         </div>
                     @endif
 
                 </div>
 
             </div>
-{{-- TAB 2: DESCRIPTION --}}
+
+
+            {{-- TAB 2: DESCRIPTION --}}
             <div class="pd-tab-content" id="pdTabDescription">
 
                 <h2 class="pd-spec-title">
@@ -497,55 +504,98 @@ Chính sách bảo hành theo quy định của cửa hàng.
                 </h2>
 
 
+
                 <div class="pd-review-summary">
 
-                    <strong>0/5</strong>
+                    <strong>{{ $averageRating > 0 ? number_format($averageRating, 1) : '0' }}/5</strong>
 
                     <div class="pd-review-summary-info">
 
                         <div class="pd-review-stars">
-                            ☆☆☆☆☆
+                            @for ($star = 1; $star <= 5; $star++)
+                                {{ $star <= round($averageRating) ? '★' : '☆' }}
+                            @endfor
                         </div>
 
-                        <p>Chưa có đánh giá nào cho sản phẩm này.</p>
+                        <p>
+                            {{ $reviewCount > 0 ? $reviewCount . ' đánh giá đã được duyệt' : 'Chưa có đánh giá nào cho sản phẩm này.' }}
+                        </p>
 
                     </div>
 
                     @auth
-                        {{-- ĐÃ ĐĂNG NHẬP: ĐƯỢC PHÉP ĐÁNH GIÁ --}}
                         <button type="button" class="pd-open-review-modal" id="pdOpenReviewModal">
-
                             <i class="bi bi-chat-square-text"></i>
-
                             Viết đánh giá sản phẩm
-
                         </button>
                     @else
-                        {{-- CHƯA ĐĂNG NHẬP: YÊU CẦU ĐĂNG NHẬP --}}
                         <button type="button" class="pd-open-review-modal" onclick="requireLoginToReview()">
-
                             <i class="bi bi-chat-square-text"></i>
-
                             Viết đánh giá sản phẩm
-
                         </button>
                     @endauth
 
                 </div>
 
+                @if ($reviews->isNotEmpty())
 
-                <div class="pd-review-item">
+                    @foreach ($reviews as $review)
+                        <div class="pd-review-item">
 
-                    <div>
-                        <strong>Chưa có đánh giá</strong>
+                            <div class="mb-2">
 
-                        <p>
-                            Hãy là người đầu tiên chia sẻ trải nghiệm
-                            của bạn về sản phẩm này.
-                        </p>
+                                <strong>{{ $review->fullname }}</strong>
+
+                                <div class="pd-review-stars">
+                                    @for ($star = 1; $star <= 5; $star++)
+                                        {{ $star <= (int) $review->rating ? '★' : '☆' }}
+                                    @endfor
+                                </div>
+<h4>{{ $review->title }}</h4>
+
+                                <p>{{ $review->comment }}</p>
+
+                                <small class="text-muted">
+                                    {{ \Carbon\Carbon::parse($review->created_at)->format('d/m/Y H:i') }}
+                                    · Đã xác thực mua hàng
+                                </small>
+
+                            </div>
+
+                            @if ($review->images->isNotEmpty())
+                                <div class="d-flex flex-wrap gap-2 mt-3">
+                                    @foreach ($review->images as $image)
+                                        <img src="{{ $imageUrl($image) }}" alt="Ảnh đánh giá" loading="lazy"
+                                            class="rounded border" style="width:80px;height:80px;object-fit:cover;">
+                                    @endforeach
+                                </div>
+                            @endif
+
+                            @foreach ($review->replies as $reply)
+                                <div class="p-3 mt-3 bg-light rounded-3 border-start border-primary border-4">
+                                    <strong class="text-primary">
+                                        <i class="bi bi-chat-left-dots-fill"></i>
+                                        Phản hồi từ {{ $reply->fullname }}
+                                    </strong>
+
+                                    <p class="mb-0 mt-2">{{ $reply->content }}</p>
+                                </div>
+                            @endforeach
+
+                        </div>
+                    @endforeach
+                @else
+                    <div class="pd-review-item">
+                        <div>
+                            <strong>Chưa có đánh giá</strong>
+                            <p>
+                                Hãy là người đầu tiên chia sẻ trải nghiệm
+                                của bạn về sản phẩm này.
+                            </p>
+                        </div>
                     </div>
 
-                </div>
+                @endif
 
             </div>
 
@@ -567,13 +617,12 @@ Chính sách bảo hành theo quy định của cửa hàng.
 
                         $relatedSellingPrice =
                             $relatedSalePrice !== null && $relatedSalePrice > 0 && $relatedSalePrice < $relatedBasePrice
-? $relatedSalePrice
+                                ? $relatedSalePrice
                                 : $relatedBasePrice;
                     @endphp
 
                     <a href="{{ route('products.show', $related->product_id) }}" class="pd-related-card">
-
-                        <div class="pd-related-image">
+<div class="pd-related-image">
 
                             <img src="{{ !empty($related->product_image) ? $imageUrl($related->product_image) : asset('images/no-image.png') }}"
                                 alt="{{ $related->name }}">
@@ -641,7 +690,8 @@ Chính sách bảo hành theo quy định của cửa hàng.
             </div>
 
 
-            <form id="pdReviewForm">
+            <form id="pdReviewForm" action="{{ route('products.reviews.store', $product->product_id) }}" method="POST"
+                enctype="multipart/form-data">
 
                 @csrf
 
@@ -667,13 +717,14 @@ Chính sách bảo hành theo quy định của cửa hàng.
                         </strong>
 
                     </div>
-<i class="bi bi-patch-check-fill pd-review-verified-icon"></i>
+
+                    <i class="bi bi-patch-check-fill pd-review-verified-icon"></i>
 
                 </div>
 
 
                 {{-- STAR RATING --}}
-                <div class="pd-review-field">
+<div class="pd-review-field">
 
                     <label class="pd-review-label">
                         Mức độ hài lòng <span>*</span>
@@ -757,12 +808,13 @@ Chính sách bảo hành theo quy định của cửa hàng.
 
                 {{-- IMAGES --}}
                 <div class="pd-review-field">
-<label class="pd-review-label">
+
+                    <label class="pd-review-label">
 
                         Hình ảnh thực tế
 
                         <span class="pd-review-optional">
-                            (Tùy chọn)
+(Tùy chọn)
                         </span>
 
                     </label>
@@ -858,12 +910,11 @@ Chính sách bảo hành theo quy định của cửa hàng.
             /*
             |--------------------------------------------------------------------------
             | CHỌN BIẾN THỂ
-|--------------------------------------------------------------------------
+            |--------------------------------------------------------------------------
             */
 
             const variants = document.querySelectorAll('.pd-variant');
-
-            const priceElement = document.getElementById('pdPrice');
+const priceElement = document.getElementById('pdPrice');
             const oldPriceElement = document.getElementById('pdOldPrice');
             const savingElement = document.querySelector('.pd-saving');
 
@@ -939,12 +990,12 @@ Chính sách bảo hành theo quy định của cửa hàng.
                 }
 
                 // Giới hạn số lượng.
-quantityInput.max = Math.max(1, stock);
+                quantityInput.max = Math.max(1, stock);
                 quantityInput.value = 1;
 
                 // Trạng thái nút mua hàng.
                 addCartButton.disabled = stock <= 0;
-                buyNowButton.disabled = stock <= 0;
+buyNowButton.disabled = stock <= 0;
 
                 // Đổi ảnh chính theo biến thể nếu có.
                 if (image && mainImage) {
@@ -1031,7 +1082,7 @@ quantityInput.max = Math.max(1, stock);
             increaseButton?.addEventListener('click', function() {
 
                 let quantity = Number(quantityInput.value);
-let max = Number(quantityInput.max);
+                let max = Number(quantityInput.max);
 
                 if (quantity < max) {
                     quantityInput.value = quantity + 1;
@@ -1041,7 +1092,7 @@ let max = Number(quantityInput.max);
 
 
             /*
-            |--------------------------------------------------------------------------
+|--------------------------------------------------------------------------
             | CHIA SẺ SẢN PHẨM
             |--------------------------------------------------------------------------
             */
@@ -1133,8 +1184,7 @@ let max = Number(quantityInput.max);
                     let quantity = parseInt(input.value) || 1;
 
                     input.value = Math.max(1, quantity);
-
-                    form.requestSubmit();
+form.requestSubmit();
 
                 });
 

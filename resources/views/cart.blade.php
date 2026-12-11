@@ -57,7 +57,6 @@
 
                     {{-- Left: Product list --}}
                     <section class="et-cart-left">
-
                         <div class="et-cart-products" id="cart-products">
 
                             {{-- Duyệt danh sách sản phẩm từ database --}}
@@ -65,17 +64,14 @@
                                 <article class="et-cart-product" data-cart-item-id="{{ $item->cart_item_id }}"
                                     data-price="{{ $item->unit_price }}" data-name="{{ $item->product_name }}">
 
+
                                     {{-- Product image --}}
                                     <a href="{{ url('/products/' . $item->product_id) }}" class="et-cart-product-image">
-                                        @if (!empty($item->product_image))
-                                            <img src="{{ asset('storage/' . $item->product_image) }}"
-                                                alt="{{ $item->product_name }}"
-                                                onerror="this.onerror=null;this.src='https://placehold.co/120x120/ffda45/172033?text=ElectroTech';">
-                                        @else
-                                            <img src="https://placehold.co/120x120/ffda45/172033?text=ElectroTech"
-                                                alt="Không có ảnh sản phẩm">
-                                        @endif
+                                        <img src="{{ \App\Support\ProductImage::resolve($item->product_image ?? null) }}"
+                                            alt="{{ $item->product_name }}" loading="lazy"
+onerror="this.onerror=null;this.src='{{ asset('images/no-image.svg') }}';">
                                     </a>
+
 
                                     {{-- Product information --}}
                                     <div class="et-cart-product-info">
@@ -88,12 +84,6 @@
                                             <p>
                                                 Phân loại:
                                                 <strong>{{ $item->variant_name }}</strong>
-                                            </p>
-                                        @endif
-
-                                        @if (!empty($item->variant_id))
-                                            <p>
-                                                <small>Mã biến thể: {{ $item->variant_id }}</small>
                                             </p>
                                         @endif
 
@@ -134,7 +124,7 @@
                                                 </button>
 
                                                 <input type="number" name="quantity" class="et-qty-input"
-                                                    value="{{ $item->quantity }}" min="1" required>
+value="{{ $item->quantity }}" min="1" required>
 
                                                 <button type="button" class="et-qty-btn"
                                                     onclick="
@@ -199,8 +189,7 @@
                                 <i class="bi bi-tag"></i>
                                 Mã giảm giá &amp; Khuyến mãi
                             </h2>
-
-                            <div class="et-coupon-list">
+<div class="et-coupon-list">
 
                                 <div class="et-coupon-option">
                                     <span>
@@ -257,7 +246,7 @@
                                 </strong>
                             </div>
 
-                            <div class="et-summary-row">
+                            {{-- <div class="et-summary-row">
                                 <span>Phí vận chuyển:</span>
 
                                 <strong class="et-free-shipping" id="cart-shipping">
@@ -265,9 +254,9 @@
                                         {{ number_format($shipping, 0, ',', '.') }}₫
                                     @else
                                         Miễn phí
-                                    @endif
+@endif
                                 </strong>
-                            </div>
+                            </div> --}}
 
                             <div class="et-summary-row et-discount-row">
                                 <span>Giảm giá Voucher:</span>

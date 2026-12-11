@@ -64,7 +64,9 @@
         $selectedVariantName = $selectedVariant ? $selectedVariant->variant_name : 'Mặc định';
     @endphp
 
-    <div class="product-detail-page" data-product-name="{{ $product->name }}" data-product-id="{{ $product->product_id }}">
+
+    <div class="product-detail-page" data-product-name="{{ $product->name }}" data-product-id="{{ $product->product_id }}" data-product-stock="{{ $stock }}">
+
         {{-- BREADCRUMB --}}
         <nav class="pd-breadcrumb">
             <a href="{{ url('/') }}">Trang chủ</a>

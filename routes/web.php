@@ -138,7 +138,8 @@ Route::middleware('auth')->group(function () {
             ->whereNumber('id')
             ->name('orders.show');
 
-
+        Route::post('/orders/{id}/confirm-received', [OrderController::class, 'confirmReceived'])
+            ->name('orders.confirmReceived');
         // ================= YÊU CẦU HỦY ĐƠN HÀNG =================
 
         // Hiển thị trang gửi yêu cầu hủy

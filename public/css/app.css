@@ -11845,3 +11845,24 @@ body.pd-review-modal-open {
     margin: 8px 0;
     min-height: 39px;
 }
+
+/* Lỗi validation Checkout */
+.checkout-error {
+    display: block;
+    color: #dc3545;
+    font-size: 13px;
+    font-weight: 500;
+    margin-top: 6px;
+    line-height: 1.5;
+}
+
+.checkout-field input.is-invalid,
+.checkout-field select.is-invalid {
+    border-color: #dc3545 !important;
+}
+
+.checkout-field input.is-invalid:focus,
+.checkout-field select.is-invalid:focus {
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.12);
+    outline: none;
+}

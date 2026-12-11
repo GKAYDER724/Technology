@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Chi tiết đơn hàng | ElectroTech')
@@ -24,7 +25,7 @@
             'cancelled' => 'status-cancelled',
         ];
 
-        $status = strtolower((string) $order->status);
+        $status = strtolower(trim((string) $order->status));
         $statusText = $statusLabels[$status] ?? ucfirst($status);
         $statusClass = $statusClasses[$status] ?? '';
 
@@ -34,8 +35,9 @@
             'vietqr' => 'VietQR',
         ];
 
-        $paymentText =
-            $paymentLabels[strtolower((string) $order->payment_method)] ?? ($order->payment_method ?: 'Chưa xác định');
+        $paymentText = $paymentLabels[
+            strtolower((string) $order->payment_method)
+        ] ?? ($order->payment_method ?: 'Chưa xác định');
 
         $orderDate = !empty($order->created_at)
             ? \Illuminate\Support\Carbon::parse($order->created_at)->format('d/m/Y H:i')
@@ -81,13 +83,37 @@
 
                 <div class="d-flex align-items-center flex-wrap gap-2">
 
+                    {{-- Nút xác nhận đã nhận hàng --}}
+                    @if ($status === 'shipping')
+                        <form
+                            action="{{ route('orders.confirmReceived', $order->order_id) }}"
+                            method="POST"
+                            onsubmit="return confirm('Bạn xác nhận đã nhận đầy đủ sản phẩm của đơn hàng này?');"
+                        >
+                            @csrf
+
+                            <button
+                                type="submit"
+                                class="btn btn-success rounded-3 px-3"
+                            >
+                                <i class="bi bi-check-circle me-2"></i>
+                                Xác nhận đã nhận hàng
+                            </button>
+                        </form>
+                    @endif
+
                     {{-- Nút yêu cầu hủy đơn --}}
                     @if (
-                        !in_array(strtolower((string) $order->status),
+                        !in_array(
+                            $status,
                             ['delivered', 'completed', 'cancelled', 'canceled', 'returned'],
-                            true))
-                        <a href="{{ route('orders.cancel', $order->order_id) }}"
-                            class="btn btn-outline-danger rounded-3 px-3">
+                            true
+                        )
+                    )
+                        <a
+                            href="{{ route('orders.cancel', $order->order_id) }}"
+                            class="btn btn-outline-danger rounded-3 px-3"
+                        >
                             <i class="bi bi-x-circle me-2"></i>
                             Yêu cầu hủy đơn hàng
                         </a>
@@ -98,7 +124,6 @@
                         <i class="bi bi-arrow-left me-1"></i>
                         Danh sách đơn hàng
                     </a>
-
                 </div>
             </section>
 
@@ -138,7 +163,13 @@
                         @php
                             $image = $item->image ?? null;
 
-                            if ($image && !\Illuminate\Support\Str::startsWith($image, ['http://', 'https://'])) {
+                            if (
+                                $image &&
+                                !\Illuminate\Support\Str::startsWith(
+                                    $image,
+                                    ['http://', 'https://']
+                                )
+                            ) {
                                 $image = asset('storage/' . ltrim($image, '/'));
                             }
 
@@ -146,8 +177,12 @@
                         @endphp
 
                         <div class="product-row">
-                            <img src="{{ $image ?: asset('images/no-image.png') }}" alt="{{ $item->product_name }}"
-                                class="product-image" loading="lazy">
+                            <img
+                                src="{{ $image ?: asset('images/no-image.png') }}"
+                                alt="{{ $item->product_name }}"
+                                class="product-image"
+                                loading="lazy"
+                            >
 
                             <div class="product-information">
                                 <span class="product-name">

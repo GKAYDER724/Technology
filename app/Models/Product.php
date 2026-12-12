@@ -59,7 +59,7 @@ class Product extends Model
         )->where('is_primary', 1);
     }
 
-     public function syncTotalStock(): void
+    public function syncTotalStock(): void
     {
         if ($this->variants()->exists()) {
 
@@ -76,5 +76,13 @@ class Product extends Model
     public function restoreStock(int $quantity): void
     {
         $this->increment('stock', $quantity);
+    }
+    public function stockTransactions(): HasMany
+    {
+        return $this->hasMany(
+            StockTransaction::class,
+            'product_id',
+            'product_id'
+        );
     }
 }

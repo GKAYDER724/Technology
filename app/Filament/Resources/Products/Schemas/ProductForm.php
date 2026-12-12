@@ -16,6 +16,7 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -113,7 +114,9 @@ class ProductForm
                                                         );
 
                                                         if (! $uploaded) {
-                                                            throw new \RuntimeException('Không thể tải ảnh lên Cloudinary.');
+                                                            throw new \RuntimeException(
+                                                                'Không thể tải ảnh lên Cloudinary.'
+                                                            );
                                                         }
 
                                                         return Storage::disk('cloudinary')->url($publicId);
@@ -189,12 +192,24 @@ class ProductForm
                                                 ->visible(fn(Get $get): bool => ! $get('has_variants')),
 
                                             TextInput::make('stock')
-                                                ->label('Số lượng tồn kho')
+                                                ->label('Số lượng tồn kho ban đầu')
+                                                ->helperText('Chỉ Admin được khai báo tồn kho khi tạo sản phẩm.')
                                                 ->numeric()
                                                 ->integer()
                                                 ->minValue(0)
+                                                ->default(0)
                                                 ->required(fn(Get $get): bool => ! $get('has_variants'))
-                                                ->visible(fn(Get $get): bool => ! $get('has_variants'))
+                                                ->visible(
+                                                    fn(Get $get, string $operation): bool =>
+                                                    ! $get('has_variants')
+                                                        && $operation === 'create'
+                                                        && (int) Auth::user()?->role_id === 1
+                                                )
+                                                ->dehydrated(
+                                                    fn(string $operation): bool =>
+                                                    $operation === 'create'
+                                                        && (int) Auth::user()?->role_id === 1
+                                                )
                                                 ->columnSpanFull(),
                                         ]),
                                 ]),
@@ -205,6 +220,27 @@ class ProductForm
                                     Repeater::make('variants')
                                         ->label('Các biến thể')
                                         ->relationship('variants')
+
+                                        // Xử lý tồn kho của biến thể mới.
+                                        ->mutateRelationshipDataBeforeCreateUsing(
+                                            function (array $data): array {
+                                                if ((int) Auth::user()?->role_id !== 1) {
+                                                    $data['stock'] = 0;
+                                                }
+
+                                                return $data;
+                                            }
+                                        )
+
+                                        // Không ghi đè tồn kho biến thể đã tồn tại.
+                                        ->mutateRelationshipDataBeforeSaveUsing(
+                                            function (array $data): array {
+                                                unset($data['stock']);
+
+                                                return $data;
+                                            }
+                                        )
+
                                         ->schema([
                                             TextInput::make('variant_name')
                                                 ->label('Tên biến thể')
@@ -233,12 +269,18 @@ class ProductForm
                                                 ->nullable(),
 
                                             TextInput::make('stock')
-                                                ->label('Tồn kho')
+                                                ->label('Tồn kho ban đầu')
+                                                ->helperText('Chỉ Admin được nhập tồn khi tạo sản phẩm mới.')
                                                 ->numeric()
                                                 ->integer()
                                                 ->minValue(0)
                                                 ->default(0)
-                                                ->required(),
+                                                ->required()
+                                                ->visible(
+                                                    fn(string $operation): bool =>
+                                                    $operation === 'create'
+                                                        && (int) Auth::user()?->role_id === 1
+                                                ),
 
                                             Select::make('status')
                                                 ->label('Trạng thái')
@@ -267,7 +309,9 @@ class ProductForm
                                                         );
 
                                                         if (! $uploaded) {
-                                                            throw new \RuntimeException('Không thể tải ảnh lên Cloudinary.');
+                                                            throw new \RuntimeException(
+                                                                'Không thể tải ảnh lên Cloudinary.'
+                                                            );
                                                         }
 
                                                         return Storage::disk('cloudinary')->url($publicId);

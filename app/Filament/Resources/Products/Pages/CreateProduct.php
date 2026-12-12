@@ -4,7 +4,7 @@ namespace App\Filament\Resources\Products\Pages;
 
 use App\Filament\Resources\Products\ProductResource;
 use Filament\Resources\Pages\CreateRecord;
-
+use App\Services\InventoryService;
 class CreateProduct extends CreateRecord
 {
     protected static string $resource = ProductResource::class;
@@ -25,10 +25,17 @@ class CreateProduct extends CreateRecord
         return $data;
     }
 
-    protected function afterCreate(): void
-    {
-        $this->syncVariantSummary();
+   protected function afterCreate(): void
+{
+    $this->syncVariantSummary();
+
+    if ((int) auth()->user()?->role_id === 1) {
+        app(\App\Services\InventoryService::class)->recordOpeningStock(
+            $this->record,
+            'Ghi nhận tồn kho ban đầu khi tạo sản phẩm'
+        );
     }
+}
 
     protected function syncVariantSummary(): void
     {
@@ -44,4 +51,5 @@ class CreateProduct extends CreateRecord
             'sale_price' => null,
         ]);
     }
+    
 }

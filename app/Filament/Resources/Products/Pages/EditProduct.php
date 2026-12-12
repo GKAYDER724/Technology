@@ -11,11 +11,11 @@ class EditProduct extends EditRecord
     protected static string $resource = ProductResource::class;
 
     protected function mutateFormDataBeforeSave(array $data): array
-    {
-        unset($data['has_variants']);
+{
+    unset($data['has_variants'], $data['stock']);
 
-        return $data;
-    }
+    return $data;
+}
 
     protected function afterSave(): void
     {

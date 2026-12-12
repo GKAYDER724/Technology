@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ProductVariant extends Model
 {
@@ -31,6 +32,18 @@ class ProductVariant extends Model
             Product::class,
             'product_id',
             'product_id'
+        );
+    }
+
+    /**
+     * Lịch sử giao dịch kho của biến thể.
+     */
+    public function stockTransactions(): HasMany
+    {
+        return $this->hasMany(
+            StockTransaction::class,
+            'variant_id',
+            'variant_id'
         );
     }
 }

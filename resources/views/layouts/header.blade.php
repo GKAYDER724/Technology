@@ -80,27 +80,47 @@
                                 <strong>1.250 điểm</strong>
                             </div>
                         </div>
+
                         <div class="et-dropdown-links">
+
+                            {{-- Thông tin tài khoản --}}
                             <a href="{{ url('/account/profile') }}">
                                 <i class="bi bi-person"></i>
                                 <span>Thông tin tài khoản</span>
                             </a>
 
+                            {{-- Quản lý đơn hàng --}}
                             <a href="{{ url('/orders') }}">
                                 <i class="bi bi-box-seam"></i>
                                 <span>Quản lý đơn hàng</span>
                             </a>
 
+                            {{-- Quản lý bảo hành --}}
+                            <a href="{{ route('warranty.index') }}">
+                                <i class="bi bi-shield-check"></i>
+                                <span>Quản lý bảo hành</span>
+                            </a>
+
+                            {{-- Thông báo --}}
                             <a href="{{ url('/notifications') }}">
                                 <i class="bi bi-bell"></i>
                                 <span>Thông báo</span>
                             </a>
+
                         </div>
 
-                        <form action="{{ route('logout') }}" method="POST">
-                            @csrf
-                            <button type="submit">Đăng xuất</button>
-                        </form>
+                        {{-- Đăng xuất --}}
+                        <div class="et-dropdown-logout">
+                            <form action="{{ route('logout') }}" method="POST">
+                                @csrf
+
+                                <button type="submit" class="et-logout-btn">
+                                    <i class="bi bi-box-arrow-right"></i>
+                                    <span>Đăng xuất</span>
+                                </button>
+                            </form>
+                        </div>
+
 
                     </div>
                 @else

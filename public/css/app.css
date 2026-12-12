@@ -580,6 +580,57 @@ a {
     color: #2160f5;
 }
 
+
+/* Logout button */
+.et-dropdown-logout {
+    padding: 8px 10px;
+    background: #fff;
+}
+
+.et-dropdown-logout form {
+    margin: 0;
+}
+
+.et-logout-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 38px;
+    padding: 9px 12px;
+    border: 1px solid #fee2e2;
+    border-radius: 9px;
+    background: #fff5f5;
+    color: #dc2626;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease,
+                border-color .2s ease, transform .2s ease;
+}
+
+.et-logout-btn i {
+    font-size: 15px;
+}
+
+.et-logout-btn:hover {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #fff;
+}
+
+.et-logout-btn:active {
+    transform: scale(.98);
+}
+
+.et-logout-btn:focus-visible {
+    outline: 3px solid rgba(220, 38, 38, .2);
+    outline-offset: 2px;
+}
+
+
 /* Mobile */
 
 @media (max-width: 480px) {

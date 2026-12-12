@@ -39,4 +39,13 @@ class Product extends Model
     {
         return $this->hasMany(ProductImage::class, 'product_id', 'product_id');
     }
+
+    public function stockTransactions(): HasMany
+{
+    return $this->hasMany(
+        StockTransaction::class,
+        'product_id',
+        'product_id'
+    );
+}
 }

@@ -89,4 +89,13 @@ public function orderAssignmentsMade(): HasMany
         'user_id'
     );
 }
+
+public function stockTransactions(): HasMany
+{
+    return $this->hasMany(
+        StockTransaction::class,
+        'created_by',
+        'user_id'
+    );
+}
 }

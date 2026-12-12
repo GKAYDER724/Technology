@@ -49,7 +49,7 @@
             </div>
 
             <div class="hero-visual">
-                <img src="https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=900&q=85"
+                <img src="https://cafefcdn.com/203337114487263232/2025/1/14/80748-17259326900132100735053-1725938287511-17259382879351658737108-17368272452601764557341-1736834356092-1736834356310504471930-1736841214032-1736841214696956797441.jpeg"
                     alt="iPhone 16 Pro Max" loading="eager"
                     onerror="this.onerror=null;this.src='{{ asset('images/no-image.png') }}';">
 
@@ -451,7 +451,7 @@
                 stopSlide();
 
                 if (cards.length > getVisibleCards()) {
-                    interval = setInterval(moveSlide, 3000);
+                    interval = setInterval(moveSlide, 2000);
                 } else {
                     currentIndex = 0;
                     grid.style.transform = 'translateX(0)';

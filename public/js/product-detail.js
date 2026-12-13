@@ -669,7 +669,8 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    reviewForm.addEventListener('submit', function (event) {
+
+    reviewForm.addEventListener('submit', async function (event) {
         event.preventDefault();
         clearReviewErrors();
 
@@ -680,81 +681,117 @@ document.addEventListener('DOMContentLoaded', function () {
         const rating = Number(reviewRating?.value) || 0;
 
         if (rating < 1 || rating > 5) {
-            if (ratingError) {
-                ratingError.textContent = 'Vui lòng chọn số sao đánh giá.';
-            }
-
+            if (ratingError) ratingError.textContent = 'Vui lòng chọn số sao đánh giá.';
             valid = false;
         }
 
-        if (!title) {
+        if (!title || title.length > 100) {
             if (titleError) {
-                titleError.textContent = 'Vui lòng nhập tiêu đề đánh giá.';
+                titleError.textContent = !title
+                    ? 'Vui lòng nhập tiêu đề đánh giá.'
+                    : 'Tiêu đề không được vượt quá 100 ký tự.';
             }
-
             valid = false;
         }
 
-        if (title.length > 100) {
-            if (titleError) {
-                titleError.textContent =
-                    'Tiêu đề không được vượt quá 100 ký tự.';
-            }
-
-            valid = false;
-        }
-
-        if (content.length < 10) {
+        if (content.length < 10 || content.length > 1500) {
             if (contentError) {
-                contentError.textContent =
-                    'Nội dung đánh giá phải có ít nhất 10 ký tự.';
+                contentError.textContent = content.length < 10
+                    ? 'Nội dung đánh giá phải có ít nhất 10 ký tự.'
+                    : 'Nội dung không được vượt quá 1500 ký tự.';
             }
-
-            valid = false;
-        }
-
-        if (content.length > 1500) {
-            if (contentError) {
-                contentError.textContent =
-                    'Nội dung không được vượt quá 1500 ký tự.';
-            }
-
             valid = false;
         }
 
         if (!reviewConfirmed?.checked) {
             if (confirmError) {
-                confirmError.textContent =
-                    'Vui lòng xác nhận trước khi gửi đánh giá.';
+                confirmError.textContent = 'Vui lòng xác nhận trước khi gửi đánh giá.';
             }
-
             valid = false;
         }
 
         if (!valid) return;
 
-        // Dữ liệu demo: chưa gửi lên Laravel backend.
-        const reviewData = {
-            product: productName,
-            variant: reviewVariantElement?.textContent || '',
-            rating: rating,
-            title: title,
-            content: content,
-            images: selectedReviewImages.map(file => file.name)
-        };
+        const submitButton = reviewForm.querySelector('[type="submit"]');
+        const originalText = submitButton?.innerHTML;
 
-        console.log('Review demo:', reviewData);
+        try {
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.innerHTML = 'Đang gửi đánh giá...';
+            }
 
-        notify(
-            `Bạn đã hoàn thành biểu mẫu đánh giá!\n\n` +
-            `Số sao: ${reviewData.rating}/5\n` +
-            `Tiêu đề: ${reviewData.title}\n\n` +
-            'Đây là bản demo. Đánh giá chưa được lưu vào hệ thống.',
-            'success'
-        );
+            const formData = new FormData(reviewForm);
 
-        closeReview();
+            // Ảnh được lưu trong selectedReviewImages sau khi chọn.
+            formData.delete('images[]');
+
+            selectedReviewImages.forEach(file => {
+                formData.append('images[]', file);
+            });
+
+            const response = await fetch(reviewForm.action, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                if (response.status === 422 && result.errors) {
+                    const errors = result.errors;
+
+                    if (ratingError && errors.rating) {
+                        ratingError.textContent = errors.rating[0];
+                    }
+
+                    if (titleError && errors.title) {
+                        titleError.textContent = errors.title[0];
+                    }
+
+                    if (contentError && errors.content) {
+                        contentError.textContent = errors.content[0];
+                    }
+
+                    if (imagesError && errors.images) {
+                        imagesError.textContent = errors.images[0];
+                    }
+
+                    if (confirmError && errors.confirmed_purchase) {
+                        confirmError.textContent = errors.confirmed_purchase[0];
+                    }
+
+                    return;
+                }
+
+                throw new Error(result.message || 'Không thể gửi đánh giá.');
+            }
+
+            notify(
+                result.message || 'Đánh giá đã được gửi và đang chờ duyệt.',
+                'success'
+            );
+
+            closeReview();
+
+            setTimeout(() => window.location.reload(), 1000);
+
+        } catch (error) {
+            console.error('Review submission error:', error);
+            notify(error.message || 'Có lỗi xảy ra khi gửi đánh giá.', 'error');
+
+        } finally {
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.innerHTML = originalText;
+            }
+        }
     });
+
 
     // Khởi tạo giao diện theo phiên bản đang được chọn.
     if (initialVariant) {

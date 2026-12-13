@@ -1,272 +1,374 @@
 <?php
 
-use App\Http\Controllers\AccountController;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\CartController;
-use App\Http\Controllers\CheckoutController;
-use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\NotificationController;
-use App\Http\Controllers\OrderController;
-use App\Http\Controllers\ProductController;
-use App\Http\Controllers\ReviewController;
-use App\Http\Controllers\WarrantyController;
-use App\Http\Controllers\GoogleController;
-use App\Http\Controllers\ChatController;
-use App\Http\Controllers\VnPayController;
-use Illuminate\Support\Facades\Route;
-
-// Trang chủ
-Route::get('/', [HomeController::class, 'index']);
-
-// Danh sách và chi tiết sản phẩm
-Route::get('/products', [ProductController::class, 'index'])
-    ->name('products.index');
-
-Route::get('/products/{id}', [ProductController::class, 'show'])
-    ->name('products.show');
-
-// Đăng nhập
-Route::get('/login', [AuthController::class, 'showLogin'])
-    ->name('login');
-
-Route::post('/login', [AuthController::class, 'login'])
-    ->middleware('throttle:5,1')
-    ->name('login.submit');
-
-// ================= GOOGLE LOGIN =================
-
-Route::get('/auth/google', [GoogleController::class, 'redirect'])
-    ->name('google.login');
-
-Route::get('/auth/google/callback', [GoogleController::class, 'callback']);
-
-// ================= ĐĂNG KÝ =================
-
-Route::get('/register', [AuthController::class, 'showRegister'])
-    ->name('register');
-
-Route::post('/register', [AuthController::class, 'register'])
-    ->middleware('throttle:5,1')
-    ->name('register.submit');
-
-// ================= VNPAY =================
-
-// VNPay Return URL - trình duyệt quay về sau thanh toán
-Route::get('/payment/vnpay/return', [VnPayController::class, 'handleReturn'])
-    ->name('payment.vnpay.return');
-
-// VNPay IPN - VNPay gọi trực tiếp đến máy chủ
-Route::post('/payment/vnpay/ipn', [VnPayController::class, 'handleIpn'])
-    ->name('payment.vnpay.ipn');
-
-// Các chức năng yêu cầu đăng nhập
-Route::middleware('auth')->group(function () {
-
-    // ================= CUSTOMER =================
-
-    Route::middleware('role:customer')->group(function () {
-
-        // ================= QUÊN MẬT KHẨU =================
-
-        Route::get('/forgot-password', function () {
-            return view('auth.forgot-password');
-        })->name('password.request');
-
-        Route::post('/forgot-password', [AuthController::class, 'sendOtp'])
-            ->name('password.sendOtp');
-
-        Route::get('/reset-password', function () {
-            return view('auth.reset-password');
-        })->name('password.reset');
-
-        Route::post('/reset-password', [AuthController::class, 'resetPassword'])
-            ->name('password.update');
-
-        // ================= NHẬP OTP =================
-
-        Route::get('/verify-otp', function () {
-            return view('auth.verify-otp');
-})->name('password.verifyOtp');
-
-        Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])
-            ->name('password.verifyOtp.submit');
-
-        Route::get('/resend-otp', [AuthController::class, 'resendOtp'])
-            ->name('password.resendOtp');
-
-        // ================= ĐĂNG XUẤT =================
-
-        Route::post('/logout', [AuthController::class, 'logout'])
-            ->middleware('auth')
-            ->name('logout');
-
-        // ================= GIỎ HÀNG =================
-
-        Route::get('/cart', [CartController::class, 'index'])
-            ->name('cart.index');
-
-        Route::post('/cart/add/{product_id}', [CartController::class, 'add'])
-            ->name('cart.add');
-
-        Route::patch('/cart/update/{cartItemId}', [CartController::class, 'update'])
-            ->name('cart.update');
-
-        Route::delete('/cart/remove/{cartItemId}', [CartController::class, 'remove'])
-            ->name('cart.remove');
-
-        // ================= THANH TOÁN =================
-
-        Route::get('/checkout', [CheckoutController::class, 'index'])
-            ->name('cart.checkout');
-
-        Route::post('/checkout', [CheckoutController::class, 'store'])
-            ->name('checkout.store');
-
-        Route::get('/checkout/success/{order_code}', [CheckoutController::class, 'success'])
-            ->name('checkout.success');
-
-        // ================= ĐƠN HÀNG =================
-
-        // Lịch sử đơn hàng
-        Route::get('/orders', [OrderController::class, 'index'])
-            ->name('orders.index');
-
-        // Chi tiết đơn hàng
-        Route::get('/orders/{id}', [OrderController::class, 'show'])
-            ->whereNumber('id')
-            ->name('orders.show');
-
-        Route::post('/orders/{id}/confirm-received', [OrderController::class, 'confirmReceived'])
-            ->name('orders.confirmReceived');
-        // ================= YÊU CẦU HỦY ĐƠN HÀNG =================
-
-        // Hiển thị trang gửi yêu cầu hủy
-        Route::get('/orders/{id}/cancel', [OrderController::class, 'cancelForm'])
-            ->whereNumber('id')
-            ->name('orders.cancel');
-
-        // Gửi yêu cầu hủy đơn hàng
-        Route::post('/orders/{id}/cancel', [OrderController::class, 'submitCancellation'])
-            ->whereNumber('id')
-            ->name('orders.cancel.store');
-
-
-        // ================= ĐÁNH GIÁ =================
-
-        Route::get('/reviews', [ReviewController::class, 'index'])
-            ->name('reviews.index');
-
-        Route::post('/products/{id}/reviews', [ReviewController::class, 'store'])
-            ->name('products.reviews.store');
-    });
-
-    // ================= TÀI KHOẢN =================
-
-    // Xem hồ sơ cá nhân
-    Route::get('/account/profile', [AccountController::class, 'profile'])
-        ->name('account.profile');
-
-    // Cập nhật hồ sơ cá nhân
-    Route::put('/account/profile', [AccountController::class, 'update'])
-->name('account.profile.update');
-
-    // Đổi mật khẩu
-    Route::put('/account/password', [AccountController::class, 'changePassword'])
-        ->name('account.password.update');
-
-    // ================= THÔNG BÁO =================
-
-    Route::get('/notifications', [NotificationController::class, 'index']);
-
-    // ================= ĐĂNG XUẤT =================
-
-    Route::post('/logout', [AuthController::class, 'logout'])
-        ->name('logout');
-
-    // ================= CHAT =================
-
-    Route::get('/chat', [ChatController::class, 'index'])
-        ->name('chat.index');
-
-    Route::post('/chat', [ChatController::class, 'store'])
-        ->name('chat.store');
-
-    Route::get('/chat/messages', [ChatController::class, 'messages'])
-        ->name('chat.messages');
-});
-
-// ================= BẢO HÀNH =================
-
-Route::prefix('warranty')
-    ->name('warranty.')
-    ->controller(WarrantyController::class)
-    ->group(function () {
-
-        Route::get('/', 'index')
-            ->name('index');
-
-        Route::get('/create-request', 'create')
-            ->name('create');
-
-        Route::get('/status', 'status')
-            ->name('status');
-
-        Route::get('/history', 'history')
-            ->name('history');
-    });
-....
-<?php
-
 namespace App\Http\Controllers;
 
+use App\Models\Cart;
 use App\Models\Order;
-use App\Models\OrderStatusHistory;
-use Illuminate\Http\RedirectResponse;
+use App\Models\OrderItem;
+use App\Models\Payment;
+use App\Services\VnPayService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
-class ConfirmOrderReceiptController extends Controller
+class CheckoutController extends Controller
 {
-    public function __invoke(int $id): RedirectResponse
+    /**
+     * Hiển thị trang thanh toán từ giỏ hàng thật.
+     */
+    public function index()
     {
-        $user = auth()->user();
+        $cart = Cart::where('user_id', Auth::id())->first();
 
-        abort_unless($user !== null, 401);
+        if (!$cart) {
+            return redirect()
+                ->route('cart.index')
+                ->with('error', 'Giỏ hàng của bạn đang trống.');
+        }
 
-        DB::transaction(function () use ($id, $user): void {
+        $cartItems = DB::table('cart_items as ci')
+            ->join('products as p', 'ci.product_id', '=', 'p.product_id')
+            ->leftJoin('product_variants as pv', 'ci.variant_id', '=', 'pv.variant_id')
+            ->leftJoin('product_images as pi', function ($join) {
+                $join->on('p.product_id', '=', 'pi.product_id')
+                    ->where('pi.is_primary', 1);
+            })
+            ->where('ci.cart_id', $cart->cart_id)
+            ->select(
+                'ci.cart_item_id',
+                'ci.product_id',
+                'ci.variant_id',
+                'ci.quantity',
+                'ci.unit_price',
+                'p.name as product_name',
+                'pv.variant_name',
+                DB::raw("
+                    COALESCE(
+                        NULLIF(pv.image, ''),
+                        pi.image
+                    ) as product_image
+                ")
+            )
+            ->orderByDesc('ci.cart_item_id')
+            ->get();
 
-            // Chỉ lấy đơn hàng thuộc về khách hàng đang đăng nhập.
-            $order = Order::query()
-                ->where('order_id', $id)
-                ->where('user_id', $user->user_id)
-                ->lockForUpdate()
-                ->firstOrFail();
+        if ($cartItems->isEmpty()) {
+            return redirect()
+                ->route('cart.index')
+                ->with('error', 'Giỏ hàng của bạn đang trống.');
+        }
 
-            // Chỉ được xác nhận khi đơn đã được giao cho đơn vị vận chuyển.
-            if ($order->status !== 'shipping') {
-                throw ValidationException::withMessages([
-                    'order' => 'Chỉ có thể xác nhận nhận hàng khi đơn đang ở trạng thái giao hàng.',
+        $subtotal = $cartItems->sum(function ($item) {
+            return (float) $item->unit_price * $item->quantity;
+        });
+
+        $cartCount = $cartItems->sum('quantity');
+        $discount = 0;
+        $shipping = 0;
+        $total = $subtotal - $discount + $shipping;
+
+        $user = Auth::user();
+
+        return view('checkout', compact(
+            'cart',
+            'cartItems',
+            'cartCount',
+            'subtotal',
+            'discount',
+            'shipping',
+            'total',
+            'user'
+        ));
+    }
+
+    /**
+     * Xử lý đặt hàng COD và VNPay.
+     */
+    public function store(Request $request, VnPayService $vnPayService)
+    {
+
+        $validated = $request->validate([
+            'receiver_name' => ['required', 'string', 'max:120'],
+            'receiver_phone' => [
+                'required',
+                'string',
+                'max:20',
+                'regex:/^[0-9+\s().-]+$/',
+            ],
+'city' => ['required', 'string', 'max:120'],
+            'ward' => ['required', 'string', 'max:120'],
+            'address' => ['required', 'string', 'max:250'],
+            'payment_method' => ['required', 'in:cod,vnpay'],
+        ], [
+            'receiver_name.required' => 'Vui lòng nhập tên người nhận.',
+            'receiver_phone.required' => 'Vui lòng nhập số điện thoại.',
+            'receiver_phone.regex' => 'Số điện thoại không hợp lệ.',
+            'city.required' => 'Vui lòng chọn tỉnh/thành phố.',
+            'ward.required' => 'Vui lòng chọn phường/xã.',
+            'address.required' => 'Vui lòng nhập địa chỉ cụ thể.',
+            'payment_method.in' => 'Phương thức thanh toán không hợp lệ.',
+        ]);
+
+
+        $paymentMethod = $validated['payment_method'];
+
+        // Không tạo đơn VNPay nếu chưa có thông tin xác thực.
+        if (
+            $paymentMethod === 'vnpay' &&
+            !$vnPayService->isConfigured()
+        ) {
+            return back()
+                ->withInput()
+                ->with(
+                    'error',
+                    'VNPay chưa được cấu hình. Vui lòng chọn COD hoặc thử lại sau.'
+                );
+        }
+
+        try {
+            $result = DB::transaction(function () use (
+                $validated,
+                $paymentMethod,
+                $request,
+                $vnPayService
+            ) {
+                $cart = Cart::where('user_id', Auth::id())
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$cart) {
+                    throw ValidationException::withMessages([
+                        'cart' => 'Không tìm thấy giỏ hàng.',
+                    ]);
+                }
+
+                $cartItems = DB::table('cart_items')
+                    ->where('cart_id', $cart->cart_id)
+                    ->lockForUpdate()
+                    ->get();
+
+                if ($cartItems->isEmpty()) {
+                    throw ValidationException::withMessages([
+                        'cart' => 'Giỏ hàng của bạn đang trống.',
+                    ]);
+                }
+
+                $orderItems = [];
+                $totalAmount = 0;
+
+                foreach ($cartItems as $cartItem) {
+                    $product = DB::table('products')
+                        ->where('product_id', $cartItem->product_id)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if (!$product || $product->status !== 'active') {
+                        throw ValidationException::withMessages([
+                            'cart' => 'Một sản phẩm trong giỏ hàng không còn kinh doanh.',
+                        ]);
+                    }
+
+                    $variant = null;
+
+                    if ($cartItem->variant_id) {
+                        $variant = DB::table('product_variants')
+->where('variant_id', $cartItem->variant_id)
+                            ->where('product_id', $product->product_id)
+                            ->where('status', 'active')
+                            ->lockForUpdate()
+                            ->first();
+
+                        if (!$variant) {
+                            throw ValidationException::withMessages([
+                                'cart' => 'Một phiên bản sản phẩm không còn khả dụng.',
+                            ]);
+                        }
+                    }
+
+                    $stock = (int) (
+                        $variant
+                        ? $variant->stock
+                        : $product->stock
+                    );
+
+                    $quantity = (int) $cartItem->quantity;
+
+                    if ($quantity <= 0 || $quantity > $stock) {
+                        throw ValidationException::withMessages([
+                            'cart' => "Sản phẩm {$product->name} không đủ tồn kho. Hiện còn {$stock} sản phẩm.",
+                        ]);
+                    }
+
+                    // Lấy giá hiện tại từ database.
+                    if ($variant) {
+                        $salePrice = (float) ($variant->sale_price ?? 0);
+
+                        $price = $salePrice > 0
+                            ? $salePrice
+                            : (float) $variant->price;
+                    } else {
+                        $salePrice = (float) ($product->sale_price ?? 0);
+
+                        $price = $salePrice > 0
+                            ? $salePrice
+                            : (float) $product->base_price;
+                    }
+
+                    if ($price <= 0) {
+                        throw ValidationException::withMessages([
+                            'cart' => "Giá sản phẩm {$product->name} không hợp lệ.",
+                        ]);
+                    }
+
+                    $totalAmount += $price * $quantity;
+
+                    $orderItems[] = [
+                        'product_id' => $product->product_id,
+                        'variant_id' => $variant?->variant_id,
+                        'quantity' => $quantity,
+                        'unit_price' => $price,
+                    ];
+
+                    /*
+                     * COD: trừ tồn kho ngay khi tạo đơn.
+                     * VNPay: chưa trừ tồn kho.
+                     * Chỉ IPN hợp lệ mới thực hiện trừ kho.
+                     */
+                    if ($paymentMethod === 'cod') {
+                        if ($variant) {
+                            DB::table('product_variants')
+                                ->where('variant_id', $variant->variant_id)
+                                ->decrement('stock', $quantity);
+                        } else {
+                            DB::table('products')
+                                ->where('product_id', $product->product_id)
+->decrement('stock', $quantity);
+                        }
+                    }
+                }
+
+                $fullAddress = implode(', ', [
+                    $validated['address'],
+                    $validated['ward'],
+                    $validated['city'],
                 ]);
+
+                // Sinh mã đơn hàng.
+                do {
+                    $orderCode = 'ET' . now()->format('YmdHis')
+                        . strtoupper(Str::random(5));
+                } while (
+                    Order::where('order_code', $orderCode)->exists()
+                );
+
+                // Tạo đơn hàng.
+                $order = new Order();
+
+                $order->user_id = Auth::id();
+                $order->order_code = $orderCode;
+                $order->name = $validated['receiver_name'];
+                $order->phone = $validated['receiver_phone'];
+                $order->address = $fullAddress;
+                $order->total_amount = $totalAmount;
+                $order->payment_method = $paymentMethod === 'cod'
+                    ? 'COD'
+                    : 'VNPAY';
+                $order->status = 'pending';
+                $order->created_at = now();
+
+                $order->save();
+
+                // Lưu chi tiết đơn hàng.
+                foreach ($orderItems as $item) {
+                    OrderItem::create([
+                        'order_id' => $order->order_id,
+                        'product_id' => $item['product_id'],
+                        'variant_id' => $item['variant_id'],
+                        'quantity' => $item['quantity'],
+                        'unit_price' => $item['unit_price'],
+                    ]);
+                }
+
+                $payment = null;
+                $paymentUrl = null;
+
+                if ($paymentMethod === 'vnpay') {
+                    // Sinh mã giao dịch duy nhất.
+                    do {
+                        $paymentCode = 'ETPAY'
+                            . now()->format('YmdHis')
+                            . strtoupper(Str::random(8));
+                    } while (
+                        Payment::where('payment_code', $paymentCode)->exists()
+                    );
+
+                    // Tạo bản ghi thanh toán chờ xử lý.
+                    $payment = Payment::create([
+                        'order_id' => $order->order_id,
+                        'payment_code' => $paymentCode,
+                        'payment_method' => 'vnpay',
+                        'amount' => $totalAmount,
+                        'status' => 'pending',
+                    ]);
+
+                    // Tạo URL trước khi xóa giỏ hàng.
+                    // Nếu có lỗi, transaction sẽ rollback.
+                    $paymentUrl = $vnPayService->createPaymentUrl(
+                        $payment,
+                        $request,
+                        'Thanh toan don hang ' . $orderCode
+                    );
+                }
+// Chỉ xóa giỏ hàng khi đã tạo đơn thành công.
+                DB::table('cart_items')
+                    ->where('cart_id', $cart->cart_id)
+                    ->delete();
+
+                return [
+                    'order' => $order,
+                    'payment' => $payment,
+                    'payment_url' => $paymentUrl,
+                ];
+            }, 3);
+
+            // COD: chuyển tới trang xác nhận đơn hàng.
+            if ($paymentMethod === 'cod') {
+                return redirect()
+                    ->route('checkout.success', [
+                        'order_code' => $result['order']->order_code,
+                    ])
+                    ->with('success', 'Đặt hàng COD thành công!');
             }
 
-            // Ghi lịch sử xác nhận nhận hàng.
-            OrderStatusHistory::create([
-                'order_id' => $order->order_id,
-                'old_status' => 'shipping',
-                'new_status' => 'completed',
-                'changed_by' => $user->user_id,
-                'note' => 'Khách hàng xác nhận đã nhận được hàng.',
-            ]);
+            // VNPay: chuyển khách tới cổng thanh toán.
+            return redirect()->away($result['payment_url']);
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            report($e);
 
-            // Hoàn thành đơn hàng.
-            $order->status = 'completed';
-            $order->save();
-        }, 3);
+            return back()
+                ->withInput()
+                ->with(
+                    'error',
+                    'Không thể đặt hàng lúc này. Vui lòng kiểm tra cấu hình và thử lại.'
+                );
+        }
+    }
 
-        return back()->with(
-            'success',
-            'Bạn đã xác nhận nhận hàng thành công.'
-        );
+    /**
+     * Trang xác nhận đơn hàng.
+     */
+    public function success($orderCode)
+    {
+        $order = Order::where('order_code', $orderCode)
+            ->where('user_id', Auth::id())
+            ->with('items.product', 'items.variant')
+            ->firstOrFail();
+
+        return view('checkout.success', compact('order'));
     }
 }

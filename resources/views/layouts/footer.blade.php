@@ -102,24 +102,6 @@
                 <a href="/payment">Phương thức thanh toán Việt &amp; trả góp 0%</a>
                 <a href="/support">Quy chế dành cho khách hàng thành viên</a>
             </div>
-
-            <div class="et-footer-tech-card">
-                <div class="et-tech-card-title">
-                    <i class="bi bi-code-slash"></i>
-                    Kiến Trúc Laravel 11
-                </div>
-
-                <p>
-                    Dự án được thiết kế chuẩn cấu trúc PHP Laravel MVC
-                    (Controller, Eloquent Models, Migrations, Blade Views).
-                </p>
-
-                <a href="/about">
-                    Xem cấu trúc mã nguồn Laravel
-                    <i class="bi bi-arrow-up-right"></i>
-                </a>
-            </div>
-
         </div>
     </div>
 
@@ -127,10 +109,6 @@
     <div class="et-footer-bottom">
         <div class="et-container et-footer-bottom-inner">
             <p>© 2026 ElectroTech Vietnam Co., Ltd. Tất cả quyền được bảo lưu.</p>
-            <div>
-                <span>PHP 8.3 &amp; Laravel 11 Architecture</span>
-                <span>RESTful APIs &amp; Eloquent ORM</span>
-            </div>
         </div>
     </div>
 

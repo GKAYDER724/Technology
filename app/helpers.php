@@ -6,6 +6,7 @@ spl_autoload_register(function ($class) {
     $baseDir = __DIR__ . '/';
 
     $len = strlen($prefix);
+
     if (strncmp($prefix, $class, $len) !== 0) {
         return;
     }
@@ -19,31 +20,42 @@ spl_autoload_register(function ($class) {
 });
 
 // Global Blade engine instance
-function bladeEngine(): \App\BladeEngine
-{
-    static $engine = null;
-    if ($engine === null) {
-        $viewsPath = dirname(__DIR__) . '/resources/views';
-        $cachePath = dirname(__DIR__) . '/storage/cache';
-        $engine = new \App\BladeEngine($viewsPath, $cachePath);
+if (!function_exists('bladeEngine')) {
+    function bladeEngine(): \App\BladeEngine
+    {
+        static $engine = null;
+
+        if ($engine === null) {
+            $viewsPath = dirname(__DIR__) . '/resources/views';
+            $cachePath = dirname(__DIR__) . '/storage/cache';
+
+            $engine = new \App\BladeEngine($viewsPath, $cachePath);
+        }
+
+        return $engine;
     }
-    return $engine;
 }
 
 // Laravel view() helper
-function view(string $view, array $data = []): string
-{
-    return bladeEngine()->render($view, $data);
+if (!function_exists('view')) {
+    function view(string $view, array $data = []): string
+    {
+        return bladeEngine()->render($view, $data);
+    }
 }
 
 // Laravel asset() helper
-function asset(string $path): string
-{
-    return '/' . ltrim($path, '/');
+if (!function_exists('asset')) {
+    function asset(string $path): string
+    {
+        return '/' . ltrim($path, '/');
+    }
 }
 
 // Format VND currency helper
-function format_price(int|float $amount): string
-{
-    return number_format($amount, 0, ',', '.') . '₫';
+if (!function_exists('format_price')) {
+    function format_price(int|float $amount): string
+    {
+        return number_format($amount, 0, ',', '.') . '₫';
+    }
 }

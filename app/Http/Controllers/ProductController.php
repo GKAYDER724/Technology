@@ -227,12 +227,71 @@ class ProductController extends Controller
             ->limit(4)
             ->get();
 
-        // 5. TRUYỀN DỮ LIỆU SANG VIEW
+        // 5. LẤY ĐÁNH GIÁ ĐÃ ĐƯỢC DUYỆT
+        $reviews = DB::table('reviews as r')
+            ->join('users as u', 'u.user_id', '=', 'r.user_id')
+            ->where('r.product_id', $product->product_id)
+            ->where('r.status', 'approved')
+            ->select(
+                'r.review_id',
+                'r.rating',
+                'r.title',
+                'r.comment',
+                'r.created_at',
+                'u.fullname'
+            )
+            ->orderByDesc('r.created_at')
+            ->get();
+
+        // Ảnh của các đánh giá
+        $reviewImages = DB::table('review_images')
+            ->join('reviews', 'reviews.review_id', '=', 'review_images.review_id')
+            ->where('reviews.product_id', $product->product_id)
+            ->where('reviews.status', 'approved')
+            ->select('review_images.review_id', 'review_images.image')
+            ->get()
+            ->groupBy('review_id');
+
+        // Phản hồi của quản trị viên
+        $reviewReplies = DB::table('review_replies as rr')
+            ->join('reviews as r', 'r.review_id', '=', 'rr.review_id')
+            ->join('users as u', 'u.user_id', '=', 'rr.admin_id')
+            ->where('r.product_id', $product->product_id)
+            ->where('r.status', 'approved')
+            ->select(
+                'rr.review_id',
+                'rr.content',
+                'u.fullname'
+            )
+            ->get()
+            ->groupBy('review_id');
+
+        // Thống kê đánh giá
+        $reviewCount = $reviews->count();
+
+        $averageRating = $reviewCount > 0
+            ? round($reviews->avg('rating'), 1)
+            : 0;
+
+        // Gắn ảnh và phản hồi vào từng đánh giá
+        foreach ($reviews as $review) {
+            $review->images = $reviewImages
+                ->get($review->review_id, collect())
+                ->pluck('image');
+
+            $review->replies = $reviewReplies
+                ->get($review->review_id, collect());
+        }
+
+        // 6. TRUYỀN DỮ LIỆU SANG VIEW
         return view('products.show', compact(
             'product',
             'productImages',
             'variants',
-            'relatedProducts'
+            'relatedProducts',
+            'reviews',
+            'reviewCount',
+            'averageRating'
         ));
     }
 }

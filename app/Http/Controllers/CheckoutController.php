@@ -89,6 +89,7 @@ class CheckoutController extends Controller
      */
     public function store(Request $request, VnPayService $vnPayService)
     {
+
         $validated = $request->validate([
             'receiver_name' => ['required', 'string', 'max:120'],
             'receiver_phone' => [
@@ -98,7 +99,6 @@ class CheckoutController extends Controller
                 'regex:/^[0-9+\s().-]+$/',
             ],
             'city' => ['required', 'string', 'max:120'],
-            'district' => ['required', 'string', 'max:120'],
             'ward' => ['required', 'string', 'max:120'],
             'address' => ['required', 'string', 'max:250'],
             'payment_method' => ['required', 'in:cod,vnpay'],
@@ -107,11 +107,11 @@ class CheckoutController extends Controller
             'receiver_phone.required' => 'Vui lòng nhập số điện thoại.',
             'receiver_phone.regex' => 'Số điện thoại không hợp lệ.',
             'city.required' => 'Vui lòng chọn tỉnh/thành phố.',
-            'district.required' => 'Vui lòng chọn quận/huyện.',
-            'ward.required' => 'Vui lòng nhập phường/xã.',
+            'ward.required' => 'Vui lòng chọn phường/xã.',
             'address.required' => 'Vui lòng nhập địa chỉ cụ thể.',
             'payment_method.in' => 'Phương thức thanh toán không hợp lệ.',
         ]);
+
 
         $paymentMethod = $validated['payment_method'];
 
@@ -190,8 +190,8 @@ class CheckoutController extends Controller
 
                     $stock = (int) (
                         $variant
-                            ? $variant->stock
-                            : $product->stock
+                        ? $variant->stock
+                        : $product->stock
                     );
 
                     $quantity = (int) $cartItem->quantity;
@@ -253,7 +253,6 @@ class CheckoutController extends Controller
                 $fullAddress = implode(', ', [
                     $validated['address'],
                     $validated['ward'],
-                    $validated['district'],
                     $validated['city'],
                 ]);
 
@@ -347,7 +346,6 @@ class CheckoutController extends Controller
 
             // VNPay: chuyển khách tới cổng thanh toán.
             return redirect()->away($result['payment_url']);
-
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Throwable $e) {

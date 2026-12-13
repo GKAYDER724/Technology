@@ -65,7 +65,8 @@
     @endphp
 
 
-    <div class="product-detail-page" data-product-name="{{ $product->name }}" data-product-id="{{ $product->product_id }}" data-product-stock="{{ $stock }}">
+    <div class="product-detail-page" data-product-name="{{ $product->name }}" data-product-id="{{ $product->product_id }}"
+        data-product-stock="{{ $stock }}">
 
         {{-- BREADCRUMB --}}
         <nav class="pd-breadcrumb">
@@ -146,11 +147,12 @@
                 {{-- RATING --}}
                 <div class="pd-rating-row">
                     <span class="pd-rating">
-                        <i class="bi bi-star"></i>
-                        Chưa có đánh giá
+                        <i class="bi bi-star-fill"></i>
+                        {{ $reviewCount > 0 ? number_format($averageRating, 1) . '/5' : 'Chưa có đánh giá' }}
                     </span>
+
                     <a href="#pd-reviews" class="pd-review-count">
-                        Xem đánh giá sản phẩm
+                        {{ $reviewCount }} đánh giá
                     </a>
                 </div>
                 {{-- PRICE --}}
@@ -387,7 +389,7 @@
 
                     Đánh Giá &amp; Nhận Xét
 
-                    <span class="pd-review-number">0</span>
+                    <span class="pd-review-number">{{ $reviewCount }}</span>
 
                 </button>
 
@@ -503,55 +505,99 @@
                 </h2>
 
 
+
                 <div class="pd-review-summary">
 
-                    <strong>0/5</strong>
+                    <strong>{{ $averageRating > 0 ? number_format($averageRating, 1) : '0' }}/5</strong>
 
                     <div class="pd-review-summary-info">
 
                         <div class="pd-review-stars">
-                            ☆☆☆☆☆
+                            @for ($star = 1; $star <= 5; $star++)
+                                {{ $star <= round($averageRating) ? '★' : '☆' }}
+                            @endfor
                         </div>
 
-                        <p>Chưa có đánh giá nào cho sản phẩm này.</p>
+                        <p>
+                            {{ $reviewCount > 0 ? $reviewCount . ' đánh giá đã được duyệt' : 'Chưa có đánh giá nào cho sản phẩm này.' }}
+                        </p>
 
                     </div>
 
                     @auth
-                        {{-- ĐÃ ĐĂNG NHẬP: ĐƯỢC PHÉP ĐÁNH GIÁ --}}
                         <button type="button" class="pd-open-review-modal" id="pdOpenReviewModal">
-
                             <i class="bi bi-chat-square-text"></i>
-
                             Viết đánh giá sản phẩm
-
                         </button>
                     @else
-                        {{-- CHƯA ĐĂNG NHẬP: YÊU CẦU ĐĂNG NHẬP --}}
                         <button type="button" class="pd-open-review-modal" onclick="requireLoginToReview()">
-
                             <i class="bi bi-chat-square-text"></i>
-
                             Viết đánh giá sản phẩm
-
                         </button>
                     @endauth
 
                 </div>
 
+                @if ($reviews->isNotEmpty())
 
-                <div class="pd-review-item">
+                    @foreach ($reviews as $review)
+                        <div class="pd-review-item">
 
-                    <div>
-                        <strong>Chưa có đánh giá</strong>
+                            <div class="mb-2">
 
-                        <p>
-                            Hãy là người đầu tiên chia sẻ trải nghiệm
-                            của bạn về sản phẩm này.
-                        </p>
+                                <strong>{{ $review->fullname }}</strong>
+
+                                <div class="pd-review-stars">
+                                    @for ($star = 1; $star <= 5; $star++)
+                                        {{ $star <= (int) $review->rating ? '★' : '☆' }}
+                                    @endfor
+                                </div>
+
+                                <h4>{{ $review->title }}</h4>
+
+                                <p>{{ $review->comment }}</p>
+
+                                <small class="text-muted">
+                                    {{ \Carbon\Carbon::parse($review->created_at)->format('d/m/Y H:i') }}
+                                    · Đã xác thực mua hàng
+                                </small>
+
+                            </div>
+
+                            @if ($review->images->isNotEmpty())
+                                <div class="d-flex flex-wrap gap-2 mt-3">
+                                    @foreach ($review->images as $image)
+                                        <img src="{{ $imageUrl($image) }}" alt="Ảnh đánh giá" loading="lazy"
+                                            class="rounded border" style="width:80px;height:80px;object-fit:cover;">
+                                    @endforeach
+                                </div>
+                            @endif
+
+                            @foreach ($review->replies as $reply)
+                                <div class="p-3 mt-3 bg-light rounded-3 border-start border-primary border-4">
+                                    <strong class="text-primary">
+                                        <i class="bi bi-chat-left-dots-fill"></i>
+                                        Phản hồi từ {{ $reply->fullname }}
+                                    </strong>
+
+                                    <p class="mb-0 mt-2">{{ $reply->content }}</p>
+                                </div>
+                            @endforeach
+
+                        </div>
+                    @endforeach
+                @else
+                    <div class="pd-review-item">
+                        <div>
+                            <strong>Chưa có đánh giá</strong>
+                            <p>
+                                Hãy là người đầu tiên chia sẻ trải nghiệm
+                                của bạn về sản phẩm này.
+                            </p>
+                        </div>
                     </div>
 
-                </div>
+                @endif
 
             </div>
 
@@ -647,7 +693,8 @@
             </div>
 
 
-            <form id="pdReviewForm">
+            <form id="pdReviewForm" action="{{ route('products.reviews.store', $product->product_id) }}" method="POST"
+                enctype="multipart/form-data">
 
                 @csrf
 

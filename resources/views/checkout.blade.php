@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Thanh Toán Đơn Hàng - ElectroTech')
@@ -73,15 +72,9 @@
                                     <span class="checkout-required">*</span>
                                 </label>
 
-                                <input
-                                    type="text"
-                                    name="receiver_name"
-                                    value="{{ old('receiver_name', $user['name'] ?? '') }}"
-                                    maxlength="120"
-                                    autocomplete="name"
-                                    required
-                                    class="@error('receiver_name') is-invalid @enderror"
-                                >
+                                <input type="text" name="receiver_name"
+                                    value="{{ old('receiver_name', $user['name'] ?? '') }}" maxlength="120"
+                                    autocomplete="name" required class="@error('receiver_name') is-invalid @enderror">
 
                                 <small class="checkout-error" data-error-for="receiver_name">
                                     @error('receiver_name')
@@ -97,15 +90,9 @@
                                     <span class="checkout-required">*</span>
                                 </label>
 
-                                <input
-                                    type="tel"
-                                    name="receiver_phone"
-                                    value="{{ old('receiver_phone', $user['phone'] ?? '') }}"
-                                    maxlength="20"
-                                    autocomplete="tel"
-                                    required
-                                    class="@error('receiver_phone') is-invalid @enderror"
-                                >
+                                <input type="tel" name="receiver_phone"
+                                    value="{{ old('receiver_phone', $user['phone'] ?? '') }}" maxlength="20"
+                                    autocomplete="tel" required class="@error('receiver_phone') is-invalid @enderror">
 
                                 <small class="checkout-error" data-error-for="receiver_phone">
                                     @error('receiver_phone')
@@ -118,12 +105,7 @@
                             <div class="checkout-field full">
                                 <label>Email tài khoản</label>
 
-                                <input
-                                    type="email"
-                                    value="{{ $user['email'] ?? '' }}"
-                                    autocomplete="email"
-                                    readonly
-                                >
+                                <input type="email" value="{{ $user['email'] ?? '' }}" autocomplete="email" readonly>
 
                                 <small class="text-muted">
                                     Email chỉ hiển thị từ tài khoản, chưa được lưu vào đơn hàng.
@@ -137,13 +119,8 @@
                                     <span class="checkout-required">*</span>
                                 </label>
 
-                                <select
-                                    name="city"
-                                    id="checkoutCity"
-                                    data-old="{{ old('city') }}"
-                                    required
-                                    class="@error('city') is-invalid @enderror"
-                                >
+                                <select name="city" id="checkoutCity" data-old="{{ old('city') }}" required
+                                    class="@error('city') is-invalid @enderror">
                                     <option value="">-- Chọn tỉnh / thành phố --</option>
                                 </select>
 
@@ -161,14 +138,8 @@
                                     <span class="checkout-required">*</span>
                                 </label>
 
-                                <select
-                                    name="ward"
-                                    id="checkoutWard"
-                                    data-old="{{ old('ward') }}"
-                                    required
-                                    disabled
-                                    class="@error('ward') is-invalid @enderror"
-                                >
+                                <select name="ward" id="checkoutWard" data-old="{{ old('ward') }}" required disabled
+                                    class="@error('ward') is-invalid @enderror">
                                     <option value="">-- Chọn phường / xã --</option>
                                 </select>
 
@@ -186,16 +157,9 @@
                                     <span class="checkout-required">*</span>
                                 </label>
 
-                                <input
-                                    type="text"
-                                    name="address"
-                                    value="{{ old('address') }}"
-                                    maxlength="500"
-                                    placeholder="Nhập số nhà, tên đường..."
-                                    autocomplete="street-address"
-                                    required
-                                    class="@error('address') is-invalid @enderror"
-                                >
+                                <input type="text" name="address" value="{{ old('address') }}" maxlength="500"
+                                    placeholder="Nhập số nhà, tên đường..." autocomplete="street-address" required
+                                    class="@error('address') is-invalid @enderror">
 
                                 <small class="checkout-error" data-error-for="address">
                                     @error('address')
@@ -223,13 +187,8 @@
                                 class="checkout-payment-option
                                 {{ old('payment_method', 'cod') === 'cod' ? 'selected' : '' }}">
 
-                                <input
-                                    type="radio"
-                                    name="payment_method"
-                                    value="cod"
-                                    {{ old('payment_method', 'cod') === 'cod' ? 'checked' : '' }}
-                                    required
-                                >
+                                <input type="radio" name="payment_method" value="cod"
+                                    {{ old('payment_method', 'cod') === 'cod' ? 'checked' : '' }} required>
 
                                 <span class="checkout-payment-icon" style="color:#f08b26">
                                     <i class="bi bi-truck"></i>
@@ -253,12 +212,8 @@
                                 class="checkout-payment-option
                                 {{ old('payment_method') === 'vnpay' ? 'selected' : '' }}">
 
-                                <input
-                                    type="radio"
-                                    name="payment_method"
-                                    value="vnpay"
-                                    {{ old('payment_method') === 'vnpay' ? 'checked' : '' }}
-                                >
+                                <input type="radio" name="payment_method" value="vnpay"
+                                    {{ old('payment_method') === 'vnpay' ? 'checked' : '' }}>
 
                                 <span class="checkout-payment-icon" style="color:#0066b3">
                                     <i class="bi bi-qr-code-scan"></i>
@@ -311,17 +266,11 @@
                             @forelse($cartItems as $item)
                                 <div class="checkout-product">
 
-                                    @if (!empty($item->product_image))
-                                        <img
-                                            src="{{ asset('storage/' . ltrim($item->product_image, '/')) }}"
-                                            alt="{{ $item->product_name }}"
-                                            loading="lazy"
-                                        >
-                                    @else
-                                        <div class="checkout-product-image-placeholder">
-                                            <i class="bi bi-image"></i>
-                                        </div>
-                                    @endif
+
+                                    <img src="{{ \App\Support\ProductImage::resolve($item->product_image ?? null) }}"
+                                        alt="{{ $item->product_name }}" loading="lazy"
+                                        onerror="this.onerror=null;this.src='{{ asset('images/no-image.svg') }}';">
+
 
                                     <div class="checkout-product-info">
 
@@ -390,18 +339,12 @@
                             </div>
                         </div>
 
-                        <button
-                            type="submit"
-                            id="checkout-submit-button"
-                            class="checkout-submit"
-                            {{ empty($cart['items']) ? 'disabled' : '' }}
-                        >
+                        <button type="submit" id="checkout-submit-button" class="checkout-submit"
+                            {{ empty($cart['items']) ? 'disabled' : '' }}>
                             <i class="bi bi-lock"></i>
 
                             <span id="checkout-submit-text">
-                                {{ old('payment_method', 'cod') === 'vnpay'
-                                    ? 'Thanh Toán Qua VNPay'
-                                    : 'Xác Nhận Đặt Hàng COD' }}
+                                {{ old('payment_method', 'cod') === 'vnpay' ? 'Thanh Toán Qua VNPay' : 'Xác Nhận Đặt Hàng COD' }}
                             </span>
                         </button>
 
@@ -647,9 +590,9 @@
                 );
 
                 if (selected && submitText) {
-                    submitText.textContent = selected.value === 'vnpay'
-                        ? 'Thanh Toán Qua VNPay'
-                        : 'Xác Nhận Đặt Hàng COD';
+                    submitText.textContent = selected.value === 'vnpay' ?
+                        'Thanh Toán Qua VNPay' :
+                        'Xác Nhận Đặt Hàng COD';
                 }
             }
 

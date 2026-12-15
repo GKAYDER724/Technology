@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderAssignmentHistory;
 use App\Models\User;
 use App\Services\OrderStatusService;
+use App\Services\OrderCancellationService;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -24,6 +25,79 @@ class ViewOrder extends ViewRecord
     {
         return [
             // ==========================================
+            // ADMIN DUYỆT YÊU CẦU HỦY ĐƠN
+            // ==========================================
+            Action::make('approveCancellation')
+                ->label('Duyệt hủy đơn')
+                ->color('danger')
+                ->icon('heroicon-o-check-circle')
+                ->visible(
+                    fn(Order $record): bool =>
+                    (int) auth()->user()?->role_id === 1
+                        && $record->cancellation()
+                        ->where('status', 'requested')
+                        ->exists()
+                )
+                ->requiresConfirmation()
+                ->modalHeading('Xác nhận duyệt hủy đơn hàng')
+                ->modalDescription(
+                    'Sau khi duyệt, đơn hàng sẽ chuyển sang Đã hủy và tồn kho được hoàn lại theo phương thức thanh toán.'
+                )
+                ->modalSubmitActionLabel('Xác nhận duyệt hủy')
+                ->action(function (Order $record): void {
+                    app(OrderCancellationService::class)->approve(
+                        (int) $record->cancellation()
+                            ->where('status', 'requested')
+                            ->value('cancellation_id')
+                    );
+
+                    $record->refresh();
+
+                    Notification::make()
+                        ->title('Đã duyệt hủy đơn hàng')
+                        ->body('Đơn hàng đã chuyển sang trạng thái Đã hủy.')
+                        ->success()
+                        ->send();
+                }),
+
+            // ==========================================
+            // ADMIN TỪ CHỐI YÊU CẦU HỦY ĐƠN
+            // ==========================================
+            Action::make('rejectCancellation')
+                ->label('Từ chối hủy đơn')
+                ->color('gray')
+                ->icon('heroicon-o-x-circle')
+                ->visible(
+                    fn(Order $record): bool =>
+                    (int) auth()->user()?->role_id === 1
+                        && $record->cancellation()
+                        ->where('status', 'requested')
+                        ->exists()
+                )
+                ->requiresConfirmation()
+                ->modalHeading('Xác nhận từ chối yêu cầu hủy')
+                ->modalDescription(
+                    'Bạn có chắc chắn muốn từ chối yêu cầu hủy đơn hàng này không?'
+                )
+                ->modalSubmitActionLabel('Xác nhận từ chối')
+                ->action(function (Order $record): void {
+                    $cancellationId = $record->cancellation()
+                        ->where('status', 'requested')
+                        ->value('cancellation_id');
+
+                    app(OrderCancellationService::class)->reject(
+                        (int) $cancellationId
+                    );
+
+                    $record->refresh();
+
+                    Notification::make()
+                        ->title('Đã từ chối yêu cầu hủy')
+                        ->body('Đơn hàng vẫn giữ nguyên trạng thái hiện tại.')
+                        ->warning()
+                        ->send();
+                }),
+            // ==========================================
             // CẬP NHẬT TRẠNG THÁI ĐƠN HÀNG
             // ==========================================
             Action::make('updateStatus')
@@ -31,12 +105,12 @@ class ViewOrder extends ViewRecord
                 ->color('success')
                 ->icon('heroicon-o-arrow-path')
                 ->visible(
-                    fn (Order $record): bool =>
-                        in_array(
-                            (int) auth()->user()?->role_id,
-                            [1, 2],
-                            true
-                        )
+                    fn(Order $record): bool =>
+                    in_array(
+                        (int) auth()->user()?->role_id,
+                        [1, 2],
+                        true
+                    )
                         && in_array(
                             $record->status,
                             ['pending', 'processing'],
@@ -48,7 +122,7 @@ class ViewOrder extends ViewRecord
                     'Chỉ chuyển sang Đang giao hàng khi đơn hàng đã được bàn giao thực tế cho đơn vị vận chuyển.'
                 )
                 ->modalSubmitActionLabel('Xác nhận cập nhật')
-                ->schema(fn (Order $record): array => [
+                ->schema(fn(Order $record): array => [
                     Select::make('new_status')
                         ->label('Trạng thái tiếp theo')
                         ->options(
@@ -98,8 +172,8 @@ class ViewOrder extends ViewRecord
                 ->color('primary')
                 ->icon('heroicon-o-user-plus')
                 ->visible(
-                    fn (): bool =>
-                        (int) auth()->user()?->role_id === 1
+                    fn(): bool =>
+                    (int) auth()->user()?->role_id === 1
                 )
                 ->modalHeading('Phân công nhân viên xử lý')
                 ->modalDescription(
@@ -110,7 +184,7 @@ class ViewOrder extends ViewRecord
                     Select::make('new_assigned_to')
                         ->label('Nhân viên phụ trách')
                         ->options(
-                            fn (): array => User::query()
+                            fn(): array => User::query()
                                 ->where('role_id', 2)
                                 ->where('status', 'active')
                                 ->orderBy('fullname')
@@ -130,7 +204,7 @@ class ViewOrder extends ViewRecord
                         ->maxLength(1000),
                 ])
                 ->fillForm(
-                    fn (Order $record): array => [
+                    fn(Order $record): array => [
                         'new_assigned_to' => $record->assigned_to,
                     ]
                 )

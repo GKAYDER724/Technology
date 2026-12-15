@@ -1,0 +1,8 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#f3f4f6"/>
+  <rect x="125" y="105" width="150" height="125" rx="12" fill="#d1d5db"/>
+  <circle cx="225" cy="145" r="18" fill="#9ca3af"/>
+  <path d="M140 210l45-50 30 30 20-20 25 40z" fill="#9ca3af"/>
+  <text x="200" y="275" text-anchor="middle" font-family="Arial" font-size="20" fill="#6b7280">ElectroTech</text>
+  <text x="200" y="305" text-anchor="middle" font-family="Arial" font-size="14" fill="#9ca3af">Không có hình ảnh</text>
+</svg>

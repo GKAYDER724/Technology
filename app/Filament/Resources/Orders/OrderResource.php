@@ -37,6 +37,8 @@ class OrderResource extends Resource
     {
         $query = parent::getEloquentQuery();
 
+        $query->with('cancellation');
+        
         $user = auth()->user();
 
         if (! $user) {

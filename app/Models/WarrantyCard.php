@@ -8,7 +8,8 @@ class WarrantyCard extends Model
 {
     protected $primaryKey = 'warranty_card_id';
 
-
+    public $timestamps = false;
+    
     protected $fillable = [
         'warranty_request_id',
         'product_id',

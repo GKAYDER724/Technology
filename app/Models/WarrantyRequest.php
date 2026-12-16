@@ -8,6 +8,8 @@ class WarrantyRequest extends Model
 {
     protected $primaryKey = 'warranty_request_id';
 
+    public $timestamps = false;
+    
     protected $fillable = [
         'user_id',
         'order_item_id',

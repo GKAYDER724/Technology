@@ -23,59 +23,77 @@
 
                 <div>
                     <h1>Thông Báo Của Bạn</h1>
-                    <p>Cập nhật trạng thái đơn hàng, ưu đãi và hoạt động tài khoản</p>
+                    <p>
+                        Cập nhật trạng thái đơn hàng, ưu đãi và hoạt động tài khoản
+                    </p>
+                    <p>
+                        Bạn có
+                        <strong>{{ $unreadCount ?? 0 }}</strong>
+                        thông báo chưa đọc.
+                    </p>
                 </div>
             </div>
 
-            <button
-                type="button"
-                class="et-notification-read-all"
-                id="etMarkAllRead"
-            >
-                <i class="bi bi-check2-all"></i>
-                Đánh dấu tất cả đã đọc
-            </button>
+            {{-- MARK ALL AS READ --}}
+            @if(($unreadCount ?? 0) > 0)
+                <form
+                    action="{{ route('notifications.readAll') }}"
+                    method="POST"
+                >
+                    @csrf
 
+                    <button
+                        type="submit"
+                        class="et-notification-read-all"
+                    >
+                        <i class="bi bi-check2-all"></i>
+                        Đánh dấu tất cả đã đọc
+                    </button>
+                </form>
+            @endif
+
+            {{-- FILTER TABS --}}
             <div class="et-notification-tabs" role="tablist">
-                <button
-                    type="button"
-                    class="et-notification-tab active"
-                    data-filter="all"
+
+                <a
+                    href="{{ route('notifications.index', ['filter' => 'all']) }}"
+                    class="et-notification-tab {{ $filter === 'all' ? 'active' : '' }}"
                     role="tab"
-                    aria-selected="true"
+                    aria-selected="{{ $filter === 'all' ? 'true' : 'false' }}"
                 >
                     Tất cả
-                </button>
+                    <span>{{ $filterCounts['all'] ?? 0 }}</span>
+                </a>
 
-                <button
-                    type="button"
-                    class="et-notification-tab"
-                    data-filter="order"
+                <a
+                    href="{{ route('notifications.index', ['filter' => 'order']) }}"
+                    class="et-notification-tab {{ $filter === 'order' ? 'active' : '' }}"
                     role="tab"
-                    aria-selected="false"
+                    aria-selected="{{ $filter === 'order' ? 'true' : 'false' }}"
                 >
                     Cập nhật đơn hàng
-                </button>
+                    <span>{{ $filterCounts['order'] ?? 0 }}</span>
+                </a>
 
-                <button
-                    type="button"
-                    class="et-notification-tab"
-                    data-filter="promotion"
+                <a
+                    href="{{ route('notifications.index', ['filter' => 'promotion']) }}"
+                    class="et-notification-tab {{ $filter === 'promotion' ? 'active' : '' }}"
                     role="tab"
-                    aria-selected="false"
+                    aria-selected="{{ $filter === 'promotion' ? 'true' : 'false' }}"
                 >
                     Khuyến mãi &amp; Điểm thưởng
-                </button>
+                    <span>{{ $filterCounts['promotion'] ?? 0 }}</span>
+                </a>
 
-                <button
-                    type="button"
-                    class="et-notification-tab"
-                    data-filter="system"
+                <a
+                    href="{{ route('notifications.index', ['filter' => 'system']) }}"
+                    class="et-notification-tab {{ $filter === 'system' ? 'active' : '' }}"
                     role="tab"
-                    aria-selected="false"
+                    aria-selected="{{ $filter === 'system' ? 'true' : 'false' }}"
                 >
                     Thông báo hệ thống
-                </button>
+                    <span>{{ $filterCounts['system'] ?? 0 }}</span>
+                </a>
             </div>
         </section>
 
@@ -86,135 +104,131 @@
             aria-label="Danh sách thông báo"
         >
 
-            {{-- 1. ORDER SHIPPING --}}
-            <article
-                class="et-notification-item unread"
-                data-category="order"
-            >
-                <div class="et-notification-icon order-icon">
-                    <i class="bi bi-box-seam"></i>
-                </div>
+            @forelse($notifications as $notification)
 
-                <div class="et-notification-content">
-                    <div class="et-notification-title-row">
-                        <h2>Đơn hàng ORD-202610-891 đang trên đường giao</h2>
-                        <time datetime="2026-10-11T08:30">
-                            Hôm nay lúc 08:30
-                        </time>
+                @php
+                    $type = $notification->type;
+
+                    $title = match ($type) {
+                        'order' => 'Cập nhật đơn hàng',
+                        'promotion' => 'Khuyến mãi & Điểm thưởng',
+                        'system' => 'Thông báo hệ thống',
+                        default => 'Thông báo ElectroTech',
+                    };
+
+                    $iconClass = match ($type) {
+                        'order' => 'bi-box-seam',
+                        'promotion' => 'bi-tag',
+                        'system' => 'bi-shield-check',
+                        default => 'bi-bell',
+                    };
+
+                    $iconTypeClass = match ($type) {
+                        'order' => 'order-icon',
+                        'promotion' => 'promotion-icon',
+                        'system' => 'system-icon',
+                        default => '',
+                    };
+
+                    $createdAt = $notification->created_at
+                        ? \Illuminate\Support\Carbon::parse($notification->created_at)
+                        : null;
+                @endphp
+
+                <article
+                    class="et-notification-item {{ !$notification->is_read ? 'unread' : '' }}"
+                    data-category="{{ $type }}"
+                >
+                    {{-- ICON --}}
+                    <div class="et-notification-icon {{ $iconTypeClass }}">
+                        <i class="bi {{ $iconClass }}"></i>
                     </div>
 
-                    <p>
-                        Bưu tá Viettel Post đang trên đường giao đơn hàng gồm
-                        Tai nghe Sony WH-1000XM5 và Chuột Logitech MX Master 3S.
-                        Vui lòng để ý điện thoại!
-                    </p>
+                    {{-- CONTENT --}}
+                    <div class="et-notification-content">
 
-                    <a
-                        href="{{ url('/orders/ORD-202610-891') }}"
-                        class="et-notification-detail"
-                    >
-                        Xem chi tiết đơn hàng #ORD-202610-891
-                        <i class="bi bi-chevron-right"></i>
-                    </a>
-                </div>
+                        <div class="et-notification-title-row">
+                            <h2>{{ $title }}</h2>
 
-                <span class="et-notification-unread-dot"
-                      aria-label="Chưa đọc"></span>
-            </article>
+                            @if($createdAt)
+                                <time datetime="{{ $createdAt->toIso8601String() }}">
+                                    {{ $createdAt->format('d/m/Y H:i') }}
+                                </time>
+                            @endif
+                        </div>
 
-            {{-- 2. PROMOTION --}}
-            <article
-                class="et-notification-item unread"
-                data-category="promotion"
-            >
-                <div class="et-notification-icon promotion-icon">
-                    <i class="bi bi-tag"></i>
-                </div>
+                        <p>{{ $notification->content }}</p>
 
-                <div class="et-notification-content">
-                    <div class="et-notification-title-row">
-                        <h2>Flash Sale Cuối Tuần: Giảm tới 30% Phụ Kiện</h2>
-                        <time datetime="2026-10-11T19:00">
-                            Hôm qua lúc 19:00
-                        </time>
+                        {{-- ORDER DETAIL --}}
+                        @if($type === 'order' && $notification->order_id)
+                            <a
+                                href="{{ url('/orders/' . $notification->order_id) }}"
+                                class="et-notification-detail"
+                            >
+                                Xem chi tiết đơn hàng
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        @endif
+
+                        {{-- MARK ONE AS READ --}}
+                        @if(!$notification->is_read)
+                            <form
+                                action="{{ route('notifications.read', $notification->notification_id) }}"
+                                method="POST"
+                            >
+                                @csrf
+
+                                <button
+                                    type="submit"
+                                    class="et-notification-detail"
+                                    style="border: 0; background: transparent; padding: 8px 0; cursor: pointer;"
+                                >
+                                    <i class="bi bi-check2"></i>
+                                    Đánh dấu đã đọc
+                                </button>
+                            </form>
+                        @endif
+
                     </div>
 
-                    <p>
-                        Nhập mã TECH500 để được giảm ngay 500.000đ cho đơn từ
-                        5.000.000đ. Ưu đãi chỉ áp dụng trong 48 giờ.
-                    </p>
-                </div>
+                    {{-- UNREAD DOT --}}
+                    @if(!$notification->is_read)
+                        <span
+                            class="et-notification-unread-dot"
+                            aria-label="Chưa đọc"
+                        ></span>
+                    @endif
+                </article>
 
-                <span class="et-notification-unread-dot"
-                      aria-label="Chưa đọc"></span>
-            </article>
+            @empty
 
-            {{-- 3. ORDER COMPLETED --}}
-            <article
-                class="et-notification-item"
-                data-category="order"
-            >
-                <div class="et-notification-icon order-icon">
-                    <i class="bi bi-box-seam"></i>
-                </div>
-
-                <div class="et-notification-content">
-                    <div class="et-notification-title-row">
-                        <h2>Đơn hàng ORD-202609-342 giao thành công</h2>
-                        <time datetime="2026-09-28T15:50">
-                            28/09 lúc 15:50
-                        </time>
+                {{-- EMPTY STATE --}}
+                <div class="et-notification-empty">
+                    <div class="et-notification-empty-icon">
+                        <i class="bi bi-bell-slash"></i>
                     </div>
 
-                    <p>
-                        Bạn đã nhận thành công iPhone 16 Pro Max 256GB.
-                        Hãy để lại đánh giá để nhận 100 điểm thưởng TechMember!
-                    </p>
-
-                    <a
-                        href="{{ url('/orders/ORD-202609-342') }}"
-                        class="et-notification-detail"
-                    >
-                        Xem chi tiết đơn hàng #ORD-202609-342
-                        <i class="bi bi-chevron-right"></i>
-                    </a>
-                </div>
-            </article>
-
-            {{-- 4. VIP SYSTEM --}}
-            <article
-                class="et-notification-item"
-                data-category="system"
-            >
-                <div class="et-notification-icon system-icon">
-                    <i class="bi bi-shield-check"></i>
-                </div>
-
-                <div class="et-notification-content">
-                    <div class="et-notification-title-row">
-                        <h2>Nâng hạng hội viên Tech VIP thành công</h2>
-                        <time datetime="2026-09-25T10:00">
-                            25/09 lúc 10:00
-                        </time>
-                    </div>
+                    <h2>Không có thông báo</h2>
 
                     <p>
-                        Chúc mừng bạn đã đạt hạn mức chi tiêu tích lũy trên
-                        50 triệu và trở thành Tech VIP với đặc quyền miễn phí
-                        giao hàng trọn đời.
+                        @if($filter === 'all')
+                            Hiện tại bạn chưa có thông báo nào.
+                        @else
+                            Hiện chưa có thông báo nào thuộc danh mục này.
+                        @endif
                     </p>
                 </div>
-            </article>
 
-            {{-- EMPTY STATE --}}
-            <div class="et-notification-empty" id="etNotificationEmpty" hidden>
-                <div class="et-notification-empty-icon">
-                    <i class="bi bi-bell-slash"></i>
-                </div>
-                <h2>Không có thông báo</h2>
-                <p>Hiện chưa có thông báo nào thuộc danh mục này.</p>
-            </div>
+            @endforelse
+
         </section>
+
+        {{-- PAGINATION --}}
+        @if($notifications->hasPages())
+            <div class="et-notification-pagination">
+                {{ $notifications->links() }}
+            </div>
+        @endif
 
     </div>
 </main>

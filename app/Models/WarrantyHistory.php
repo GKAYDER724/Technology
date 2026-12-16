@@ -6,16 +6,18 @@ use Illuminate\Database\Eloquent\Model;
 
 class WarrantyHistory extends Model
 {
+    protected $table = 'warranty_history';
+
     protected $primaryKey = 'history_id';
 
+    public $timestamps = false;
 
     protected $fillable = [
         'warranty_request_id',
         'admin_id',
         'status',
-        'note'
+        'note',
     ];
-
 
     public function request()
     {
@@ -25,7 +27,6 @@ class WarrantyHistory extends Model
             'warranty_request_id'
         );
     }
-
 
     public function admin()
     {

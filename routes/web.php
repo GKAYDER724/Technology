@@ -160,6 +160,30 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/products/{id}/reviews', [ReviewController::class, 'store'])
             ->name('products.reviews.store');
+
+        // ================= BẢO HÀNH =================
+
+        Route::prefix('warranty')
+            ->name('warranty.')
+            ->controller(WarrantyController::class)
+            ->group(function () {
+
+                Route::get('/', 'index')
+                    ->name('index');
+
+                Route::get('/create-request', 'create')
+                    ->name('create');
+
+                // Gửi yêu cầu bảo hành
+                Route::post('/create-request', 'store')
+                    ->name('store');
+
+                Route::get('/status', 'status')
+                    ->name('status');
+
+                Route::get('/history', 'history')
+                    ->name('history');
+            });
     });
 
     // ================= TÀI KHOẢN =================
@@ -178,7 +202,14 @@ Route::middleware('auth')->group(function () {
 
     // ================= THÔNG BÁO =================
 
-    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::get('/notifications', [NotificationController::class, 'index'])
+        ->name('notifications.index');
+
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])
+        ->name('notifications.readAll');
+
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])
+        ->name('notifications.read');
 
     // ================= ĐĂNG XUẤT =================
 
@@ -196,23 +227,3 @@ Route::middleware('auth')->group(function () {
     Route::get('/chat/messages', [ChatController::class, 'messages'])
         ->name('chat.messages');
 });
-
-// ================= BẢO HÀNH =================
-
-Route::prefix('warranty')
-    ->name('warranty.')
-    ->controller(WarrantyController::class)
-    ->group(function () {
-
-        Route::get('/', 'index')
-            ->name('index');
-
-        Route::get('/create-request', 'create')
-            ->name('create');
-
-        Route::get('/status', 'status')
-            ->name('status');
-
-        Route::get('/history', 'history')
-            ->name('history');
-    });

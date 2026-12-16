@@ -17,7 +17,7 @@
             <div>
                 <span class="eyebrow">ELECTROTECH CARE</span>
                 <h1>Tạo yêu cầu bảo hành</h1>
-                <p>Điền thông tin bên dưới để tạo phiếu yêu cầu hỗ trợ sản phẩm.</p>
+                <p>Chọn sản phẩm đã mua và mô tả tình trạng để tạo phiếu yêu cầu hỗ trợ.</p>
             </div>
             <div class="heading-icon">
                 <i class="bi bi-file-earmark-plus"></i>
@@ -26,9 +26,10 @@
 
         <div class="warranty-form-layout">
 
-            <form class="w-panel warranty-form" onsubmit="event.preventDefault();">
+            <form class="w-panel warranty-form" action="{{ route('warranty.store') }}" method="POST">
+                @csrf
 
-                {{-- Bước 1: Thông tin sản phẩm --}}
+                {{-- BƯỚC 1 --}}
                 <div class="panel-heading">
                     <div>
                         <span class="step-label">BƯỚC 1</span>
@@ -37,55 +38,65 @@
                     <span class="required-note"><b>*</b> Thông tin bắt buộc</span>
                 </div>
 
-                <div class="w-form-grid">
-                    <label class="w-field">
-                        <span>Mã đơn hàng <b>*</b></span>
-                        <input type="text" placeholder="VD: ORD-20261010-001">
-                        <small>Nhập mã đơn hàng đã mua tại ElectroTech</small>
-                    </label>
+                @if ($orderItems->isEmpty())
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        Bạn chưa có sản phẩm nào đủ điều kiện tạo yêu cầu bảo hành.
+                        Chỉ những sản phẩm thuộc đơn hàng đã giao hoặc hoàn thành
+                        mới được hỗ trợ.
+                    </div>
+                @else
+                    <div class="w-form-grid">
+                        <label class="w-field full">
+                            <span>Chọn sản phẩm cần bảo hành <b>*</b></span>
 
-                    <label class="w-field">
-                        <span>Tên sản phẩm <b>*</b></span>
-                        <input type="text" placeholder="Nhập tên sản phẩm">
-                    </label>
+                            <select name="order_item_id" id="order_item_id" required>
+                                <option value="">-- Chọn sản phẩm --</option>
 
-                    <label class="w-field">
-                        <span>Số serial / IMEI</span>
-                        <input type="text" placeholder="Nhập số serial hoặc IMEI">
-                    </label>
+                                @foreach ($orderItems as $item)
+                                    <option value="{{ $item->order_item_id }}" data-order="{{ $item->order_code }}"
+                                        data-product="{{ $item->product_name }}" data-variant="{{ $item->variant_name }}"
+                                        data-quantity="{{ $item->quantity }}"
+                                        {{ old('order_item_id') == $item->order_item_id ? 'selected' : '' }}>
+                                        {{ $item->order_code }}
+                                        - {{ $item->product_name }}
+                                        @if ($item->variant_name)
+                                            ({{ $item->variant_name }})
+                                        @endif
+                                    </option>
+                                @endforeach
+                            </select>
 
-                    <label class="w-field">
-                        <span>Ngày mua hàng <b>*</b></span>
-                        <input type="date">
-                    </label>
+                            @error('order_item_id')
+                                <small class="text-danger">{{ $message }}</small>
+                            @enderror
+                        </label>
 
-                    <label class="w-field">
-                        <span>Nhóm sản phẩm <b>*</b></span>
-                        <select>
-                            <option value="">Chọn nhóm sản phẩm</option>
-                            <option>Điện thoại</option>
-                            <option>Laptop</option>
-                            <option>Máy tính bảng</option>
-                            <option>Phụ kiện</option>
-                            <option>Thiết bị gia dụng</option>
-                            <option>Khác</option>
-                        </select>
-                    </label>
+                        <div class="w-field">
+                            <span>Mã đơn hàng</span>
+                            <input type="text" id="w_order_code" readonly placeholder="Tự động hiển thị">
+                        </div>
 
-                    <label class="w-field">
-                        <span>Hình thức hỗ trợ <b>*</b></span>
-                        <select>
-                            <option value="">Chọn hình thức</option>
-                            <option>Bảo hành tại trung tâm</option>
-                            <option>Gửi sản phẩm đến cửa hàng</option>
-                            <option>Tư vấn kỹ thuật</option>
-                        </select>
-                    </label>
-                </div>
+                        <div class="w-field">
+                            <span>Tên sản phẩm</span>
+                            <input type="text" id="w_product_name" readonly placeholder="Tự động hiển thị">
+                        </div>
+
+                        <div class="w-field">
+                            <span>Phân loại sản phẩm</span>
+                            <input type="text" id="w_variant_name" readonly placeholder="Không có phân loại">
+                        </div>
+
+                        <div class="w-field">
+                            <span>Số lượng đã mua</span>
+                            <input type="text" id="w_quantity" readonly placeholder="Tự động hiển thị">
+                        </div>
+                    </div>
+                @endif
 
                 <div class="form-divider"></div>
 
-                {{-- Bước 2: Mô tả tình trạng --}}
+                {{-- BƯỚC 2 --}}
                 <div class="panel-heading">
                     <div>
                         <span class="step-label">BƯỚC 2</span>
@@ -96,8 +107,8 @@
                 <div class="w-form-grid">
                     <label class="w-field full">
                         <span>Tình trạng / lỗi sản phẩm <b>*</b></span>
-                        <select>
-                            <option value="">Chọn tình trạng phù hợp</option>
+                        <select id="w_issue_type">
+                            <option value="">-- Chọn tình trạng --</option>
                             <option>Không lên nguồn</option>
                             <option>Lỗi màn hình</option>
                             <option>Lỗi pin / sạc</option>
@@ -109,94 +120,69 @@
 
                     <label class="w-field full">
                         <span>Mô tả chi tiết <b>*</b></span>
-                        <textarea rows="5"
-                            placeholder="Mô tả lỗi, thời điểm phát sinh và các cách bạn đã thử..."></textarea>
-                        <small>Không cung cấp mật khẩu hoặc thông tin nhạy cảm trong phần mô tả.</small>
-                    </label>
+                        <textarea name="reason" id="w_reason" rows="5" maxlength="1500" required
+                            placeholder="Mô tả chi tiết tình trạng sản phẩm, thời điểm phát sinh lỗi và các vấn đề bạn gặp phải...">{{ old('reason') }}</textarea>
 
-                    <label class="w-field full">
-                        <span>Ảnh / video minh họa</span>
-                        <div class="upload-placeholder">
-                            <i class="bi bi-cloud-arrow-up"></i>
-                            <b>Kéo thả tệp vào đây hoặc <u>chọn tệp</u></b>
-                            <small>PNG, JPG hoặc MP4 · Giao diện minh họa tải tệp</small>
-                            <input type="file" multiple accept="image/*,video/*">
-                        </div>
+                        @error('reason')
+                            <small class="text-danger">{{ $message }}</small>
+                        @enderror
+
+                        <small>Tối đa 1500 ký tự. Nội dung này sẽ được gửi đến bộ phận bảo hành.</small>
                     </label>
                 </div>
 
                 <div class="form-divider"></div>
 
-                {{-- Bước 3: Thông tin liên hệ --}}
+                {{-- BƯỚC 3 --}}
                 <div class="panel-heading">
                     <div>
                         <span class="step-label">BƯỚC 3</span>
-                        <h2>Thông tin liên hệ</h2>
+                        <h2>Xác nhận thông tin</h2>
                     </div>
                 </div>
 
                 <div class="w-form-grid">
                     <label class="w-field">
-                        <span>Họ và tên <b>*</b></span>
-                        <input type="text" placeholder="Nhập họ và tên">
+                        <span>Người gửi yêu cầu</span>
+                        <input type="text" value="{{ auth()->user()->name ?? '' }}" readonly>
                     </label>
 
                     <label class="w-field">
-                        <span>Số điện thoại <b>*</b></span>
-                        <input type="tel" placeholder="VD: 09xx xxx xxx">
-                    </label>
-
-                    <label class="w-field">
-                        <span>Email</span>
-                        <input type="email" placeholder="name@example.com">
-                    </label>
-
-                    <label class="w-field">
-                        <span>Tỉnh / thành phố</span>
-                        <select>
-                            <option value="">Chọn tỉnh / thành phố</option>
-                            <option>Hà Nội</option>
-                            <option>TP. Hồ Chí Minh</option>
-                            <option>Đà Nẵng</option>
-                            <option>Tỉnh / thành khác</option>
-                        </select>
-                    </label>
-
-                    <label class="w-field full">
-                        <span>Địa chỉ nhận / gửi sản phẩm</span>
-                        <input type="text" placeholder="Số nhà, đường, phường / xã...">
+                        <span>Email tài khoản</span>
+                        <input type="text" value="{{ auth()->user()->email ?? '' }}" readonly>
                     </label>
                 </div>
 
+                <div class="form-divider"></div>
+
                 <label class="w-check">
-                    <input type="checkbox">
+                    <input type="checkbox" id="w_confirm" required>
                     <span>
                         Tôi xác nhận thông tin cung cấp là chính xác và đồng ý
-                        để ElectroTech liên hệ hỗ trợ.
+                        để ElectroTech tiếp nhận, xử lý yêu cầu bảo hành.
                     </span>
                 </label>
 
-                <div class="form-actions">
+                <div class="w-form-grid">
                     <a class="w-btn w-btn-light" href="{{ route('warranty.index') }}">
                         Hủy bỏ
                     </a>
 
-                    <button class="w-btn w-btn-primary" type="button">
+                    <button class="w-btn w-btn-primary" type="submit" {{ $orderItems->isEmpty() ? 'disabled' : '' }}>
                         <i class="bi bi-send"></i>
                         Gửi yêu cầu
-                        <span class="demo-tag">Demo</span>
                     </button>
                 </div>
 
                 <p class="form-demo-note">
                     <i class="bi bi-info-circle"></i>
-                    Đây là giao diện mẫu; nút gửi chưa lưu dữ liệu hoặc tạo yêu cầu thật.
+                    Sau khi gửi, hệ thống sẽ tạo mã phiếu để bạn theo dõi
+                    tiến trình xử lý bảo hành.
                 </p>
             </form>
 
-            {{-- Sidebar --}}
+            {{-- SIDEBAR --}}
             <aside class="warranty-sidebar">
-
                 <div class="w-panel sidebar-help">
                     <div class="sidebar-help-icon">
                         <i class="bi bi-headset"></i>
@@ -209,46 +195,59 @@
                         <i class="bi bi-telephone"></i>
                         <span>
                             <small>Hotline hỗ trợ</small>
-                            <b>1900 xxxx</b>
+                            <b>1800.6868</b>
                         </span>
                     </div>
 
                     <div class="help-row">
                         <i class="bi bi-clock"></i>
                         <span>
-                            <small>Thời gian làm việc</small>
-                            <b>08:00 – 21:00</b>
+                            <small>Thời gian hỗ trợ</small>
+                            <b>08:00 - 21:00</b>
                         </span>
                     </div>
                 </div>
-
-                <div class="w-panel sidebar-checklist">
-                    <h3>
-                        <i class="bi bi-clipboard-check"></i>
-                        Chuẩn bị trước
-                    </h3>
-
-                    <ul>
-                        <li>
-                            <i class="bi bi-check-circle-fill"></i>
-                            Mã đơn hàng / hóa đơn
-                        </li>
-                        <li>
-                            <i class="bi bi-check-circle-fill"></i>
-                            Số serial hoặc IMEI
-                        </li>
-                        <li>
-                            <i class="bi bi-check-circle-fill"></i>
-                            Mô tả lỗi rõ ràng
-                        </li>
-                        <li>
-                            <i class="bi bi-check-circle-fill"></i>
-                            Hình ảnh minh họa (nếu có)
-                        </li>
-                    </ul>
-                </div>
-
             </aside>
+
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const select = document.getElementById('order_item_id');
+
+            if (!select) return;
+
+            const fields = {
+                order: document.getElementById('w_order_code'),
+                product: document.getElementById('w_product_name'),
+                variant: document.getElementById('w_variant_name'),
+                quantity: document.getElementById('w_quantity')
+            };
+
+            function updateProductInfo() {
+                const option = select.options[select.selectedIndex];
+
+                fields.order.value = option.dataset.order || '';
+                fields.product.value = option.dataset.product || '';
+                fields.variant.value = option.dataset.variant || '';
+                fields.quantity.value = option.dataset.quantity || '';
+            }
+
+            select.addEventListener('change', updateProductInfo);
+            updateProductInfo();
+
+            const issueType = document.getElementById('w_issue_type');
+            const reason = document.getElementById('w_reason');
+
+            issueType.addEventListener('change', function() {
+                const selected = this.value;
+
+                if (selected && !reason.value.trim()) {
+                    reason.value = selected + ': ';
+                    reason.focus();
+                }
+            });
+        });
+    </script>
 @endsection

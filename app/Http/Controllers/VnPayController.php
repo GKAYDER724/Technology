@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Services\VnPayService;
+use App\Services\VoucherService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -14,7 +15,8 @@ use Throwable;
 class VnPayController extends Controller
 {
     public function __construct(
-        protected VnPayService $vnPayService
+        protected VnPayService $vnPayService,
+        protected VoucherService $voucherService
     ) {
     }
 
@@ -34,7 +36,10 @@ class VnPayController extends Controller
         $tmnCode = (string) config('services.vnpay.tmn_code');
         $receivedTmnCode = (string) ($params['vnp_TmnCode'] ?? '');
 
-        if ($tmnCode === '' || !hash_equals($tmnCode, $receivedTmnCode)) {
+        if (
+            $tmnCode === '' ||
+            !hash_equals($tmnCode, $receivedTmnCode)
+        ) {
             return $this->ipnResponse('97', 'Invalid Terminal Code');
         }
 
@@ -45,7 +50,10 @@ class VnPayController extends Controller
             return $this->ipnResponse('01', 'Order not found');
         }
 
-        $paymentSnapshot = Payment::where('payment_code', $paymentCode)->first();
+        $paymentSnapshot = Payment::where(
+            'payment_code',
+            $paymentCode
+        )->first();
 
         if (!$paymentSnapshot) {
             return $this->ipnResponse('01', 'Order not found');
@@ -69,7 +77,10 @@ class VnPayController extends Controller
                 $receivedAmount
             ) {
                 // Luôn khóa Order trước, sau đó mới khóa Payment.
-                $order = Order::where('order_id', $paymentSnapshot->order_id)
+                $order = Order::where(
+                    'order_id',
+                    $paymentSnapshot->order_id
+                )
                     ->lockForUpdate()
                     ->first();
 
@@ -115,7 +126,8 @@ class VnPayController extends Controller
                     ];
                 }
 
-                // 6. IPN gửi lặp: không trừ kho lần thứ hai.
+                // 6. IPN gửi lặp sau khi thanh toán thành công:
+                // Không xử lý thanh toán hoặc trừ kho lần thứ hai.
                 if (in_array(
                     $payment->status,
                     ['paid', 'paid_stock_issue'],
@@ -127,35 +139,54 @@ class VnPayController extends Controller
                     ];
                 }
 
-                // Giao dịch đã xử lý trước đó: không xử lý lại.
-                if ($payment->status !== 'pending') {
-                    return [
-                        'code' => '00',
-                        'message' => 'Confirm Success',
-                    ];
-                }
+                $responseCode = (string) (
+                    $params['vnp_ResponseCode'] ?? ''
+                );
+
+                $transactionStatus = (string) (
+                    $params['vnp_TransactionStatus'] ?? ''
+                );
+
+                $isSuccessfulIpn = (
+                    $responseCode === '00' &&
+                    $transactionStatus === '00'
+                );
 
                 $transactionData = array_merge(
                     (array) $payment->transaction_data,
                     ['vnpay_ipn' => $params]
                 );
 
-                $responseCode = (string) ($params['vnp_ResponseCode'] ?? '');
-                $transactionStatus = (string) (
-                    $params['vnp_TransactionStatus'] ?? ''
-                );
+                // 7. IPN thất bại:
+                // Chỉ xử lý khi giao dịch đang pending.
+                // Không để IPN thất bại đến muộn ghi đè trạng thái khác.
+                if (!$isSuccessfulIpn) {
+                    if ($payment->status === 'pending') {
+                        $payment->update([
+                            'status' => 'failed',
+                            'transaction_no' => $params['vnp_TransactionNo'] ?? null,
+                            'transaction_data' => $transactionData,
+                        ]);
 
-                // 7. Chỉ xác nhận thành công khi cả hai mã đều bằng 00.
-                if (
-                    $responseCode !== '00' ||
-                    $transactionStatus !== '00'
-                ) {
-                    $payment->update([
-                        'status' => 'failed',
-                        'transaction_no' => $params['vnp_TransactionNo'] ?? null,
-                        'transaction_data' => $transactionData,
-                    ]);
+                        // Giải phóng voucher đang giữ chỗ (nếu có).
+                        $this->voucherService->releaseReservedUsage(
+                            (int) $order->order_id
+                        );
+                    }
 
+                    return [
+                        'code' => '00',
+                        'message' => 'Confirm Success',
+                    ];
+                }
+
+                // Cho phép xử lý lại giao dịch failed nếu sau đó
+                // nhận được IPN thành công.
+                if (!in_array(
+                    $payment->status,
+                    ['pending', 'failed'],
+                    true
+                )) {
                     return [
                         'code' => '00',
                         'message' => 'Confirm Success',
@@ -163,7 +194,10 @@ class VnPayController extends Controller
                 }
 
                 // 8. Lấy chi tiết sản phẩm trong đơn hàng.
-                $items = OrderItem::where('order_id', $order->order_id)
+                $items = OrderItem::where(
+                    'order_id',
+                    $order->order_id
+                )
                     ->orderBy('product_id')
                     ->orderBy('variant_id')
                     ->get();
@@ -180,6 +214,11 @@ class VnPayController extends Controller
                         ),
                         'paid_at' => now(),
                     ]);
+
+                    // Khách đã thanh toán nên voucher vẫn được tính là đã dùng.
+                    $this->voucherService->confirmPaidUsage(
+                        (int) $order->order_id
+                    );
 
                     return [
                         'code' => '00',
@@ -263,6 +302,7 @@ class VnPayController extends Controller
                 }
 
                 // 11. Kiểm tra toàn bộ tồn kho trước khi trừ.
+
                 // Kiểm tra sản phẩm cha tồn tại và đang hoạt động.
                 if ($stockIssue === null) {
                     foreach (array_keys($productIds) as $productId) {
@@ -335,6 +375,12 @@ class VnPayController extends Controller
                         'paid_at' => now(),
                     ]);
 
+                    // Dù có vấn đề tồn kho, khách đã trả tiền.
+                    // Không được giải phóng voucher.
+                    $this->voucherService->confirmPaidUsage(
+                        (int) $order->order_id
+                    );
+
                     return [
                         'code' => '00',
                         'message' => 'Confirm Success',
@@ -369,13 +415,21 @@ class VnPayController extends Controller
                     }
                 }
 
-                // 15. Chỉ đánh dấu đã thanh toán sau khi trừ kho thành công.
+                // 15. Đánh dấu đã thanh toán sau khi trừ kho thành công.
                 $payment->update([
                     'status' => 'paid',
                     'transaction_no' => $params['vnp_TransactionNo'] ?? null,
                     'transaction_data' => $transactionData,
                     'paid_at' => now(),
                 ]);
+
+                // Chuyển voucher từ reserved sang used.
+                // Nếu reservation đã released/expired do IPN thất bại
+                // hoặc hết hạn đến trước, Service sẽ xử lý theo nghiệp vụ
+                // thanh toán thành công đến muộn.
+                $this->voucherService->confirmPaidUsage(
+                    (int) $order->order_id
+                );
 
                 return [
                     'code' => '00',

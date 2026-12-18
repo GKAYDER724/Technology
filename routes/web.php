@@ -58,7 +58,7 @@ Route::get('/payment/vnpay/return', [VnPayController::class, 'handleReturn'])
     ->name('payment.vnpay.return');
 
 // VNPay IPN - VNPay gọi trực tiếp đến máy chủ
-Route::post('/payment/vnpay/ipn', [VnPayController::class, 'handleIpn'])
+Route::get('/payment/vnpay/ipn', [VnPayController::class, 'handleIpn'])
     ->name('payment.vnpay.ipn');
 
 // Các chức năng yêu cầu đăng nhập

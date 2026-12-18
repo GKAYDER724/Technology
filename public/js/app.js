@@ -651,18 +651,7 @@ if (profileForm) {
                 applyCoupon(couponInput.value);
             }
         });
-
-        // Apply coupon from suggested coupon list.
-        document.querySelectorAll('.et-coupon-option').forEach(button => {
-            button.addEventListener('click', function () {
-                const code = this.dataset.code || '';
-
-                if (couponInput) couponInput.value = code;
-
-                applyCoupon(code);
-            });
-        });
-
+        
         // Remove active coupon.
         document.getElementById('remove-coupon')
             ?.addEventListener('click', function () {

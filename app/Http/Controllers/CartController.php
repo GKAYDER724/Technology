@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\Voucher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -78,10 +79,25 @@ class CartController extends Controller
         // Tổng số lượng sản phẩm trong giỏ
         $cartCount = $cartItems->sum('quantity');
 
-        // Tạm thời chưa áp dụng giảm giá và phí vận chuyển
+        // Lấy danh sách Voucher đang hoạt động và còn thời hạn
+        $now = now();
+
+        $vouchers = Voucher::query()
+            ->where('status', 'active')
+            ->where('starts_at', '<=', $now)
+            ->where('expires_at', '>=', $now)
+            ->where(function ($query) {
+                $query->whereNull('usage_limit')
+                    ->orWhereColumn('used_count', '<', 'usage_limit');
+            })
+            ->orderBy('min_order_amount')
+            ->orderByDesc('discount_value')
+            ->get();
+
+        // Giỏ hàng chưa tự động trừ Voucher
         $discount = 0;
         $shipping = 0;
-        $total = $subtotal - $discount;
+        $total = $subtotal;
 
         return view('cart', compact(
             'cart',
@@ -90,7 +106,8 @@ class CartController extends Controller
             'subtotal',
             'discount',
             'shipping',
-            'total'
+            'total',
+            'vouchers'
         ));
     }
 

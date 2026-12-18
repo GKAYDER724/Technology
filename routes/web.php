@@ -124,7 +124,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/checkout', [CheckoutController::class, 'store'])
             ->name('checkout.store');
 
-        Route::post('/checkout/voucher', [CheckoutController::class, 'previewVoucher'])
+        Route::post('/checkout/voucher/preview', [CheckoutController::class, 'previewVoucher'])
             ->name('checkout.voucher.preview');
 
         Route::get('/checkout/success/{order_code}', [CheckoutController::class, 'success'])

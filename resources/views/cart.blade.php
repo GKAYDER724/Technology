@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Giỏ hàng - ElectroTech')
@@ -61,22 +62,26 @@
 
                             {{-- Duyệt danh sách sản phẩm từ database --}}
                             @foreach ($cartItems as $item)
-                                <article class="et-cart-product" data-cart-item-id="{{ $item->cart_item_id }}"
-                                    data-price="{{ $item->unit_price }}" data-name="{{ $item->product_name }}">
-
+                                <article class="et-cart-product"
+                                    data-cart-item-id="{{ $item->cart_item_id }}"
+                                    data-price="{{ $item->unit_price }}"
+                                    data-name="{{ $item->product_name }}">
 
                                     {{-- Product image --}}
-                                    <a href="{{ url('/products/' . $item->product_id) }}" class="et-cart-product-image">
+                                    <a href="{{ url('/products/' . $item->product_id) }}"
+                                        class="et-cart-product-image">
+
                                         <img src="{{ \App\Support\ProductImage::resolve($item->product_image ?? null) }}"
-                                            alt="{{ $item->product_name }}" loading="lazy"
+                                            alt="{{ $item->product_name }}"
+                                            loading="lazy"
                                             onerror="this.onerror=null;this.src='{{ asset('images/no-image.svg') }}';">
                                     </a>
-
 
                                     {{-- Product information --}}
                                     <div class="et-cart-product-info">
 
-                                        <a href="{{ url('/products/' . $item->product_id) }}" class="et-cart-product-name">
+                                        <a href="{{ url('/products/' . $item->product_id) }}"
+                                            class="et-cart-product-name">
                                             {{ $item->product_name }}
                                         </a>
 
@@ -106,7 +111,8 @@
                                     <div class="et-cart-quantity">
 
                                         {{-- Form cập nhật số lượng --}}
-                                        <form action="{{ route('cart.update', $item->cart_item_id) }}" method="POST"
+                                        <form action="{{ route('cart.update', $item->cart_item_id) }}"
+                                            method="POST"
                                             class="et-quantity-form">
 
                                             @csrf
@@ -114,7 +120,8 @@
 
                                             <div class="et-quantity-control">
 
-                                                <button type="button" class="et-qty-btn"
+                                                <button type="button"
+                                                    class="et-qty-btn"
                                                     onclick="
                                                         const input = this.parentElement.querySelector('.et-qty-input');
                                                         input.value = Math.max(1, Number(input.value) - 1);
@@ -123,10 +130,15 @@
                                                     <i class="bi bi-dash"></i>
                                                 </button>
 
-                                                <input type="number" name="quantity" class="et-qty-input"
-                                                    value="{{ $item->quantity }}" min="1" required>
+                                                <input type="number"
+                                                    name="quantity"
+                                                    class="et-qty-input"
+                                                    value="{{ $item->quantity }}"
+                                                    min="1"
+                                                    required>
 
-                                                <button type="button" class="et-qty-btn"
+                                                <button type="button"
+                                                    class="et-qty-btn"
                                                     onclick="
                                                         const input = this.parentElement.querySelector('.et-qty-input');
                                                         input.value = Number(input.value) + 1;
@@ -140,7 +152,8 @@
                                         </form>
 
                                         {{-- Form xóa sản phẩm --}}
-                                        <form action="{{ route('cart.remove', $item->cart_item_id) }}" method="POST"
+                                        <form action="{{ route('cart.remove', $item->cart_item_id) }}"
+                                            method="POST"
                                             class="et-remove-form"
                                             onsubmit="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này khỏi giỏ hàng?')">
 
@@ -192,32 +205,62 @@
 
                             <div class="et-coupon-list">
 
-                                <div class="et-coupon-option">
-                                    <span>
-                                        <strong>TECH500</strong>
-                                        <small>
-                                            Giảm 500.000₫ cho đơn hàng từ 5.000.000₫
-                                        </small>
-                                    </span>
-                                </div>
+                                @forelse (($vouchers ?? collect()) as $voucher)
 
-                                <div class="et-coupon-option">
-                                    <span>
-                                        <strong>FREESHIP</strong>
-                                        <small>
-                                            Ưu đãi miễn phí vận chuyển theo điều kiện áp dụng
-                                        </small>
-                                    </span>
-                                </div>
+                                    <div class="et-coupon-option">
 
-                                <div class="et-coupon-option">
-                                    <span>
-                                        <strong>VIPMEMBER</strong>
-                                        <small>
-                                            Ưu đãi dành cho khách hàng thành viên
-                                        </small>
-                                    </span>
-                                </div>
+                                        <span>
+                                            <strong>{{ $voucher->code }}</strong>
+
+                                            <small>
+                                                {{ $voucher->name }}
+
+                                                <br>
+
+                                                @if ($voucher->discount_type === 'percent')
+                                                    Giảm
+                                                    {{ rtrim(rtrim(number_format($voucher->discount_value, 2, ',', '.'), '0'), ',') }}%
+
+                                                    @if ($voucher->max_discount)
+                                                        - Tối đa
+                                                        {{ number_format($voucher->max_discount, 0, ',', '.') }}₫
+                                                    @endif
+                                                @else
+                                                    Giảm
+                                                    {{ number_format($voucher->discount_value, 0, ',', '.') }}₫
+                                                @endif
+
+                                                @if ($voucher->min_order_amount > 0)
+                                                    cho đơn từ
+                                                    {{ number_format($voucher->min_order_amount, 0, ',', '.') }}₫
+                                                @endif
+
+                                                <br>
+
+                                                Hạn sử dụng:
+                                                {{ \Carbon\Carbon::parse($voucher->expires_at)->format('d/m/Y H:i') }}
+                                            </small>
+                                        </span>
+
+                                        <a href="{{ route('cart.checkout', ['voucher' => $voucher->code]) }}"
+                                            class="et-coupon-use-btn">
+                                            Dùng Voucher
+                                        </a>
+
+                                    </div>
+
+                                @empty
+
+                                    <div class="et-coupon-option">
+                                        <span>
+                                            <strong>Chưa có Voucher</strong>
+                                            <small>
+                                                Hiện tại không có mã giảm giá khả dụng.
+                                            </small>
+                                        </span>
+                                    </div>
+
+                                @endforelse
 
                             </div>
 
@@ -283,7 +326,10 @@
                                 (Đã bao gồm VAT 10%)
                             </p>
 
-                            <a href="{{ route('cart.checkout') }}" class="et-cart-checkout-btn" id="checkout-button">
+                            <a href="{{ route('cart.checkout') }}"
+                                class="et-cart-checkout-btn"
+                                id="checkout-button">
+
                                 Tiến Hành Đặt Hàng
                                 <i class="bi bi-arrow-right"></i>
                             </a>

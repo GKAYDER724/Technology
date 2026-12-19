@@ -2,54 +2,45 @@
 
 namespace App\Filament\Resources\Products\Pages;
 
+use App\Filament\Resources\Products\Concerns\HandlesVariableProduct;
 use App\Filament\Resources\Products\ProductResource;
-use Filament\Resources\Pages\CreateRecord;
 use App\Services\InventoryService;
+use Filament\Resources\Pages\CreateRecord;
+
 class CreateProduct extends CreateRecord
 {
+    use HandlesVariableProduct;
+
     protected static string $resource = ProductResource::class;
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        $hasVariants = (bool) ($data['has_variants'] ?? false);
+        $isVariable = ($data['product_type'] ?? 'simple') === 'variable';
 
-        unset($data['has_variants']);
+        unset($data['product_type']);
 
-        if ($hasVariants) {
+        if ($isVariable) {
             // Giá và tồn kho sẽ được đồng bộ sau khi lưu biến thể.
             $data['base_price'] = 0;
             $data['sale_price'] = null;
             $data['stock'] = 0;
+        } else {
+            $data['attribute_config'] = null;
         }
 
         return $data;
     }
 
-   protected function afterCreate(): void
-{
-    $this->syncVariantSummary();
-
-    if ((int) auth()->user()?->role_id === 1) {
-        app(\App\Services\InventoryService::class)->recordOpeningStock(
-            $this->record,
-            'Ghi nhận tồn kho ban đầu khi tạo sản phẩm'
-        );
-    }
-}
-
-    protected function syncVariantSummary(): void
+    protected function afterCreate(): void
     {
-        $variants = $this->record->variants();
+        $this->syncVariantSummary();
+        $this->ensureSinglePrimaryImage();
 
-        if (! $variants->exists()) {
-            return;
+        if ((int) auth()->user()?->role_id === 1) {
+            app(InventoryService::class)->recordOpeningStock(
+                $this->record,
+                'Ghi nhận tồn kho ban đầu khi tạo sản phẩm'
+            );
         }
-
-        $this->record->update([
-            'base_price' => $variants->min('price'),
-            'stock' => $variants->sum('stock'),
-            'sale_price' => null,
-        ]);
     }
-    
 }

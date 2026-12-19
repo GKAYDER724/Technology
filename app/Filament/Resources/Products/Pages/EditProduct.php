@@ -2,39 +2,34 @@
 
 namespace App\Filament\Resources\Products\Pages;
 
+use App\Filament\Resources\Products\Concerns\HandlesVariableProduct;
 use App\Filament\Resources\Products\ProductResource;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditProduct extends EditRecord
 {
+    use HandlesVariableProduct;
+
     protected static string $resource = ProductResource::class;
 
     protected function mutateFormDataBeforeSave(array $data): array
-{
-    unset($data['has_variants'], $data['stock']);
+    {
+        // Loại sản phẩm không đổi được; tồn kho chỉ đi qua nghiệp vụ kho.
+        unset($data['product_type'], $data['stock']);
 
-    return $data;
-}
+        return $data;
+    }
+
+    protected function beforeSave(): void
+    {
+        $this->resetPrimaryImageFlags();
+    }
 
     protected function afterSave(): void
     {
         $this->syncVariantSummary();
-    }
-
-    protected function syncVariantSummary(): void
-    {
-        $variants = $this->record->variants();
-
-        if (! $variants->exists()) {
-            return;
-        }
-
-        $this->record->update([
-            'base_price' => $variants->min('price'),
-            'stock' => $variants->sum('stock'),
-            'sale_price' => null,
-        ]);
+        $this->ensureSinglePrimaryImage();
     }
 
     protected function getHeaderActions(): array

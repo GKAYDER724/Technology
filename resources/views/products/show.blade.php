@@ -7,7 +7,19 @@
     @php
         // Chọn biến thể đầu tiên còn hoạt động nếu sản phẩm có biến thể.
         $activeVariants = $variants ?? collect();
-        $selectedVariant = $activeVariants->first();
+        $attributeConfig = $product->attribute_config ?? null; // JSON (chuỗi hoặc mảng)
+        $variantValues = function ($variant) {
+            $raw = $variant->attribute_values ?? null;
+
+            return is_array($raw) ? $raw : (json_decode((string) $raw, true) ?: []);
+        };
+        // Biến thể chọn sẵn theo "Giá trị chọn sẵn" ở trang admin; không đặt thì lấy biến thể đầu tiên.
+        $selectedVariant =
+            $activeVariants->first(
+                fn($v) => \App\Support\VariantMatrix::matchesDefaults($attributeConfig, $variantValues($v)),
+            ) ?? $activeVariants->first();
+        // Ô màu của các giá trị thuộc tính kiểu màu: ['Màu sắc' => ['Đen' => '#111827']].
+        $swatches = \App\Support\VariantMatrix::swatches($attributeConfig);
         // Giá sản phẩm mặc định.
         $basePrice = $product->base_price ?? 0;
         $salePrice = $product->sale_price ?? null;
@@ -53,12 +65,66 @@
 
         // Danh sách ảnh sản phẩm.
         $gallery = $productImages ?? collect();
-        // Ảnh đại diện.
+        // Ảnh đại diện chung của sản phẩm.
         $mainImage = $gallery->firstWhere('is_primary', 1) ?? $gallery->first();
-        $mainImageUrl = $mainImage ? $imageUrl($mainImage->image) : asset('images/no-image.png');
-        // Nếu biến thể có ảnh riêng thì ưu tiên ảnh biến thể.
-        if ($selectedVariant && !empty($selectedVariant->image)) {
-            $mainImageUrl = $imageUrl($selectedVariant->image);
+        $commonMainUrl = $mainImage ? $imageUrl($mainImage->image) : asset('images/no-image.png');
+        // Ảnh chung: ảnh đại diện lên đầu, rồi đến các ảnh còn lại.
+        $commonUrls = $gallery
+            ->sortByDesc(fn($item) => (int) $item->is_primary)
+            ->map(fn($item) => $imageUrl($item->image))
+            ->unique()
+            ->values()
+            ->all();
+        // Bộ ảnh của một biến thể: ảnh riêng -> ảnh theo màu (admin gán) -> ảnh chung.
+        $variantImageList = function ($variant) use ($attributeConfig, $variantValues, $imageUrl, $commonUrls) {
+            $urls = [];
+
+            if (!empty($variant->image)) {
+                $urls[] = $imageUrl($variant->image);
+            }
+
+            foreach (\App\Support\VariantMatrix::imagesFor($attributeConfig, $variantValues($variant)) as $url) {
+                $urls[] = $imageUrl($url);
+            }
+
+            $urls = array_values(array_unique($urls));
+
+            // Biến thể có ảnh riêng thì chỉ hiện ảnh riêng; không có thì dùng ảnh chung.
+            return $urls ?: $commonUrls;
+        };
+        $selectedImages = $selectedVariant ? $variantImageList($selectedVariant) : $commonUrls;
+        $mainImageUrl = $selectedImages[0] ?? $commonMainUrl;
+
+        // Thư viện hiển thị: ảnh của TẤT CẢ biến thể (mỗi ảnh gắn với biến thể sở hữu nó).
+        // Chỉ khi không biến thể nào có ảnh riêng mới dùng ảnh chung, tránh hiện trùng ảnh.
+        $galleryItems = [];
+        $hasVariantImages = false;
+        foreach ($activeVariants as $galleryVariant) {
+            $own = [];
+
+            if (!empty($galleryVariant->image)) {
+                $own[] = $imageUrl($galleryVariant->image);
+            }
+
+            foreach (\App\Support\VariantMatrix::imagesFor($attributeConfig, $variantValues($galleryVariant)) as $url) {
+                $own[] = $imageUrl($url);
+            }
+
+            foreach (array_unique($own) as $url) {
+                $hasVariantImages = true;
+                if (!array_key_exists($url, $galleryItems)) {
+                    $galleryItems[$url] = $galleryVariant->variant_id;
+                }
+            }
+        }
+        if (!$hasVariantImages) {
+            foreach ($commonUrls as $url) {
+                $galleryItems[$url] = null;
+            }
+        }
+        // Ảnh đang hiển thị luôn phải có trong dải ảnh.
+        if (!array_key_exists($mainImageUrl, $galleryItems)) {
+            $galleryItems = [$mainImageUrl => null] + $galleryItems;
         }
         // Tên biến thể đang chọn.
         $selectedVariantName = $selectedVariant ? $selectedVariant->variant_name : 'Mặc định';
@@ -97,22 +163,15 @@
                 </div>
                 {{-- PRODUCT THUMBNAILS --}}
                 <div class="pd-thumbnails">
-                    @if ($gallery->isNotEmpty())
-                        @foreach ($gallery as $index => $image)
-                            <button type="button"
-                                class="pd-thumbnail {{ $image->image === ($mainImage->image ?? null) ? 'active' : '' }}"
-                                data-image="{{ $imageUrl($image->image) }}"
-                                aria-label="Xem ảnh sản phẩm {{ $index + 1 }}">
-
-                                <img src="{{ $imageUrl($image->image) }}"
-                                    alt="{{ $product->name }} - Ảnh {{ $index + 1 }}">
-                            </button>
-                        @endforeach
-                    @else
-                        <button type="button" class="pd-thumbnail active">
-                            <img src="{{ asset('images/no-image.png') }}" alt="{{ $product->name }}">
+                    @php $thumbIndex = 0; @endphp
+                    @foreach ($galleryItems as $url => $thumbVariantId)
+                        @php $thumbIndex++; @endphp
+                        <button type="button" class="pd-thumbnail {{ $url === $mainImageUrl ? 'active' : '' }}"
+                            data-image="{{ $url }}" data-variant-id="{{ $thumbVariantId }}"
+                            aria-label="Xem ảnh sản phẩm {{ $thumbIndex }}">
+                            <img src="{{ $url }}" alt="{{ $product->name }} - Ảnh {{ $thumbIndex }}">
                         </button>
-                    @endif
+                    @endforeach
                 </div>
                 <div class="pd-gallery-bottom">
                     <button type="button" id="pdShare">
@@ -206,7 +265,23 @@
                                     ? round((($variantBasePrice - $variantSalePrice) / $variantBasePrice) * 100)
                                     : 0;
 
-                            $variantImage = !empty($variant->image) ? $imageUrl($variant->image) : $mainImageUrl;
+                            // Bộ ảnh riêng của biến thể (ảnh riêng -> ảnh theo màu -> ảnh chung).
+                            $variantImages = $variantImageList($variant);
+                            $variantImage = $variantImages[0] ?? $commonMainUrl;
+
+                            // Màu hiển thị ở chấm tròn (nếu thuộc tính là kiểu màu).
+                            $variantColor = null;
+                            foreach ($variantValues($variant) as $attrName => $attrValue) {
+                                if (isset($swatches[$attrName])) {
+                                    $variantColor = \App\Support\VariantMatrix::lookup(
+                                        $swatches[$attrName],
+                                        (string) $attrValue,
+                                    );
+                                    if ($variantColor) {
+                                        break;
+                                    }
+                                }
+                            }
                         @endphp
 
                         <button type="button"
@@ -215,11 +290,12 @@
                             data-price="{{ $variantSellingPrice }}"
                             data-old-price="{{ $variantDiscount > 0 ? $variantBasePrice : '' }}"
                             data-discount="{{ $variantDiscount }}" data-stock="{{ $variant->stock }}"
-                            data-sku="{{ $variant->sku }}" data-image="{{ $variantImage }}">
+                            data-sku="{{ $variant->sku }}" data-image="{{ $variantImage }}"
+                            data-images="{{ json_encode($variantImages, JSON_UNESCAPED_SLASHES) }}">
 
                             <span class="pd-variant-name">
 
-                                <span class="pd-color-dot" style="--variant-color: #d1d5db">
+                                <span class="pd-color-dot" style="--variant-color: {{ $variantColor ?? '#d1d5db' }}">
                                 </span>
 
                                 {{ $variant->variant_name }}
@@ -465,6 +541,33 @@
                     @endif
 
                 </div>
+
+                {{-- THÔNG SỐ KỸ THUẬT (admin nhập ở form sản phẩm) --}}
+                @php
+                    $rawSpecs = $product->specifications ?? null;
+                    if (is_string($rawSpecs)) {
+                        $rawSpecs = json_decode($rawSpecs, true);
+                    }
+                    $specRows = collect(is_array($rawSpecs) ? $rawSpecs : [])->filter(
+                        fn($value, $label) => filled($label) && is_scalar($value) && filled($value),
+                    );
+                @endphp
+
+                @if ($specRows->isNotEmpty())
+                    <h2 class="pd-spec-title" style="margin-top: 28px;">
+                        <i class="bi bi-gear"></i>
+                        Thông số kỹ thuật
+                    </h2>
+
+                    <div class="pd-spec-table">
+                        @foreach ($specRows as $specLabel => $specValue)
+                            <div class="pd-spec-row">
+                                <div>{{ $specLabel }}</div>
+                                <div>{{ $specValue }}</div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
 
             </div>
 
@@ -936,6 +1039,18 @@
                 return new Intl.NumberFormat('vi-VN').format(Number(price)) + '₫';
             }
 
+            const thumbnailBox = document.querySelector('.pd-thumbnails');
+            const productName = document.querySelector('.product-detail-page')?.dataset.productName || '';
+
+            // Đánh dấu ảnh nhỏ đang xem (dải ảnh nhỏ luôn hiện đủ ảnh của mọi biến thể).
+            function setActiveThumbnail(url) {
+                if (!thumbnailBox) return;
+
+                thumbnailBox.querySelectorAll('.pd-thumbnail').forEach(function(item) {
+                    item.classList.toggle('active', item.dataset.image === url);
+                });
+            }
+
             function selectVariant(button) {
 
                 variants.forEach(item => item.classList.remove('active'));
@@ -1001,13 +1116,22 @@
                 addCartButton.disabled = stock <= 0;
                 buyNowButton.disabled = stock <= 0;
 
-                // Đổi ảnh chính theo biến thể nếu có.
-                if (image && mainImage) {
-                    mainImage.src = image;
+                // Đổi ảnh chính + dải ảnh nhỏ theo bộ ảnh của biến thể.
+                let images = [];
 
-                    document.querySelectorAll('.pd-thumbnail').forEach(item => {
-                        item.classList.remove('active');
-                    });
+                try {
+                    images = JSON.parse(button.dataset.images || '[]');
+                } catch (error) {
+                    images = [];
+                }
+
+                if (!images.length && image) {
+                    images = [image];
+                }
+
+                if (images.length && mainImage) {
+                    mainImage.src = images[0];
+                    setActiveThumbnail(images[0]);
                 }
 
                 // Cập nhật thông tin trong modal đánh giá.
@@ -1023,8 +1147,8 @@
                     reviewPrice.textContent = formatPrice(price);
                 }
 
-                if (reviewImage && image) {
-                    reviewImage.src = image;
+                if (reviewImage && images.length) {
+                    reviewImage.src = images[0];
                 }
 
             }
@@ -1044,25 +1168,26 @@
             |--------------------------------------------------------------------------
             */
 
-            const thumbnails = document.querySelectorAll('.pd-thumbnail');
+            thumbnailBox?.addEventListener('click', function(event) {
 
-            thumbnails.forEach(button => {
+                const button = event.target.closest('.pd-thumbnail');
+                const image = button?.dataset.image;
 
-                button.addEventListener('click', function() {
+                if (!button || !image || !mainImage) return;
 
-                    const image = this.dataset.image;
+                // Bấm ảnh của biến thể nào thì chọn luôn biến thể đó (đổi giá, tồn kho, màu...).
+                const variantId = button.dataset.variantId;
 
-                    if (!image || !mainImage) return;
+                if (variantId) {
+                    const variantButton = Array.from(variants).find(item => item.dataset.variantId === variantId);
 
-                    mainImage.src = image;
+                    if (variantButton && !variantButton.classList.contains('active')) {
+                        selectVariant(variantButton);
+                    }
+                }
 
-                    thumbnails.forEach(item => {
-                        item.classList.remove('active');
-                    });
-
-                    this.classList.add('active');
-
-                });
+                mainImage.src = image;
+                setActiveThumbnail(image);
 
             });
 

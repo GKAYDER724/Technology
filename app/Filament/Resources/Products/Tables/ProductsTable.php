@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Products\Tables;
 
 use App\Models\Product;
+use App\Support\Money;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\ImageColumn;
@@ -17,15 +18,12 @@ class ProductsTable
     {
         return $table
             ->modifyQueryUsing(
-                fn ($query) => $query->with('images')
+                fn ($query) => $query->with(['images', 'variants'])
             )
             ->columns([
                 ImageColumn::make('thumbnail')
                     ->label('Hình ảnh')
-                    ->state(fn (Product $record) =>
-                        $record->images->firstWhere('is_primary', true)?->image
-                        ?? $record->images->first()?->image
-                    )
+                    ->state(fn (Product $record) => $record->thumbnail_url)
                     ->disk('public')
                     ->square()
                     ->size(55),
@@ -36,9 +34,18 @@ class ProductsTable
 
                 TextColumn::make('name')
                     ->label('Tên sản phẩm')
-                    ->searchable()
+                    ->description(fn (Product $record): ?string => $record->sku)
+                    ->searchable(['name', 'sku'])
                     ->sortable()
                     ->limit(40),
+
+                TextColumn::make('type')
+                    ->label('Loại')
+                    ->badge()
+                    ->state(fn (Product $record): string => $record->isVariable()
+                        ? 'Có ' . $record->variants->count() . ' biến thể'
+                        : 'Đơn giản')
+                    ->color(fn (Product $record): string => $record->isVariable() ? 'info' : 'gray'),
 
                 TextColumn::make('category.name')
                     ->label('Danh mục')
@@ -46,27 +53,31 @@ class ProductsTable
 
                 TextColumn::make('base_price')
                     ->label('Giá gốc')
-                    ->formatStateUsing(
-                        fn ($state) => number_format(
-                            (float) $state,
-                            0,
-                            ',',
-                            '.'
-                        ) . ' đ'
-                    ),
+                    ->state(function (Product $record): string {
+                        if (! $record->isVariable()) {
+                            return Money::vnd($record->base_price);
+                        }
+
+                        $range = $record->variantPriceRange('price');
+
+                        return self::rangeLabel($range['min'], $range['max']);
+                    }),
 
                 TextColumn::make('sale_price')
                     ->label('Giá khuyến mãi')
-                    ->formatStateUsing(
-                        fn ($state) => $state !== null
-                            ? number_format(
-                                (float) $state,
-                                0,
-                                ',',
-                                '.'
-                            ) . ' đ'
-                            : 'Không giảm giá'
-                    ),
+                    ->state(function (Product $record): string {
+                        if (! $record->isVariable()) {
+                            return $record->sale_price !== null
+                                ? Money::vnd($record->sale_price)
+                                : 'Không giảm giá';
+                        }
+
+                        $range = $record->variantPriceRange('sale_price');
+
+                        return $range['min'] === null
+                            ? 'Không giảm giá'
+                            : self::rangeLabel($range['min'], $range['max']);
+                    }),
 
                 TextColumn::make('stock')
                     ->label('Tồn kho')
@@ -115,5 +126,16 @@ class ProductsTable
                     ->label('Chỉnh sửa'),
             ])
             ->toolbarActions([]);
+    }
+
+    private static function rangeLabel(?float $min, ?float $max): string
+    {
+        if ($min === null) {
+            return '—';
+        }
+
+        return $min === $max
+            ? Money::vnd($min)
+            : Money::vnd($min) . ' – ' . Money::vnd($max);
     }
 }

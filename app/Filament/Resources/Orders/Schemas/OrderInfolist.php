@@ -118,16 +118,6 @@ class OrderInfolist
                     )
             )
             ->schema([
-                TextEntry::make('shipping_carrier')
-                    ->label('Đơn vị vận chuyển')
-                    ->placeholder('Chưa cập nhật')
-                    ->weight('bold'),
-
-                TextEntry::make('tracking_code')
-                    ->label('Mã vận đơn')
-                    ->placeholder('Không có (cửa hàng tự giao)')
-                    ->copyable(),
-
                 TextEntry::make('estimated_delivery_date')
                     ->label('Dự kiến giao')
                     ->date('d/m/Y')

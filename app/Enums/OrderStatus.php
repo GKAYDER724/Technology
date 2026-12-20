@@ -223,7 +223,6 @@ enum OrderStatus: string
             self::Pending => 'Đặt hàng thành công',
             self::Confirmed => 'Thanh toán thành công, đơn hàng được xác nhận',
             self::Processing => 'Cửa hàng bắt đầu chuẩn bị hàng',
-            self::Shipping => 'Đơn hàng đã được bàn giao cho đơn vị vận chuyển',
             self::Completed => 'Bạn đã xác nhận nhận hàng, giao hàng thành công',
             self::Cancelled => 'Đơn hàng đã được hủy',
             default => $this->customerLabel(),

@@ -313,6 +313,7 @@ class VoucherService
         ];
     }
 
+
     /**
      * Gắn nhiều voucher vào đơn hàng.
      *
@@ -411,9 +412,15 @@ class VoucherService
                 $usages->push($usage);
             }
 
-            return $usages->load('voucher');
+            // Nạp relationship voucher cho từng VoucherUsage.
+            return $usages->map(function ($usage) {
+                $usage->load('voucher');
+
+                return $usage;
+            });
         });
     }
+
 
     /**
      * Tương thích với code cũ đang gọi attachCodeToOrder().

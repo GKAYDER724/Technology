@@ -80,14 +80,6 @@ class OrdersTable
                             : null
                     ),
 
-                TextColumn::make('tracking_code')
-                    ->label('Vận chuyển')
-                    ->placeholder('Chưa bàn giao')
-                    ->description(fn(Order $record): ?string => $record->shipping_carrier)
-                    ->searchable()
-                    ->copyable()
-                    ->toggleable(),
-
                 TextColumn::make('cancellation_status')
                     ->label('Yêu cầu hủy')
                     ->state(function (Order $record): string {
@@ -269,22 +261,6 @@ class OrdersTable
         if (array_key_exists(OrderStatus::Shipping->value, $options)) {
             $carriers = (array) config('orders.carriers', []);
             $selfDelivery = (string) config('orders.self_delivery_carrier');
-
-            $fields[] = Select::make('shipping_carrier')
-                ->label('Đơn vị vận chuyển')
-                ->options(array_combine($carriers, $carriers))
-                ->required()
-                ->live();
-
-            $fields[] = TextInput::make('tracking_code')
-                ->label('Mã vận đơn')
-                ->placeholder('Ví dụ: GHN1234567890')
-                ->maxLength(100)
-                ->required(
-                    fn(Get $get): bool => filled($get('shipping_carrier'))
-                        && $get('shipping_carrier') !== $selfDelivery
-                )
-                ->helperText('Khách hàng sẽ thấy mã này để tra cứu trên trang đơn hàng.');
 
             $fields[] = DatePicker::make('estimated_delivery_date')
                 ->label('Ngày dự kiến giao')

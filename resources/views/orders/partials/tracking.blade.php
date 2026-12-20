@@ -247,31 +247,7 @@
     </header>
 
     {{-- Nhãn vận chuyển: chỉ hiện khi đã bàn giao cho đơn vị vận chuyển --}}
-    @if ($tracking['shipping'])
-        <dl class="ott-label">
-            <div>
-                <dt>Đơn vị vận chuyển</dt>
-                <dd>{{ $tracking['shipping']['carrier'] }}</dd>
-            </div>
-            <div>
-                <dt>Mã vận đơn</dt>
-                <dd>
-                    @if ($tracking['shipping']['tracking_code'])
-                        <span class="ott-code" id="ott-code-{{ $order->order_id }}">{{ $tracking['shipping']['tracking_code'] }}</span>
-                        <button type="button" class="ott-copy" data-ott-copy="ott-code-{{ $order->order_id }}">Sao chép</button>
-                    @else
-                        Cửa hàng giao trực tiếp
-                    @endif
-                </dd>
-            </div>
-            @if ($tracking['shipping']['eta'] && !$tracking['is_completed'])
-                <div>
-                    <dt>Dự kiến giao</dt>
-                    <dd>{{ $fmt($tracking['shipping']['eta'], 'd/m/Y') }}</dd>
-                </div>
-            @endif
-        </dl>
-    @endif
+
 
     @if ($tracking['is_cancelled'])
         <div class="ott-cancelled">

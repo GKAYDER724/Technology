@@ -1045,3 +1045,1026 @@ body.pd-review-modal-open {
         transition: none !important;
     }
 }
+
+/* =========================================
+   ELECTROTECH - FACEBOOK STYLE PRODUCT REVIEWS
+   Chỉ áp dụng trong tab đánh giá
+========================================= */
+
+.product-detail-page #pdTabReviews {
+    color: #1c1e21;
+}
+
+/* Tổng quan */
+.product-detail-page #pdTabReviews .pd-review-summary {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px;
+    margin-bottom: 26px;
+    background: #f7f8fa;
+    border: 1px solid #e4e6eb;
+    border-radius: 12px;
+}
+
+.product-detail-page .pd-review-summary-score {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.product-detail-page .pd-review-summary-score strong {
+    color: #1877f2;
+    font-size: 38px;
+    font-weight: 800;
+}
+
+.product-detail-page .pd-review-summary-score span {
+    color: #65676b;
+    font-size: 15px;
+}
+
+.product-detail-page .pd-review-summary-info {
+    flex: 1;
+}
+
+.product-detail-page .pd-review-summary-info .pd-review-stars {
+    color: #f5a623;
+    font-size: 20px;
+    letter-spacing: 2px;
+}
+
+.product-detail-page .pd-review-summary-info p {
+    margin: 4px 0 0;
+    color: #65676b;
+    font-size: 13px;
+}
+
+.product-detail-page .pd-open-review-modal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 17px;
+    border: none;
+    border-radius: 8px;
+    background: #1877f2;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .2s ease;
+}
+
+.product-detail-page .pd-open-review-modal:hover {
+    background: #166fe5;
+}
+
+/* Danh sách bình luận */
+.product-detail-page .pd-comment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.product-detail-page .pd-comment {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+}
+
+.product-detail-page .pd-comment-avatar,
+.product-detail-page .pd-comment-reply-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #e7f3ff;
+    color: #1877f2;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.product-detail-page .pd-comment-content {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Bong bóng bình luận */
+.product-detail-page .pd-comment-bubble {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 11px 15px;
+    border-radius: 4px 18px 18px 18px;
+    background: #f0f2f5;
+}
+
+.product-detail-page .pd-comment-bubble > strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #050505;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.product-detail-page .pd-comment-stars {
+    margin-bottom: 5px;
+    color: #f5a623;
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+
+.product-detail-page .pd-comment-bubble h4 {
+    margin: 5px 0;
+    color: #1c1e21;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.product-detail-page .pd-comment-bubble p {
+    margin: 0;
+    color: #1c1e21;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* Ảnh đính kèm */
+.product-detail-page .pd-comment-images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.product-detail-page .pd-comment-images img {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border: 1px solid #dddfe2;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.product-detail-page .pd-comment-images img:hover {
+    transform: scale(1.03);
+}
+
+/* Thời gian và xác thực */
+.product-detail-page .pd-comment-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 6px 8px 0;
+    color: #65676b;
+    font-size: 12px;
+}
+
+.product-detail-page .pd-comment-verified {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #1877f2;
+    font-weight: 600;
+}
+
+/* Phản hồi cửa hàng */
+.product-detail-page .pd-comment-reply {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin: 13px 0 0 12px;
+    padding-left: 14px;
+    border-left: 2px solid #d8dadf;
+}
+
+.product-detail-page .pd-comment-reply-avatar {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+    background: #e7f3ff;
+    font-size: 14px;
+}
+
+.product-detail-page .pd-comment-reply-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.product-detail-page .pd-comment-reply .pd-comment-bubble {
+    background: #f0f2f5;
+}
+
+.product-detail-page .pd-comment-reply .pd-comment-bubble strong {
+    color: #1877f2;
+}
+
+.product-detail-page .pd-comment-reply .pd-comment-bubble strong i {
+    font-size: 12px;
+}
+
+.product-detail-page .pd-store-label {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: #e7f3ff;
+    color: #1877f2;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* Chưa có đánh giá */
+.product-detail-page .pd-comment-empty {
+    padding: 35px 15px;
+    text-align: center;
+    border: 1px dashed #d8dadf;
+    border-radius: 12px;
+    background: #f7f8fa;
+}
+
+.product-detail-page .pd-comment-empty-icon {
+    margin-bottom: 10px;
+    color: #1877f2;
+    font-size: 30px;
+}
+
+.product-detail-page .pd-comment-empty strong {
+    display: block;
+    color: #1c1e21;
+    font-size: 15px;
+}
+
+.product-detail-page .pd-comment-empty p {
+    margin: 6px 0 0;
+    color: #65676b;
+    font-size: 13px;
+}
+
+/* Responsive */
+@media (max-width: 576px) {
+    .product-detail-page #pdTabReviews .pd-review-summary {
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 15px;
+    }
+
+    .product-detail-page .pd-review-summary-info {
+        min-width: 130px;
+    }
+
+    .product-detail-page .pd-open-review-modal {
+        width: 100%;
+    }
+
+    .product-detail-page .pd-comment-avatar {
+        flex-basis: 36px;
+        width: 36px;
+        height: 36px;
+    }
+
+    .product-detail-page .pd-comment-bubble {
+        max-width: 100%;
+        padding: 10px 12px;
+    }
+
+    .product-detail-page .pd-comment-images img {
+        width: 82px;
+        height: 82px;
+    }
+
+    .product-detail-page .pd-comment-reply {
+        margin-left: 4px;
+        padding-left: 9px;
+    }
+}
+/* FIX: HIỂN THỊ MODAL ĐÁNH GIÁ */
+.product-detail-page ~ .pd-review-modal {
+    display: none;
+}
+
+.pd-review-modal.is-open {
+    display: flex !important;
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+}
+
+body.pd-review-modal-open {
+    overflow: hidden;
+}
+
+
+/* =========================================================
+   ELECTROTECH - PREMIUM PRODUCT REVIEW MODAL
+   ========================================================= */
+
+.pd-review-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    font-family: inherit;
+}
+
+.pd-review-modal.active,
+.pd-review-modal.is-open,
+.pd-review-modal.show {
+    display: flex;
+}
+
+.pd-review-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 18, 38, .72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    animation: pdReviewFadeIn .25s ease;
+}
+
+.pd-review-dialog {
+    position: relative;
+    z-index: 2;
+    width: min(100%, 660px);
+    max-height: min(90vh, 900px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: #fff;
+    border: 1px solid rgba(255, 255, 255, .7);
+    border-radius: 24px;
+    box-shadow: 0 28px 90px rgba(0, 0, 0, .28);
+    animation: pdReviewSlideUp .3s cubic-bezier(.2, .8, .2, 1);
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+.pd-review-dialog::-webkit-scrollbar {
+    width: 6px;
+}
+
+.pd-review-dialog::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 20px;
+}
+
+/* HEADER */
+
+.pd-review-modal-header {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 28px 30px 25px;
+    background:
+        radial-gradient(circle at 90% 0%, rgba(37, 99, 235, .10), transparent 35%),
+        linear-gradient(135deg, #f8fbff, #fff);
+    border-bottom: 1px solid #edf1f7;
+}
+
+.pd-review-modal-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 9px;
+    color: #2563eb;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+}
+
+.pd-review-modal-eyebrow::before {
+    content: "";
+    width: 20px;
+    height: 2px;
+    background: #2563eb;
+    border-radius: 5px;
+}
+
+.pd-review-modal-header h2 {
+    margin: 0;
+    color: #14213d;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -.7px;
+    line-height: 1.3;
+}
+
+.pd-review-modal-header p {
+    margin: 8px 0 0;
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.pd-review-close {
+    display: grid;
+    place-items: center;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    color: #64748b;
+    background: #fff;
+    border: 1px solid #e7edf5;
+    border-radius: 12px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.pd-review-close:hover {
+    color: #dc2626;
+    background: #fff1f2;
+    border-color: #fecdd3;
+    transform: rotate(90deg);
+}
+
+/* FORM */
+
+#pdReviewForm {
+    padding: 25px 30px 30px;
+}
+
+/* PRODUCT INFORMATION */
+
+.pd-review-product {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0 0 27px;
+    padding: 17px;
+    background: linear-gradient(135deg, #f5f9ff, #f8fbff);
+    border: 1px solid #e1eafe;
+    border-radius: 17px;
+}
+
+.pd-review-product img {
+    flex: 0 0 76px;
+    width: 76px;
+    height: 76px;
+    object-fit: contain;
+    padding: 7px;
+    background: #fff;
+    border: 1px solid #edf1f7;
+    border-radius: 13px;
+}
+
+.pd-review-product-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.pd-review-product-label {
+    display: block;
+    margin-bottom: 5px;
+    color: #2563eb;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.pd-review-product-info h3 {
+    margin: 0 0 5px;
+    color: #17243c;
+    font-size: 14px;
+    font-weight: 750;
+    line-height: 1.5;
+}
+
+.pd-review-product-info p {
+    margin: 0 0 5px;
+    color: #718096;
+    font-size: 12px;
+}
+
+.pd-review-product-info strong {
+    color: #e53935;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.pd-review-verified-icon {
+    align-self: flex-start;
+    color: #16a34a;
+    font-size: 19px;
+}
+
+/* FORM FIELDS */
+
+.pd-review-field {
+    margin-bottom: 23px;
+}
+
+.pd-review-label {
+    display: block;
+    margin-bottom: 10px;
+    color: #26344d;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.pd-review-label > span:first-child {
+    color: #ef4444;
+}
+
+.pd-review-optional {
+    margin-left: 5px;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.pd-review-field input[type="text"],
+.pd-review-field textarea {
+    display: block;
+    width: 100%;
+    padding: 13px 15px;
+    color: #26344d;
+    background: #fbfcfe;
+    border: 1px solid #dce4ef;
+    border-radius: 12px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.6;
+    transition: border-color .2s ease, box-shadow .2s ease,
+        background .2s ease;
+}
+
+.pd-review-field input[type="text"] {
+    min-height: 47px;
+}
+
+.pd-review-field textarea {
+    min-height: 125px;
+    resize: vertical;
+}
+
+.pd-review-field input::placeholder,
+.pd-review-field textarea::placeholder {
+    color: #a4afbf;
+}
+
+.pd-review-field input[type="text"]:focus,
+.pd-review-field textarea:focus {
+    background: #fff;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, .10);
+}
+
+.pd-review-field .is-invalid {
+    border-color: #ef4444 !important;
+    background: #fffafa !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, .08) !important;
+}
+
+/* STAR RATING */
+
+.pd-review-star-picker {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: fit-content;
+    padding: 11px 14px;
+    background: #fffaf0;
+    border: 1px solid #fce8b2;
+    border-radius: 14px;
+}
+
+.pd-review-star {
+    display: grid;
+    place-items: center;
+    width: 39px;
+    height: 39px;
+    padding: 0;
+    color: #cbd5e1;
+    background: #fff;
+    border: 1px solid #edf0f4;
+    border-radius: 11px;
+    font-size: 20px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.pd-review-star:hover {
+    color: #f5a623;
+    border-color: #f5d58b;
+    transform: translateY(-3px);
+}
+
+.pd-review-star.active {
+    color: #f5a623;
+    background: #fff7df;
+    border-color: #f7d88d;
+}
+
+.pd-review-rating-caption {
+    margin-top: 9px;
+    color: #d18a12;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* INPUT COUNTER */
+
+.pd-review-input-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 7px;
+}
+
+.pd-review-input-footer > span:last-child {
+    flex-shrink: 0;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+/* ERROR MESSAGE */
+
+.pd-review-error {
+    display: none;
+    margin: 7px 0 0;
+    color: #dc2626;
+    font-size: 12px;
+    font-weight: 550;
+    line-height: 1.5;
+}
+
+.pd-review-error:not(:empty) {
+    display: block;
+}
+
+#pdReviewProductError {
+    flex: 1 1 100%;
+    width: 100%;
+    margin: 0;
+    padding: 12px 14px;
+    color: #b91c1c;
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    border-radius: 11px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+#pdReviewProductError:not(.d-none) {
+    display: block;
+}
+
+/* IMAGE UPLOAD */
+
+.pd-review-upload {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 125px;
+    padding: 20px;
+    color: #64748b;
+    background: #f8fbff;
+    border: 1.5px dashed #b9c9df;
+    border-radius: 15px;
+    text-align: center;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.pd-review-upload:hover {
+    color: #2563eb;
+    background: #eff6ff;
+    border-color: #3b82f6;
+}
+
+.pd-review-upload > i {
+    color: #3b82f6;
+    font-size: 28px;
+}
+
+.pd-review-upload strong {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.pd-review-upload span {
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.pd-review-image-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.pd-review-image-preview img {
+    width: 76px;
+    height: 76px;
+    object-fit: cover;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+}
+
+/* PURCHASE CONFIRMATION */
+
+.pd-review-confirm {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 5px 0 0;
+    padding: 14px;
+    background: #f8fafc;
+    border: 1px solid #e8edf4;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.pd-review-confirm input {
+    flex: 0 0 17px;
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+.pd-review-confirm span {
+    color: #64748b;
+    font-size: 11.5px;
+    line-height: 1.7;
+}
+
+.pd-review-confirm a {
+    color: #2563eb;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.pd-review-confirm a:hover {
+    text-decoration: underline;
+}
+
+.pd-review-confirm input.is-invalid {
+    outline: 2px solid #ef4444;
+    outline-offset: 2px;
+}
+
+/* FOOTER */
+
+.pd-review-modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 11px;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #edf1f6;
+}
+
+.pd-review-cancel,
+.pd-review-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 45px;
+    padding: 0 20px;
+    border-radius: 11px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.pd-review-cancel {
+    color: #64748b;
+    background: #fff;
+    border: 1px solid #dce4ed;
+}
+
+.pd-review-cancel:hover {
+    color: #334155;
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+.pd-review-submit {
+    color: #fff;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    border: 1px solid #2563eb;
+    box-shadow: 0 5px 14px rgba(37, 99, 235, .2);
+}
+
+.pd-review-submit:hover {
+    background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, .28);
+    transform: translateY(-2px);
+}
+
+.pd-review-submit:active {
+    transform: translateY(0);
+}
+
+.pd-review-submit:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ANIMATIONS */
+
+@keyframes pdReviewFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes pdReviewSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(22px) scale(.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 767px) {
+    .pd-review-modal {
+        padding: 12px;
+    }
+
+    .pd-review-dialog {
+        width: 100%;
+        max-height: 94vh;
+        border-radius: 19px;
+    }
+
+    .pd-review-modal-header {
+        padding: 22px 19px 19px;
+    }
+
+    .pd-review-modal-header h2 {
+        font-size: 21px;
+    }
+
+    #pdReviewForm {
+        padding: 20px 19px 22px;
+    }
+
+    .pd-review-product {
+        gap: 12px;
+        padding: 13px;
+    }
+
+    .pd-review-product img {
+        width: 65px;
+        height: 65px;
+        flex-basis: 65px;
+    }
+
+    .pd-review-verified-icon {
+        font-size: 16px;
+    }
+
+    .pd-review-field {
+        margin-bottom: 19px;
+    }
+}
+
+@media (max-width: 480px) {
+    .pd-review-modal {
+        padding: 8px;
+    }
+
+    .pd-review-dialog {
+        max-height: 96vh;
+        border-radius: 16px;
+    }
+
+    .pd-review-modal-header {
+        gap: 10px;
+        padding: 19px 15px;
+    }
+
+    .pd-review-modal-header h2 {
+        font-size: 19px;
+    }
+
+    .pd-review-modal-header p {
+        font-size: 11px;
+    }
+
+    #pdReviewForm {
+        padding: 17px 15px 19px;
+    }
+
+    .pd-review-product-info h3 {
+        font-size: 12px;
+    }
+
+    .pd-review-star-picker {
+        gap: 6px;
+        padding: 9px;
+    }
+
+    .pd-review-star {
+        width: 35px;
+        height: 35px;
+        font-size: 17px;
+    }
+
+    .pd-review-modal-footer {
+        gap: 8px;
+    }
+
+    .pd-review-cancel,
+    .pd-review-submit {
+        flex: 1;
+        padding: 0 12px;
+        font-size: 11px;
+    }
+}
+
+/* =====================================================
+   REVIEW PRODUCT ERROR - PROMINENT ALERT
+   ===================================================== */
+
+.pd-review-product-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    width: 100%;
+    margin: -10px 0 24px;
+    padding: 17px 18px;
+    color: #991b1b;
+    background: linear-gradient(135deg, #fff1f2, #fff7f7);
+    border: 1px solid #fda4af;
+    border-left: 5px solid #dc2626;
+    border-radius: 13px;
+    box-shadow: 0 5px 16px rgba(220, 38, 38, .08);
+    animation: pdReviewErrorAppear .25s ease;
+}
+
+.pd-review-product-error.d-none {
+    display: none !important;
+}
+
+.pd-review-product-error > i {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: #dc2626;
+    font-size: 21px;
+}
+
+.pd-review-product-error strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #b91c1c;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.pd-review-product-error p {
+    margin: 0;
+    color: #991b1b;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+@keyframes pdReviewErrorAppear {
+    from {
+        opacity: 0;
+        transform: translateY(-7px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

@@ -1545,18 +1545,27 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function showFieldError(errorId, message) {
-        const errorElement = $('#' + errorId);
+        const errorElement = document.getElementById(errorId);
 
         if (errorElement) {
-            errorElement.textContent = message;
-            errorElement.style.display = 'block';
+            if (errorId === 'pdReviewProductError') {
+                const messageElement = errorElement.querySelector('p');
+
+                if (messageElement) {
+                    messageElement.textContent = message;
+                } else {
+                    errorElement.textContent = message;
+                }
+
+                errorElement.classList.remove('d-none');
+                errorElement.style.display = 'flex';
+            } else {
+                errorElement.textContent = message;
+                errorElement.style.display = 'block';
+                errorElement.classList.remove('d-none');
+            }
         }
 
-        const inputId = errorId.replace('Error', '');
-
-        const input = $('#' + inputId);
-
-        input?.classList.add('is-invalid');
     }
 
     function clearAllReviewErrors() {
@@ -1724,32 +1733,29 @@ document.addEventListener('DOMContentLoaded', function () {
                     rating: 'pdReviewRatingError',
                     title: 'pdReviewTitleError',
                     content: 'pdReviewContentError',
+                    comment: 'pdReviewContentError',
                     images: 'pdReviewImagesError',
-                    confirm: 'pdReviewConfirmError',
+                    confirmed_purchase: 'pdReviewConfirmError',
+                    product: 'pdReviewProductError',
                     product_id: 'pdReviewProductError',
-                    variant_id: 'pdReviewProductError'
+                    variant_id: 'pdReviewProductError',
+                    order_item_id: 'pdReviewProductError'
                 };
 
                 Object.entries(errors).forEach(([field, messages]) => {
-                    const errorId = fieldMap[field];
+                    let errorId = fieldMap[field];
+
+                    if (/^images\.\d+$/.test(field)) {
+                        errorId = 'pdReviewImagesError';
+                    }
 
                     if (errorId) {
                         showFieldError(
                             errorId,
-                            Array.isArray(messages)
-                                ? messages[0]
-                                : messages
+                            Array.isArray(messages) ? messages[0] : messages
                         );
                     }
                 });
-
-                if (Object.keys(errors).length === 0) {
-                    showFieldError(
-                        'pdReviewProductError',
-                        result.message ||
-                        'Không thể gửi đánh giá sản phẩm.'
-                    );
-                }
 
                 return;
             }
@@ -1839,3 +1845,4 @@ document.addEventListener('DOMContentLoaded', function () {
     updateColorAvailability();
 
 });
+

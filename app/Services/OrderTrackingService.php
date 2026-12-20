@@ -116,13 +116,6 @@ class OrderTrackingService
             $title = $to->customerEvent();
             $detail = null;
 
-            if ($to === OrderStatus::Shipping && filled($order->shipping_carrier ?? null)) {
-                $detail = 'Đơn vị vận chuyển: ' . $order->shipping_carrier
-                    . (filled($order->tracking_code ?? null)
-                        ? ' - Mã vận đơn: ' . $order->tracking_code
-                        : '');
-            }
-
             // Đơn do hệ thống tự hoàn tất (không có người thực hiện).
             if ($to->canonical() === OrderStatus::Completed && $history->changed_by === null) {
                 $title = 'Đơn hàng tự động hoàn tất';

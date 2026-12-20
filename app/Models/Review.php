@@ -53,4 +53,13 @@ class Review extends Model
     {
         return $this->hasMany(ReviewReply::class, 'review_id', 'review_id');
     }
+
+    public function histories(): HasMany
+{
+    return $this->hasMany(
+        ReviewModerationHistory::class,
+        'review_id',
+        'review_id'
+    );
+}
 }

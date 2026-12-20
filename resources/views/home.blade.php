@@ -5,63 +5,233 @@
 @section('content')
     <div class="tech-home">
 
-        {{-- HERO --}}
-        <section class="tech-hero">
-            <div class="hero-copy">
-                <span class="hero-tag">
-                    <i class="bi bi-lightning-charge-fill"></i>
-                    Sản phẩm tiên phong công nghệ 2026
-                </span>
 
-                <h1>
-                    iPhone 16 Pro Max
-                    <span>Titan Siêu Nhẹ. Chip A18 Pro.</span>
-                </h1>
+        {{-- HERO BANNER SLIDER --}}
+        <section class="tech-hero-slider" id="techHeroSlider">
 
-                <p>
-                    Nút Camera Control hoàn toàn mới, màn hình Super Retina XDR
-                    6.9 inch viền siêu mỏng, thời lượng pin bền bỉ đến 33 giờ.
-                    Hàng chính hãng VN/A sẵn sàng giao ngay.
-                </p>
+            <div class="hero-slider-track">
 
-                <div class="hero-price">
-                    <strong>33.490.000₫</strong>
-                    <del>35.990.000₫</del>
-                    <span>Tiết kiệm 2.500.000₫</span>
-                </div>
+                {{-- BANNER 1: IPHONE --}}
+                <article class="hero-slide active">
 
-                <div class="hero-actions">
-                    <a href="{{ url('/products/1') }}" class="tech-btn">
-                        Xem chi tiết &amp; Mua ngay
-                        <i class="bi bi-arrow-right"></i>
-                    </a>
+                    <div class="hero-copy">
 
-                    <a href="{{ url('/products') }}" class="tech-btn tech-btn-dark">
-                        Khám phá toàn bộ thiết bị
-                    </a>
-                </div>
+                        <span class="hero-tag">
+                            <i class="bi bi-lightning-charge-fill"></i>
+                            SIÊU PHẨM CÔNG NGHỆ 2026
+                        </span>
 
-                <div class="hero-promises">
-                    <span><i class="bi bi-check-circle"></i> Bảo hành 12 tháng</span>
-                    <span><i class="bi bi-check-circle"></i> Trả góp 0% lãi suất</span>
-                    <span><i class="bi bi-check-circle"></i> Đổi mới 30 ngày</span>
-                </div>
-            </div>
+                        <h1>
+                            iPhone 16 Pro Max
+                            <span>Titan Siêu Nhẹ. Chip A18 Pro.</span>
+                        </h1>
 
-            <div class="hero-visual">
-                <img src="https://cafefcdn.com/203337114487263232/2025/1/14/80748-17259326900132100735053-1725938287511-17259382879351658737108-17368272452601764557341-1736834356092-1736834356310504471930-1736841214032-1736841214696956797441.jpeg"
-                    alt="iPhone 16 Pro Max" loading="eager"
-                    onerror="this.onerror=null;this.src='{{ asset('images/no-image.png') }}';">
+                        <p>
+                            Camera Control hoàn toàn mới, màn hình Super Retina XDR
+                            6.9 inch, hiệu năng mạnh mẽ và thời lượng pin bền bỉ.
+                            Hàng chính hãng VN/A sẵn sàng giao ngay.
+                        </p>
 
-                <div class="hero-product-label">
-                    <div>
-                        <strong>Titan Sa Mạc (Desert Titanium)</strong>
-                        <small>Cao cấp hơn. Nhẹ hơn. Thời thượng.</small>
+                        <div class="hero-price">
+                            <strong>33.490.000₫</strong>
+                            <del>35.990.000₫</del>
+                            <span>Tiết kiệm 2.500.000₫</span>
+                        </div>
+
+                        <div class="hero-actions">
+                            <a href="{{ url('/products/1') }}" class="tech-btn">
+                                Xem chi tiết & Mua ngay
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+
+                            <a href="{{ url('/products') }}" class="tech-btn tech-btn-dark">
+                                Khám phá sản phẩm
+                            </a>
+                        </div>
+
+                        <div class="hero-promises">
+                            <span><i class="bi bi-check-circle"></i> Bảo hành 12 tháng</span>
+                            <span><i class="bi bi-check-circle"></i> Trả góp 0%</span>
+                            <span><i class="bi bi-check-circle"></i> Đổi mới 30 ngày</span>
+                        </div>
+
                     </div>
-                    <span>Còn 24 máy</span>
-                </div>
+
+                    <div class="hero-visual">
+
+                        <div class="hero-image-glow"></div>
+
+                        <img src="https://cafefcdn.com/203337114487263232/2025/1/14/80748-17259326900132100735053-1725938287511-17259382879351658737108-17368272452601764557341-1736834356092-1736834356310504471930-1736841214032-1736841214696956797441.jpeg"
+                            alt="iPhone 16 Pro Max" loading="eager"
+                            onerror="this.onerror=null;this.src='{{ asset('images/no-image.png') }}';">
+
+                        <div class="hero-product-label">
+                            <div>
+                                <strong>Titan Sa Mạc</strong>
+                                <small>Đẳng cấp trong từng chi tiết</small>
+                            </div>
+                            <span>HOT DEAL</span>
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                {{-- BANNER 2: MACBOOK --}}
+                <article class="hero-slide">
+
+                    <div class="hero-copy">
+
+                        <span class="hero-tag hero-tag-purple">
+                            <i class="bi bi-stars"></i>
+                            HIỆU NĂNG VƯỢT TRỘI
+                        </span>
+
+                        <h1>
+                            MacBook Pro
+                            <span>Sức mạnh M3 Pro. Sáng tạo không giới hạn.</span>
+                        </h1>
+
+                        <p>
+                            Trải nghiệm hiệu năng chuyên nghiệp với chip Apple Silicon,
+                            màn hình Liquid Retina XDR và thời lượng pin ấn tượng.
+                            Lựa chọn hoàn hảo cho công việc và sáng tạo.
+                        </p>
+
+                        <div class="hero-price">
+                            <strong>Ưu đãi hấp dẫn</strong>
+                            <span>Quà tặng dành riêng cho bạn</span>
+                        </div>
+
+                        <div class="hero-actions">
+                            <a href="{{ url('/products?search=MacBook') }}" class="tech-btn">
+                                Khám phá MacBook
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+
+                            <a href="{{ url('/products') }}" class="tech-btn tech-btn-dark">
+                                Xem tất cả sản phẩm
+                            </a>
+                        </div>
+
+                        <div class="hero-promises">
+                            <span><i class="bi bi-check-circle"></i> Chính hãng Apple</span>
+                            <span><i class="bi bi-check-circle"></i> Trả góp 0%</span>
+                            <span><i class="bi bi-check-circle"></i> Hỗ trợ kỹ thuật</span>
+                        </div>
+
+                    </div>
+
+                    <div class="hero-visual">
+
+                        <div class="hero-image-glow"></div>
+
+                        <img src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=1200&q=90"
+                            alt="MacBook Pro" loading="lazy"
+                            onerror="this.onerror=null;this.src='{{ asset('images/no-image.png') }}';">
+
+                        <div class="hero-product-label">
+                            <div>
+                                <strong>MacBook Pro</strong>
+                                <small>Hiệu năng dành cho chuyên gia</small>
+                            </div>
+                            <span>BEST CHOICE</span>
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                {{-- BANNER 3: GAMING --}}
+                <article class="hero-slide">
+
+                    <div class="hero-copy">
+
+                        <span class="hero-tag hero-tag-orange">
+                            <i class="bi bi-fire"></i>
+                            GAMING COLLECTION
+                        </span>
+
+                        <h1>
+                            ASUS ROG Gaming
+                            <span>Bứt Phá Tốc Độ. Chinh Phục Mọi Trận Đấu.</span>
+                        </h1>
+
+                        <p>
+                            Khám phá thế giới gaming với cấu hình mạnh mẽ,
+                            card đồ họa thế hệ mới và màn hình tốc độ cao.
+                            Sẵn sàng cho mọi thử thách.
+                        </p>
+
+                        <div class="hero-price">
+                            <strong>Deal Gaming cực chất</strong>
+                            <span>Nhiều ưu đãi đang chờ bạn</span>
+                        </div>
+
+                        <div class="hero-actions">
+                            <a href="{{ url('/products?search=ASUS%20ROG') }}" class="tech-btn">
+                                Khám phá Gaming
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+
+                            <a href="{{ url('/products') }}" class="tech-btn tech-btn-dark">
+                                Mua sắm ngay
+                            </a>
+                        </div>
+
+                        <div class="hero-promises">
+                            <span><i class="bi bi-check-circle"></i> Hiệu năng mạnh mẽ</span>
+                            <span><i class="bi bi-check-circle"></i> Bảo hành chính hãng</span>
+                            <span><i class="bi bi-check-circle"></i> Giao hàng toàn quốc</span>
+                        </div>
+
+                    </div>
+
+                    <div class="hero-visual">
+
+                        <div class="hero-image-glow"></div>
+
+                        <img src="https://images.unsplash.com/photo-1593642702821-c8da6771f0c6?auto=format&fit=crop&w=1200&q=90"
+                            alt="Laptop Gaming" loading="lazy"
+                            onerror="this.onerror=null;this.src='{{ asset('images/no-image.png') }}';">
+
+                        <div class="hero-product-label">
+                            <div>
+                                <strong>Gaming Collection</strong>
+                                <small>Sẵn sàng chiến mọi tựa game</small>
+                            </div>
+                            <span>NEW ARRIVAL</span>
+                        </div>
+
+                    </div>
+
+                </article>
+
             </div>
+
+
+            {{-- NÚT ĐIỀU HƯỚNG --}}
+            <button type="button" class="hero-slider-arrow hero-slider-prev" id="heroSliderPrev" aria-label="Banner trước">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+
+            <button type="button" class="hero-slider-arrow hero-slider-next" id="heroSliderNext"
+                aria-label="Banner tiếp theo">
+                <i class="bi bi-chevron-right"></i>
+            </button>
+
+
+            {{-- CHẤM CHỌN BANNER --}}
+            <div class="hero-slider-dots" id="heroSliderDots">
+                <button type="button" class="active" data-slide="0" aria-label="Banner 1"></button>
+                <button type="button" data-slide="1" aria-label="Banner 2"></button>
+                <button type="button" data-slide="2" aria-label="Banner 3"></button>
+            </div>
+
         </section>
+
 
 
         {{-- CATEGORIES --}}
@@ -291,13 +461,6 @@
                     <p>Hiện chưa có sản phẩm đang kinh doanh.</p>
                 @endforelse
             </div>
-
-            {{-- PAGINATION --}}
-            @if ($products->hasPages())
-                <div class="home-pagination">
-                    {{ $products->links('pagination::bootstrap-5') }}
-                </div>
-            @endif
         </section>
 
 
@@ -309,7 +472,7 @@
                     <h2>MacBook M3 Pro &amp; ASUS ROG RTX 4070</h2>
                     <p>
                         Trải nghiệm hiệu năng đỉnh cao,
-                        thiết kế không dây giới hạn.
+                        thiết kế không giới hạn.
                     </p>
                     <span>
                         Xem các dòng Laptop
@@ -337,8 +500,47 @@
                     alt="Tai nghe cao cấp" loading="lazy"
                     onerror="this.onerror=null;this.src='{{ asset('images/no-image.png') }}';">
             </a>
-        </section>
 
+            {{-- BANNER 3: SMARTPHONE --}}
+            <a href="{{ url('/products?category=phone') }}" class="promo-card promo-phone">
+                <div>
+                    <small>CÔNG NGHỆ TRONG TẦM TAY</small>
+                    <h2>iPhone 16 Pro Max &amp; Samsung Galaxy S25 Ultra</h2>
+                    <p>
+                        Camera chuyên nghiệp, hiệu năng mạnh mẽ,
+                        trải nghiệm vượt mọi giới hạn.
+                    </p>
+                    <span>
+                        Khám phá Smartphone
+                        <i class="bi bi-arrow-right"></i>
+                    </span>
+                </div>
+
+                <img src="https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=500&q=85"
+                    alt="Điện thoại thông minh cao cấp" loading="lazy"
+                    onerror="this.onerror=null;this.src='{{ asset('images/no-image.png') }}';">
+            </a>
+
+            {{-- BANNER 4: GAMING GEAR --}}
+            <a href="{{ url('/products?category=gaming') }}" class="promo-card promo-gaming">
+                <div>
+                    <small>CHINH PHỤC MỌI TRẬN ĐẤU</small>
+                    <h2>Gaming Gear – Bứt Phá Mọi Giới Hạn</h2>
+                    <p>
+                        Chuột gaming, bàn phím cơ và phụ kiện
+                        dành riêng cho game thủ.
+                    </p>
+                    <span>
+                        Khám phá Gaming Gear
+                        <i class="bi bi-arrow-right"></i>
+                    </span>
+                </div>
+
+                <img src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=500&q=85"
+                    alt="Thiết bị gaming" loading="lazy"
+                    onerror="this.onerror=null;this.src='{{ asset('images/no-image.png') }}';">
+            </a>
+        </section>
 
         {{-- TRUST --}}
         <section class="trust-section">
@@ -392,6 +594,136 @@
 @push('scripts')
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+
+            /* =====================================================
+               0. HERO BANNER SLIDER
+            ===================================================== */
+
+            const heroSlider = document.getElementById('techHeroSlider');
+
+            if (heroSlider) {
+                const slides = heroSlider.querySelectorAll('.hero-slide');
+                const dots = heroSlider.querySelectorAll('.hero-slider-dots button');
+
+                const prevButton = document.getElementById('heroSliderPrev');
+                const nextButton = document.getElementById('heroSliderNext');
+
+                let currentSlide = 0;
+                let heroInterval = null;
+
+                const slideDuration = 5000;
+
+                function showHeroSlide(index) {
+                    if (!slides.length) return;
+
+                    currentSlide = (index + slides.length) % slides.length;
+
+                    slides.forEach((slide, i) => {
+                        slide.classList.toggle('active', i === currentSlide);
+                    });
+
+                    dots.forEach((dot, i) => {
+                        dot.classList.toggle('active', i === currentSlide);
+                        dot.setAttribute(
+                            'aria-current',
+                            i === currentSlide ? 'true' : 'false'
+                        );
+                    });
+                }
+
+                function nextHeroSlide() {
+                    showHeroSlide(currentSlide + 1);
+                }
+
+                function prevHeroSlide() {
+                    showHeroSlide(currentSlide - 1);
+                }
+
+                function stopHeroAutoPlay() {
+                    if (heroInterval) {
+                        clearInterval(heroInterval);
+                        heroInterval = null;
+                    }
+                }
+
+                function startHeroAutoPlay() {
+                    stopHeroAutoPlay();
+
+                    if (slides.length > 1) {
+                        heroInterval = setInterval(
+                            nextHeroSlide,
+                            slideDuration
+                        );
+                    }
+                }
+
+                if (nextButton) {
+                    nextButton.addEventListener('click', function() {
+                        nextHeroSlide();
+                        startHeroAutoPlay();
+                    });
+                }
+
+                if (prevButton) {
+                    prevButton.addEventListener('click', function() {
+                        prevHeroSlide();
+                        startHeroAutoPlay();
+                    });
+                }
+
+                dots.forEach((dot, index) => {
+                    dot.addEventListener('click', function() {
+                        showHeroSlide(index);
+                        startHeroAutoPlay();
+                    });
+                });
+
+                // Dừng tự động khi rê chuột vào banner
+                heroSlider.addEventListener('mouseenter', stopHeroAutoPlay);
+
+                // Tiếp tục khi rời chuột
+                heroSlider.addEventListener('mouseleave', startHeroAutoPlay);
+
+                // Vuốt banner trên điện thoại
+                let heroTouchStartX = 0;
+
+                heroSlider.addEventListener('touchstart', function(event) {
+                    heroTouchStartX = event.changedTouches[0].clientX;
+                    stopHeroAutoPlay();
+                }, {
+                    passive: true
+                });
+
+                heroSlider.addEventListener('touchend', function(event) {
+                    const heroTouchEndX = event.changedTouches[0].clientX;
+                    const distance = heroTouchStartX - heroTouchEndX;
+
+                    if (Math.abs(distance) > 50) {
+                        if (distance > 0) {
+                            nextHeroSlide();
+                        } else {
+                            prevHeroSlide();
+                        }
+                    }
+
+                    startHeroAutoPlay();
+                }, {
+                    passive: true
+                });
+
+                // Tạm dừng khi chuyển sang tab khác
+                document.addEventListener('visibilitychange', function() {
+                    if (document.hidden) {
+                        stopHeroAutoPlay();
+                    } else {
+                        startHeroAutoPlay();
+                    }
+                });
+
+                showHeroSlide(0);
+                startHeroAutoPlay();
+            }
+
 
             /*
             |--------------------------------------------------------------------------

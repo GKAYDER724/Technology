@@ -3,6 +3,29 @@
 @section('title', 'Tài khoản cá nhân - ElectroTech')
 
 @section('content')
+    @php
+        $nameParts = preg_split('/\s+/u', trim($user->fullname ?? 'User'));
+
+        $firstName = $nameParts[0] ?? 'U';
+        $lastName = count($nameParts) > 1 ? end($nameParts) : '';
+
+        $avatarInitials = mb_strtoupper(mb_substr($firstName, 0, 1) . ($lastName ? mb_substr($lastName, 0, 1) : ''));
+
+        $avatarColors = [
+            ['#DBEAFE', '#1D4ED8'],
+            ['#FCE7F3', '#BE185D'],
+            ['#DCFCE7', '#15803D'],
+            ['#EDE9FE', '#6D28D9'],
+            ['#FEF3C7', '#B45309'],
+            ['#CFFAFE', '#0E7490'],
+            ['#FFE4E6', '#BE123C'],
+        ];
+
+        $avatarColorIndex = crc32(mb_strtolower(trim($user->fullname ?? 'User'))) % count($avatarColors);
+
+        $avatarBackground = $avatarColors[$avatarColorIndex][0];
+        $avatarForeground = $avatarColors[$avatarColorIndex][1];
+    @endphp
     <main class="et-profile-page">
         <div class="et-profile-container">
 
@@ -17,8 +40,15 @@
             <section class="et-profile-hero">
                 <div class="et-profile-hero-top">
                     <div class="et-profile-identity">
-                        <div class="et-profile-avatar">
-                            <img src="https://i.pravatar.cc/160?img=12" alt="Ảnh đại diện">
+                        <div class="et-profile-avatar et-avatar-generated"
+                            style="--avatar-bg: {{ $avatarBackground }};
+           --avatar-color: {{ $avatarForeground }};">
+
+                            <span class="et-avatar-initials">
+                                {{ $avatarInitials }}
+                            </span>
+
+                            <span class="et-avatar-status"></span>
                         </div>
 
                         <div class="et-profile-user-info">
@@ -255,6 +285,7 @@
                         </form>
                     </div>
 
+
                     {{-- SỔ ĐỊA CHỈ GIAO HÀNG --}}
                     <div class="et-profile-address-book mt-4">
 
@@ -286,186 +317,10 @@
                             </div>
                         @endif
 
-                        {{-- DANH SÁCH ĐỊA CHỈ --}}
-                        <div class="mt-3">
 
-                            @forelse ($addresses as $savedAddress)
-                                <div class="border rounded-3 p-3 mb-3 bg-white">
-
-                                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-
-                                        <div>
-                                            <div class="fw-bold">
-                                                <i class="bi bi-person-circle me-1"></i>
-                                                {{ $savedAddress->receiver_name }}
-
-                                                @if ($savedAddress->is_default)
-                                                    <span class="badge bg-success ms-2">
-                                                        Địa chỉ mặc định
-                                                    </span>
-                                                @endif
-                                            </div>
-
-                                            <div class="text-muted small mt-2">
-                                                <i class="bi bi-telephone me-1"></i>
-                                                {{ $savedAddress->receiver_phone }}
-                                            </div>
-
-                                            <div class="text-muted small mt-1">
-                                                <i class="bi bi-geo-alt me-1"></i>
-                                                {{ $savedAddress->address_detail }},
-                                                {{ $savedAddress->ward }},
-                                                {{ $savedAddress->province_city }}
-                                            </div>
-                                        </div>
-
-                                        <div class="d-flex flex-wrap gap-2">
-
-                                            {{-- SỬA --}}
-                                            <button type="button" class="btn btn-sm btn-outline-primary"
-                                                onclick="toggleAddressEdit({{ $savedAddress->address_id }})"
-                                                title="Sửa địa chỉ" aria-label="Sửa địa chỉ">
-                                                <i class="bi bi-pencil"></i>
-                                            </button>
-
-                                            {{-- ĐẶT MẶC ĐỊNH --}}
-                                            @unless ($savedAddress->is_default)
-                                                <form
-                                                    action="{{ route('account.addresses.default', $savedAddress->address_id) }}"
-                                                    method="POST">
-
-                                                    @csrf
-                                                    @method('PATCH')
-
-                                                    <button type="submit" class="btn btn-sm btn-outline-success">
-                                                        <i class="bi bi-check-circle"></i>
-                                                        Đặt mặc định
-                                                    </button>
-                                                </form>
-                                            @endunless
-
-                                            {{-- XÓA --}}
-                                            <form
-                                                action="{{ route('account.addresses.destroy', $savedAddress->address_id) }}"
-                                                method="POST"
-                                                onsubmit="return confirm('Bạn có chắc chắn muốn xóa địa chỉ này không?')">
-
-                                                @csrf
-                                                @method('DELETE')
-
-                                                <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                    title="Xóa địa chỉ" aria-label="Xóa địa chỉ">
-                                                    <i class="bi bi-trash"></i>
-                                                </button>
-                                            </form>
-
-                                        </div>
-                                    </div>
-
-                                    {{-- FORM SỬA ĐỊA CHỈ --}}
-                                    <div id="edit-address-{{ $savedAddress->address_id }}" class="mt-3 pt-3 border-top"
-                                        style="display:none">
-
-                                        <form class="et-address-form"
-                                            action="{{ route('account.addresses.update', $savedAddress->address_id) }}"
-                                            method="POST" data-city="{{ $savedAddress->province_city }}"
-                                            data-ward="{{ $savedAddress->ward }}">
-
-                                            @csrf
-                                            @method('PUT')
-
-                                            <div class="row g-3">
-
-                                                <div class="col-md-6">
-                                                    <label class="form-label">
-                                                        Họ tên người nhận <span class="text-danger">*</span>
-                                                    </label>
-
-                                                    <input type="text" name="receiver_name" class="form-control"
-                                                        maxlength="120" value="{{ $savedAddress->receiver_name }}"
-                                                        required>
-                                                </div>
-
-                                                <div class="col-md-6">
-                                                    <label class="form-label">
-                                                        Số điện thoại <span class="text-danger">*</span>
-                                                    </label>
-
-                                                    <input type="tel" name="receiver_phone" class="form-control"
-                                                        maxlength="20" pattern="[0-9]{10,11}"
-                                                        value="{{ $savedAddress->receiver_phone }}" required>
-                                                </div>
-
-                                                <div class="col-md-6">
-                                                    <label class="form-label">
-                                                        Tỉnh / Thành phố <span class="text-danger">*</span>
-                                                    </label>
-
-                                                    <select name="province_city" class="form-select et-address-city"
-                                                        required>
-                                                        <option value="">-- Chọn tỉnh / thành phố --</option>
-                                                    </select>
-                                                </div>
-
-                                                <div class="col-md-6">
-                                                    <label class="form-label">
-                                                        Phường / Xã <span class="text-danger">*</span>
-                                                    </label>
-
-                                                    <select name="ward" class="form-select et-address-ward" required
-                                                        disabled>
-                                                        <option value="">-- Chọn phường / xã --</option>
-                                                    </select>
-                                                </div>
-
-                                                <div class="col-12">
-                                                    <label class="form-label">
-                                                        Địa chỉ cụ thể <span class="text-danger">*</span>
-                                                    </label>
-
-                                                    <input type="text" name="address_detail" class="form-control"
-                                                        maxlength="500" value="{{ $savedAddress->address_detail }}"
-                                                        placeholder="Số nhà, tên đường..." required>
-                                                </div>
-
-                                                @unless ($savedAddress->is_default)
-                                                    <div class="col-12">
-                                                        <label class="d-flex align-items-center gap-2">
-                                                            <input type="checkbox" name="is_default" value="1">
-                                                            Đặt làm địa chỉ mặc định
-                                                        </label>
-                                                    </div>
-                                                @endunless
-
-                                                <div class="col-12 d-flex gap-2">
-                                                    <button type="submit" class="btn btn-primary">
-                                                        <i class="bi bi-floppy"></i>
-                                                        Lưu địa chỉ
-                                                    </button>
-
-                                                    <button type="button" class="btn btn-outline-secondary"
-                                                        onclick="toggleAddressEdit({{ $savedAddress->address_id }})">
-                                                        Hủy
-                                                    </button>
-                                                </div>
-
-                                            </div>
-                                        </form>
-                                    </div>
-
-                                </div>
-
-                            @empty
-
-                                <div class="alert alert-light border text-center py-4">
-                                    <i class="bi bi-geo-alt fs-3 d-block mb-2 text-muted"></i>
-                                    Bạn chưa có địa chỉ giao hàng nào.
-                                </div>
-                            @endforelse
-
-                        </div>
-
-                        {{-- THÊM ĐỊA CHỈ MỚI --}}
+                        {{-- ==========================================
+        THÊM ĐỊA CHỈ MỚI
+    =========================================== --}}
                         <div class="border rounded-3 p-3 mt-3" id="add-address-section">
 
                             <h5 class="fw-bold mb-3">
@@ -588,7 +443,228 @@
                             </form>
                         </div>
 
+
+                        {{-- ==========================================
+        DANH SÁCH ĐỊA CHỈ ĐÃ LƯU
+    =========================================== --}}
+                        <div class="et-address-list mt-4">
+
+                            @forelse ($addresses as $index => $savedAddress)
+                                <div
+                                    class="et-address-item border rounded-3 p-3 mb-3 bg-white
+                {{ $index >= 2 ? 'et-address-hidden' : '' }}">
+
+                                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+
+                                        <div>
+                                            <div class="fw-bold">
+                                                <i class="bi bi-person-circle me-1"></i>
+                                                {{ $savedAddress->receiver_name }}
+
+                                                @if ($savedAddress->is_default)
+                                                    <span class="badge bg-success ms-2">
+                                                        Địa chỉ mặc định
+                                                    </span>
+                                                @endif
+                                            </div>
+
+                                            <div class="text-muted small mt-2">
+                                                <i class="bi bi-telephone me-1"></i>
+                                                {{ $savedAddress->receiver_phone }}
+                                            </div>
+
+                                            <div class="text-muted small mt-1">
+                                                <i class="bi bi-geo-alt me-1"></i>
+                                                {{ $savedAddress->address_detail }},
+                                                {{ $savedAddress->ward }},
+                                                {{ $savedAddress->province_city }}
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex flex-wrap gap-2">
+
+                                            {{-- SỬA --}}
+                                            <button type="button" class="btn btn-sm btn-outline-primary"
+                                                onclick="toggleAddressEdit({{ $savedAddress->address_id }})"
+                                                title="Sửa địa chỉ" aria-label="Sửa địa chỉ">
+
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+
+                                            {{-- ĐẶT MẶC ĐỊNH --}}
+                                            @unless ($savedAddress->is_default)
+                                                <form
+                                                    action="{{ route('account.addresses.default', $savedAddress->address_id) }}"
+                                                    method="POST">
+
+                                                    @csrf
+                                                    @method('PATCH')
+
+                                                    <button type="submit" class="btn btn-sm btn-outline-success">
+
+                                                        <i class="bi bi-check-circle"></i>
+                                                        Đặt mặc định
+                                                    </button>
+                                                </form>
+                                            @endunless
+
+                                            {{-- XÓA --}}
+                                            <form
+                                                action="{{ route('account.addresses.destroy', $savedAddress->address_id) }}"
+                                                method="POST"
+                                                onsubmit="return confirm('Bạn có chắc chắn muốn xóa địa chỉ này không?')">
+
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    title="Xóa địa chỉ" aria-label="Xóa địa chỉ">
+
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+
+                                        </div>
+                                    </div>
+
+
+                                    {{-- FORM SỬA ĐỊA CHỈ --}}
+                                    <div id="edit-address-{{ $savedAddress->address_id }}" class="mt-3 pt-3 border-top"
+                                        style="display:none">
+
+                                        <form class="et-address-form"
+                                            action="{{ route('account.addresses.update', $savedAddress->address_id) }}"
+                                            method="POST" data-city="{{ $savedAddress->province_city }}"
+                                            data-ward="{{ $savedAddress->ward }}">
+
+                                            @csrf
+                                            @method('PUT')
+
+                                            <div class="row g-3">
+
+                                                {{-- HỌ TÊN --}}
+                                                <div class="col-md-6">
+                                                    <label class="form-label">
+                                                        Họ tên người nhận <span class="text-danger">*</span>
+                                                    </label>
+
+                                                    <input type="text" name="receiver_name" class="form-control"
+                                                        maxlength="120" value="{{ $savedAddress->receiver_name }}"
+                                                        required>
+                                                </div>
+
+                                                {{-- SỐ ĐIỆN THOẠI --}}
+                                                <div class="col-md-6">
+                                                    <label class="form-label">
+                                                        Số điện thoại <span class="text-danger">*</span>
+                                                    </label>
+
+                                                    <input type="tel" name="receiver_phone" class="form-control"
+                                                        maxlength="20" pattern="[0-9]{10,11}"
+                                                        value="{{ $savedAddress->receiver_phone }}" required>
+                                                </div>
+
+                                                {{-- TỈNH / THÀNH PHỐ --}}
+                                                <div class="col-md-6">
+                                                    <label class="form-label">
+                                                        Tỉnh / Thành phố <span class="text-danger">*</span>
+                                                    </label>
+
+                                                    <select name="province_city" class="form-select et-address-city"
+                                                        required>
+
+                                                        <option value="">-- Chọn tỉnh / thành phố --</option>
+                                                    </select>
+                                                </div>
+
+                                                {{-- PHƯỜNG / XÃ --}}
+                                                <div class="col-md-6">
+                                                    <label class="form-label">
+                                                        Phường / Xã <span class="text-danger">*</span>
+                                                    </label>
+
+                                                    <select name="ward" class="form-select et-address-ward" required
+                                                        disabled>
+
+                                                        <option value="">-- Chọn phường / xã --</option>
+                                                    </select>
+                                                </div>
+
+                                                {{-- ĐỊA CHỈ CỤ THỂ --}}
+                                                <div class="col-12">
+                                                    <label class="form-label">
+                                                        Địa chỉ cụ thể <span class="text-danger">*</span>
+                                                    </label>
+
+                                                    <input type="text" name="address_detail" class="form-control"
+                                                        maxlength="500" value="{{ $savedAddress->address_detail }}"
+                                                        placeholder="Số nhà, tên đường..." required>
+                                                </div>
+
+                                                {{-- ĐẶT MẶC ĐỊNH --}}
+                                                @unless ($savedAddress->is_default)
+                                                    <div class="col-12">
+                                                        <label class="d-flex align-items-center gap-2">
+                                                            <input type="checkbox" name="is_default" value="1">
+
+                                                            Đặt làm địa chỉ mặc định
+                                                        </label>
+                                                    </div>
+                                                @endunless
+
+                                                {{-- NÚT LƯU / HỦY --}}
+                                                <div class="col-12 d-flex gap-2">
+
+                                                    <button type="submit" class="btn btn-primary">
+                                                        <i class="bi bi-floppy"></i>
+                                                        Lưu địa chỉ
+                                                    </button>
+
+                                                    <button type="button" class="btn btn-outline-secondary"
+                                                        onclick="toggleAddressEdit({{ $savedAddress->address_id }})">
+
+                                                        Hủy
+                                                    </button>
+
+                                                </div>
+
+                                            </div>
+                                        </form>
+                                    </div>
+
+                                </div>
+
+                            @empty
+
+                                <div class="alert alert-light border text-center py-4">
+                                    <i class="bi bi-geo-alt fs-3 d-block mb-2 text-muted"></i>
+                                    Bạn chưa có địa chỉ giao hàng nào.
+                                </div>
+                            @endforelse
+
+
+                            {{-- XEM THÊM / THU GỌN --}}
+                            @if ($addresses->count() > 2)
+                                <div class="et-address-toggle-wrap text-center mt-3">
+
+                                    <button type="button" id="etAddressToggle" class="et-address-toggle-btn"
+                                        aria-expanded="false" onclick="toggleAddressList()">
+
+                                        <span id="etAddressToggleText">
+                                            Xem thêm địa chỉ
+                                        </span>
+
+                                        <i id="etAddressToggleIcon" class="bi bi-chevron-down"></i>
+
+                                    </button>
+
+                                </div>
+                            @endif
+
+                        </div>
+
                     </div>
+
                 </section>
 
                 {{-- RIGHT SIDEBAR --}}
@@ -785,6 +861,58 @@
                             '<option value="">Không tải được dữ liệu địa chỉ</option>';
                     });
                 });
+
+            /* ========================================
+               TOGGLE ADDRESS LIST
+            ======================================== */
+
+            window.toggleAddressList = function() {
+                const addressItems = document.querySelectorAll('.et-address-item');
+                const toggleButton = document.getElementById('etAddressToggle');
+                const toggleText = document.getElementById('etAddressToggleText');
+                const toggleIcon = document.getElementById('etAddressToggleIcon');
+
+                if (!toggleButton || !toggleText || !toggleIcon) {
+                    return;
+                }
+
+                const isExpanded =
+                    toggleButton.getAttribute('aria-expanded') === 'true';
+
+                addressItems.forEach((item, index) => {
+                    if (index >= 2) {
+                        item.classList.toggle('et-address-hidden', isExpanded);
+                    }
+                });
+
+                toggleButton.setAttribute('aria-expanded', String(!isExpanded));
+
+                toggleButton.classList.toggle('is-expanded', !isExpanded);
+
+                toggleText.textContent = isExpanded ?
+                    'Xem thêm địa chỉ' :
+                    'Thu gọn';
+
+                toggleIcon.className = isExpanded ?
+                    'bi bi-chevron-down' :
+                    'bi bi-chevron-up';
+            };
+
+
+            /* ========================================
+               TOGGLE EDIT ADDRESS FORM
+            ======================================== */
+
+            window.toggleAddressEdit = function(addressId) {
+                const form = document.getElementById('edit-address-' + addressId);
+
+                if (!form) {
+                    return;
+                }
+
+                form.style.display =
+                    form.style.display === 'none' ? 'block' : 'none';
+            };
 
         });
     </script>

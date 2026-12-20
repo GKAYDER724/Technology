@@ -27,11 +27,6 @@
 
     {{-- Main Footer --}}
     @include('layouts.footer')
-    {{-- Floating Chat Button --}}
-<a href="{{ route('chat.index') }}" class="floating-chat">
-    <span class="chat-icon">💬</span>
-    <span class="chat-text">Chat Electro Tech</span>
-</a>
 
 <style>
 .floating-chat{

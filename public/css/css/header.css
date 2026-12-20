@@ -1038,3 +1038,246 @@
         transition-duration: .01ms !important;
     }
 }
+
+
+/* ==========================================
+   ELECTROTECH - GENERATED USER AVATAR
+   ========================================== */
+
+.et-avatar-generated {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 43px;
+    height: 43px;
+
+    color: var(--avatar-color) !important;
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255, 255, 255, .65),
+            transparent
+        ),
+        var(--avatar-bg);
+
+    border: 2px solid rgba(255, 255, 255, .9);
+    border-radius: 50%;
+
+    font-size: 14px;
+    font-weight: 850;
+    letter-spacing: -.5px;
+
+    box-shadow:
+        0 3px 9px rgba(15, 23, 42, .09),
+        inset 0 0 0 1px rgba(255, 255, 255, .35);
+
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.et-account:hover .et-avatar-generated {
+    transform: translateY(-2px);
+    box-shadow:
+        0 6px 15px rgba(15, 23, 42, .13),
+        inset 0 0 0 1px rgba(255, 255, 255, .4);
+}
+
+.et-avatar-status {
+    position: absolute;
+    right: -1px;
+    bottom: 0;
+
+    width: 11px;
+    height: 11px;
+
+    background: #22c55e;
+    border: 2px solid #fff;
+    border-radius: 50%;
+}
+
+/* Avatar dropdown có thể dùng cùng kiểu */
+.et-dropdown-profile {
+    position: relative;
+}
+
+/* ==========================================
+   ELECTROTECH - HEADER CATEGORY NAVIGATION
+   Nút xem thêm và bố cục danh mục
+========================================== */
+
+/* Thanh danh mục */
+.et-category-nav {
+    position: relative;
+    z-index: 100;
+    width: 100%;
+}
+
+.et-category-inner {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 22px;
+    min-height: 52px;
+}
+
+/* Các liên kết danh mục */
+.et-category-inner > a {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color .2s ease;
+}
+
+.et-category-inner > a:hover {
+    color: #2563eb;
+}
+
+/* Danh mục ẩn khi chưa mở rộng */
+.et-category-inner .category-hidden {
+    display: none !important;
+}
+
+/* Khi mở rộng: cho danh mục xuống dòng,
+   nhưng không làm vỡ nhóm liên kết bên phải */
+.et-category-inner.categories-expanded {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+.et-category-inner.categories-expanded .category-hidden {
+    display: inline-flex !important;
+}
+
+/* Nút xem thêm */
+.et-category-inner .et-nav-category-toggle {
+    appearance: none;
+    -webkit-appearance: none;
+
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    min-width: 112px;
+    height: 38px;
+    padding: 0 15px;
+
+    color: #2563eb;
+    background: #eff6ff;
+
+    border: 1px solid #bfdbfe;
+    border-radius: 9px;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+
+    cursor: pointer;
+    transition: all .22s ease;
+}
+
+.et-category-inner .et-nav-category-toggle:hover {
+    color: #fff;
+    background: #2563eb;
+    border-color: #2563eb;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, .18);
+    transform: translateY(-1px);
+}
+
+.et-category-inner .et-nav-category-toggle:active {
+    transform: translateY(0);
+}
+
+.et-category-inner .et-nav-category-toggle:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, .2);
+    outline-offset: 3px;
+}
+
+.et-category-inner .et-nav-category-toggle i {
+    font-size: 12px;
+    transition: transform .2s ease;
+}
+
+/* Khoảng trống đẩy nhóm liên kết phụ sang phải */
+.et-category-inner .et-nav-spacer {
+    flex: 1 1 auto;
+    min-width: 12px;
+}
+
+/* Nhóm liên kết bên phải luôn nằm cùng hàng */
+.et-category-inner > .et-nav-spacer ~ a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+/* Chữ nhóm liên kết bên phải */
+.et-category-inner > .et-nav-spacer ~ a {
+    font-size: 14px;
+    font-weight: 650;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 1100px) {
+    .et-category-inner {
+        gap: 15px;
+    }
+
+    .et-category-inner > a {
+        font-size: 13px;
+    }
+
+    .et-category-inner .et-nav-category-toggle {
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 768px) {
+    .et-category-inner {
+        flex-wrap: wrap;
+        gap: 9px 12px;
+        padding-top: 9px;
+        padding-bottom: 9px;
+    }
+
+    .et-category-inner .et-nav-spacer {
+        display: none;
+    }
+
+    .et-category-inner > .et-nav-spacer ~ a {
+        display: none;
+    }
+
+    .et-category-inner > a {
+        min-height: 36px;
+        font-size: 13px;
+    }
+
+    .et-category-inner .et-nav-category-toggle {
+        height: 36px;
+        min-width: 105px;
+        font-size: 13px;
+    }
+
+    .et-category-inner.categories-expanded {
+        gap: 9px 12px;
+    }
+}
+

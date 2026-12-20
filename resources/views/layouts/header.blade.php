@@ -93,13 +93,43 @@
                     {{-- ĐÃ ĐĂNG NHẬP --}}
                     @php
                         $user = Auth::user();
+
+                        $nameParts = preg_split('/\s+/u', trim($user->fullname ?? 'User'));
+
+                        $firstName = $nameParts[0] ?? 'U';
+                        $lastName = count($nameParts) > 1 ? end($nameParts) : '';
+
+                        $avatarInitials = mb_strtoupper(
+                            mb_substr($firstName, 0, 1) . ($lastName ? mb_substr($lastName, 0, 1) : ''),
+                        );
+
+                        $avatarColors = [
+                            ['#DBEAFE', '#1D4ED8'],
+                            ['#FCE7F3', '#BE185D'],
+                            ['#DCFCE7', '#15803D'],
+                            ['#EDE9FE', '#6D28D9'],
+                            ['#FEF3C7', '#B45309'],
+                            ['#CFFAFE', '#0E7490'],
+                            ['#FFE4E6', '#BE123C'],
+                        ];
+
+                        $avatarColorIndex =
+                            crc32(mb_strtolower(trim($user->fullname ?? 'User'))) % count($avatarColors);
+
+                        $avatarBackground = $avatarColors[$avatarColorIndex][0];
+                        $avatarForeground = $avatarColors[$avatarColorIndex][1];
                     @endphp
 
                     <button type="button" class="et-account" id="etAccountToggle" aria-expanded="false"
                         aria-controls="etAccountDropdown">
 
-                        <span class="et-avatar">
-                            <i class="bi bi-person-fill"></i>
+                        <span class="et-avatar et-avatar-generated"
+                            style="--avatar-bg: {{ $avatarBackground }};
+                                    --avatar-color: {{ $avatarForeground }};">
+
+                            {{ $avatarInitials }}
+
+                            <span class="et-avatar-status"></span>
                         </span>
 
                         <span class="et-account-text">
@@ -204,7 +234,7 @@
 
             {{-- Nút xem thêm / thu gọn --}}
             @if ($categories->count() > 6)
-                <button type="button" id="toggleCategories" class="category-toggle">
+                <button type="button" id="toggleCategories" class="et-nav-category-toggle">
                     Xem thêm <i class="bi bi-chevron-down"></i>
                 </button>
             @endif

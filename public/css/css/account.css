@@ -1953,3 +1953,138 @@
 .et-profile-address-book .text-danger {
     font-size: 13px;
 }
+/* =========================================
+   ELECTROTECH - GENERATED PROFILE AVATAR
+========================================= */
+
+.et-profile-avatar.et-avatar-generated {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 100px;
+
+    color: var(--avatar-color);
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, .65), transparent),
+        var(--avatar-bg);
+
+    border: 4px solid #fff;
+    box-shadow:
+        0 5px 18px rgba(15, 23, 42, .12),
+        inset 0 0 0 1px rgba(255, 255, 255, .4);
+
+    overflow: visible;
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.et-profile-avatar.et-avatar-generated:hover {
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 9px 22px rgba(15, 23, 42, .16),
+        inset 0 0 0 1px rgba(255, 255, 255, .4);
+}
+
+.et-avatar-initials {
+    font-size: 32px;
+    font-weight: 850;
+    letter-spacing: -1px;
+    line-height: 1;
+    user-select: none;
+}
+
+.et-profile-avatar .et-avatar-status {
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+
+    width: 17px;
+    height: 17px;
+
+    background: #22c55e;
+    border: 3px solid #fff;
+    border-radius: 50%;
+}
+
+/* Responsive */
+@media (max-width: 576px) {
+    .et-profile-avatar.et-avatar-generated {
+        width: 78px;
+        height: 78px;
+    }
+
+    .et-avatar-initials {
+        font-size: 25px;
+    }
+}
+
+/* ========================================
+   ELECTROTECH - ADDRESS LIST TOGGLE
+======================================== */
+
+.et-address-list {
+    width: 100%;
+}
+
+.et-address-item {
+    transition: opacity .25s ease,
+                transform .25s ease,
+                box-shadow .25s ease;
+}
+
+.et-address-item:hover {
+    box-shadow: 0 5px 18px rgba(15, 23, 42, .06);
+}
+
+.et-address-hidden {
+    display: none !important;
+}
+
+.et-address-toggle-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 5px 0 12px;
+}
+
+.et-address-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-width: 190px;
+    padding: 11px 22px;
+    color: #2563eb;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: all .25s ease;
+}
+
+.et-address-toggle-btn:hover {
+    color: #fff;
+    background: #2563eb;
+    border-color: #2563eb;
+    box-shadow: 0 5px 14px rgba(37, 99, 235, .2);
+    transform: translateY(-2px);
+}
+
+.et-address-toggle-btn i {
+    font-size: 13px;
+    transition: transform .25s ease;
+}
+
+.et-address-toggle-btn.is-expanded i {
+    transform: rotate(180deg);
+}
+
+@media (max-width: 576px) {
+    .et-address-toggle-btn {
+        width: 100%;
+    }
+}

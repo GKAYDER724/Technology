@@ -88,7 +88,6 @@
                 <h3>Chức Năng Khách Hàng</h3>
                 <a href="/products">Danh mục sản phẩm &amp; lọc</a>
                 <a href="/orders">Quản lý đơn hàng &amp; Voucher</a>
-                <a href="/account">Trang thành viên bảo mật</a>
                 <a href="/orders">Lịch sử &amp; Theo dõi đơn hàng</a>
                 <a href="/account">Tài khoản cá nhân &amp; Điểm thưởng</a>
                 <a href="/products">Trung tâm thông báo</a>

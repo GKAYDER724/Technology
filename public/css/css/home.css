@@ -2506,3 +2506,708 @@
         animation: none !important;
     }
 }
+
+/* ==========================================
+   ELECTROTECH - HOME CATEGORY TOGGLE BUTTON
+========================================== */
+
+.tech-home .category-more-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin: 20px auto 5px;
+    padding: 0;
+}
+
+.tech-home .category-toggle {
+    appearance: none;
+    -webkit-appearance: none;
+
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    width: auto !important;
+    min-width: 160px;
+    max-width: 100%;
+    height: 44px;
+
+    margin: 0;
+    padding: 0 22px;
+
+    color: #2563eb !important;
+    background: #ffffff !important;
+
+    border: 1px solid #bfdbfe !important;
+    border-radius: 10px !important;
+
+    font-family: inherit;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    letter-spacing: .2px;
+
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+
+    box-shadow: 0 2px 8px rgba(37, 99, 235, .06);
+
+    cursor: pointer;
+    outline: none;
+
+    transition:
+        color .25s ease,
+        background .25s ease,
+        border-color .25s ease,
+        box-shadow .25s ease,
+        transform .25s ease;
+}
+
+.tech-home .category-toggle i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 12px;
+    line-height: 1;
+
+    transition: transform .25s ease;
+}
+
+.tech-home .category-toggle:hover {
+    color: #ffffff !important;
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+
+    box-shadow: 0 5px 15px rgba(37, 99, 235, .18);
+
+    transform: translateY(-2px);
+}
+
+.tech-home .category-toggle:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(37, 99, 235, .12);
+}
+
+.tech-home .category-toggle:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, .2);
+    outline-offset: 3px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 576px) {
+    .tech-home .category-more-wrapper {
+        margin-top: 20px;
+    }
+
+    .tech-home .category-toggle {
+        min-width: 150px;
+        height: 42px;
+        padding: 0 20px;
+        font-size: 12px !important;
+    }
+}
+
+/* =====================================================
+   ELECTROTECH - PREMIUM HERO BANNER SLIDER
+===================================================== */
+
+.tech-home .tech-hero-slider {
+    position: relative;
+    width: 100%;
+    min-height: 480px;
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(
+        125deg,
+        #101d3b 0%,
+        #193665 45%,
+        #28558e 100%
+    );
+
+    border: 1px solid #e5edfa;
+    border-radius: 24px;
+    box-shadow: 0 12px 35px rgba(15, 23, 42, .055);
+}
+
+.tech-home .hero-slider-track {
+    position: relative;
+    width: 100%;
+    min-height: 480px;
+}
+
+.tech-home .hero-slide {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1.05fr .95fr;
+    align-items: center;
+    gap: 25px;
+    padding: 55px 65px 75px;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transform: translateX(35px) scale(.99);
+
+    transition:
+        opacity .65s ease,
+        transform .75s cubic-bezier(.22, 1, .36, 1),
+        visibility .65s ease;
+}
+
+.tech-home .hero-slide.active {
+    position: relative;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(0) scale(1);
+    z-index: 2;
+}
+
+/* Nội dung banner */
+
+.tech-home .hero-slide .hero-copy {
+    position: relative;
+    z-index: 3;
+    max-width: 610px;
+}
+
+.tech-home .hero-slide .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 15px;
+    margin-bottom: 20px;
+
+    color: #1d4ed8;
+    background: #dbeafe;
+    border: 1px solid #bfdbfe;
+    border-radius: 30px;
+
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .6px;
+}
+
+.tech-home .hero-slide .hero-tag-purple {
+    color: #6d28d9;
+    background: #ede9fe;
+    border-color: #ddd6fe;
+}
+
+.tech-home .hero-slide .hero-tag-orange {
+    color: #c2410c;
+    background: #ffedd5;
+    border-color: #fed7aa;
+}
+
+.tech-home .hero-slide h1 {
+    margin: 0 0 20px;
+    color: #0f172a;
+    font-size: clamp(32px, 3.5vw, 49px);
+    font-weight: 850;
+    line-height: 1.15;
+    letter-spacing: -1.5px;
+}
+
+.tech-home .hero-slide h1 span {
+    display: block;
+    margin-top: 10px;
+    color: #2563eb;
+    font-size: clamp(20px, 2.1vw, 27px);
+    line-height: 1.35;
+    letter-spacing: -.5px;
+}
+
+.tech-home .hero-slide p {
+    max-width: 540px;
+    margin-bottom: 22px;
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+/* Giá sản phẩm */
+
+.tech-home .hero-slide .hero-price {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.tech-home .hero-slide .hero-price strong {
+    color: #dc2626;
+    font-size: 25px;
+    font-weight: 850;
+}
+
+.tech-home .hero-slide .hero-price del {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.tech-home .hero-slide .hero-price span {
+    padding: 6px 10px;
+    color: #15803d;
+    background: #dcfce7;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+/* Nút mua hàng */
+
+.tech-home .hero-slide .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.tech-home .hero-slide .tech-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    min-height: 46px;
+    padding: 0 20px;
+
+    color: #fff;
+    background: #2563eb;
+    border: 1px solid #2563eb;
+    border-radius: 10px;
+
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none;
+
+    transition: all .25s ease;
+}
+
+.tech-home .hero-slide .tech-btn:hover {
+    color: #fff;
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, .22);
+    transform: translateY(-3px);
+}
+
+.tech-home .hero-slide .tech-btn-dark {
+    color: #334155;
+    background: #003d72;
+    border-color: #cbd5e1;
+}
+
+.tech-home .hero-slide .tech-btn-dark:hover {
+    color: #2563eb;
+    background: #0c2d57;
+    border-color: #93c5fd;
+}
+
+/* Cam kết */
+
+.tech-home .hero-slide .hero-promises {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+}
+
+.tech-home .hero-slide .hero-promises span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.tech-home .hero-slide .hero-promises i {
+    color: #16a34a;
+}
+
+/* Hình ảnh banner */
+
+.tech-home .hero-slide .hero-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 340px;
+    isolation: isolate;
+}
+
+.tech-home .hero-slide .hero-image-glow {
+    position: absolute;
+    z-index: -1;
+    width: 75%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(96, 165, 250, .24),
+        rgba(147, 197, 253, .08) 55%,
+        transparent 72%
+    );
+    filter: blur(12px);
+    transition: transform .6s ease;
+}
+
+.tech-home .hero-slide .hero-visual img {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    max-width: 470px;
+    height: 310px;
+    object-fit: contain;
+
+    filter: drop-shadow(0 20px 25px rgba(15, 23, 42, .15));
+
+    transition:
+        transform .65s cubic-bezier(.2, .8, .2, 1),
+        filter .4s ease;
+}
+
+/* Hiệu ứng hover hình ảnh */
+
+.tech-home .hero-slide .hero-visual:hover img {
+    transform: scale(1.075) rotate(-2deg);
+    filter: drop-shadow(0 28px 30px rgba(15, 23, 42, .2));
+}
+
+.tech-home .hero-slide .hero-visual:hover .hero-image-glow {
+    transform: scale(1.2);
+}
+
+/* Nhãn sản phẩm */
+
+.tech-home .hero-slide .hero-product-label {
+    position: absolute;
+    z-index: 3;
+    right: 0;
+    bottom: 5px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    width: min(100%, 360px);
+    padding: 14px 17px;
+
+    background: rgba(255, 255, 255, .9);
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: 13px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, .09);
+    backdrop-filter: blur(12px);
+
+    transition: transform .3s ease;
+}
+
+.tech-home .hero-slide .hero-visual:hover .hero-product-label {
+    transform: translateY(-5px);
+}
+
+.tech-home .hero-slide .hero-product-label strong,
+.tech-home .hero-slide .hero-product-label small {
+    display: block;
+}
+
+.tech-home .hero-slide .hero-product-label strong {
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.tech-home .hero-slide .hero-product-label small {
+    margin-top: 4px;
+    color: #64748b;
+    font-size: 11px;
+}
+
+.tech-home .hero-slide .hero-product-label > span {
+    flex: 0 0 auto;
+    padding: 6px 9px;
+    color: #1d4ed8;
+    background: #dbeafe;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 850;
+}
+
+/* Nút chuyển banner */
+
+.tech-home .hero-slider-arrow {
+    position: absolute;
+    z-index: 10;
+    top: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    color: #1e293b;
+    background: rgba(255, 255, 255, .92);
+    border: 1px solid #e2e8f0;
+    border-radius: 50%;
+
+    box-shadow: 0 4px 15px rgba(15, 23, 42, .1);
+    cursor: pointer;
+
+    opacity: 0;
+    transform: translateY(-50%) scale(.85);
+
+    transition: all .25s ease;
+}
+
+.tech-home .tech-hero-slider:hover .hero-slider-arrow {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+}
+
+.tech-home .hero-slider-arrow:hover {
+    color: #fff;
+    background: #2563eb;
+    border-color: #2563eb;
+}
+
+.tech-home .hero-slider-prev {
+    left: 15px;
+}
+
+.tech-home .hero-slider-next {
+    right: 15px;
+}
+
+/* Dots */
+
+.tech-home .hero-slider-dots {
+    position: absolute;
+    z-index: 10;
+    left: 50%;
+    bottom: 22px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    transform: translateX(-50%);
+}
+
+.tech-home .hero-slider-dots button {
+    width: 9px;
+    height: 9px;
+    padding: 0;
+
+    background: #cbd5e1;
+    border: 0;
+    border-radius: 20px;
+
+    cursor: pointer;
+    transition: all .3s ease;
+}
+
+.tech-home .hero-slider-dots button.active {
+    width: 27px;
+    background: #2563eb;
+}
+
+/* Hiệu ứng nội dung khi banner xuất hiện */
+
+.tech-home .hero-slide.active .hero-copy > * {
+    animation: heroContentIn .65s both;
+}
+
+.tech-home .hero-slide.active .hero-copy > *:nth-child(2) {
+    animation-delay: .08s;
+}
+
+.tech-home .hero-slide.active .hero-copy > *:nth-child(3) {
+    animation-delay: .15s;
+}
+
+.tech-home .hero-slide.active .hero-visual img {
+    animation: heroImageIn .8s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+@keyframes heroContentIn {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes heroImageIn {
+    from {
+        opacity: 0;
+        transform: translateX(25px) scale(.94);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+/* Responsive tablet */
+
+@media (max-width: 992px) {
+    .tech-home .tech-hero-slider,
+    .tech-home .hero-slider-track {
+        min-height: 440px;
+    }
+
+    .tech-home .hero-slide {
+        grid-template-columns: 1fr .85fr;
+        gap: 15px;
+        padding: 45px 45px 70px;
+    }
+
+    .tech-home .hero-slide .hero-visual {
+        min-height: 280px;
+    }
+
+    .tech-home .hero-slide .hero-visual img {
+        height: 260px;
+    }
+
+    .tech-home .hero-slide h1 {
+        font-size: 34px;
+    }
+
+    .tech-home .hero-slide h1 span {
+        font-size: 21px;
+    }
+
+    .tech-home .hero-slide .hero-promises {
+        gap: 9px;
+    }
+}
+
+/* Responsive mobile */
+
+@media (max-width: 650px) {
+    .tech-home .tech-hero-slider {
+        margin-top: 12px;
+        border-radius: 17px;
+    }
+
+    .tech-home .tech-hero-slider,
+    .tech-home .hero-slider-track {
+        min-height: 0;
+    }
+
+    .tech-home .hero-slide {
+        grid-template-columns: 1fr;
+        gap: 15px;
+        padding: 30px 23px 65px;
+    }
+
+    .tech-home .hero-slide .hero-copy {
+        order: 1;
+    }
+
+    .tech-home .hero-slide .hero-visual {
+        order: 2;
+        min-height: 220px;
+    }
+
+    .tech-home .hero-slide .hero-visual img {
+        height: 210px;
+        max-width: 100%;
+    }
+
+    .tech-home .hero-slide h1 {
+        font-size: 31px;
+        letter-spacing: -.8px;
+    }
+
+    .tech-home .hero-slide h1 span {
+        font-size: 19px;
+    }
+
+    .tech-home .hero-slide p {
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .tech-home .hero-slide .hero-price strong {
+        font-size: 21px;
+    }
+
+    .tech-home .hero-slide .hero-actions {
+        gap: 8px;
+    }
+
+    .tech-home .hero-slide .tech-btn {
+        min-height: 42px;
+        padding: 0 13px;
+        font-size: 11px;
+    }
+
+    .tech-home .hero-slide .hero-promises {
+        gap: 8px 12px;
+    }
+
+    .tech-home .hero-slide .hero-promises span {
+        font-size: 10px;
+    }
+
+    .tech-home .hero-slide .hero-product-label {
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        padding: 10px 12px;
+    }
+
+    .tech-home .hero-slider-arrow {
+        top: auto;
+        bottom: 17px;
+        width: 34px;
+        height: 34px;
+        opacity: 1;
+        transform: none;
+    }
+
+    .tech-home .hero-slider-arrow:hover {
+        transform: none;
+    }
+
+    .tech-home .hero-slider-prev {
+        left: 12px;
+    }
+
+    .tech-home .hero-slider-next {
+        right: 12px;
+    }
+
+    .tech-home .hero-slider-dots {
+        bottom: 28px;
+    }
+}
+
+/* Tôn trọng cài đặt giảm chuyển động */
+
+@media (prefers-reduced-motion: reduce) {
+    .tech-home .hero-slide,
+    .tech-home .hero-slide *,
+    .tech-home .hero-slider-arrow {
+        animation: none !important;
+        transition: none !important;
+    }
+}

@@ -24,11 +24,11 @@ class CategoryResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    protected static ?string $navigationLabel = 'Danh mục';
+    protected static ?string $navigationLabel = 'Quản lý danh mục';
 
-    protected static ?string $modelLabel = 'danh mục';
+    protected static ?string $modelLabel = 'Quản lýdanh mục';
 
-    protected static ?string $pluralModelLabel = 'danh mục';
+    protected static ?string $pluralModelLabel = 'Quản lý danh mục';
 
     public static function form(Schema $schema): Schema
     {

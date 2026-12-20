@@ -22,6 +22,12 @@ class UserResource extends Resource
 {
     protected static ?string $model = User::class;
 
+    protected static ?string $modelLabel = 'người dùng';
+
+    protected static ?string $pluralModelLabel = 'Quản lý người dùng';
+
+    protected static ?string $navigationLabel = 'Quản lý người dùng';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     protected static ?string $recordTitleAttribute = 'fullname';
@@ -67,10 +73,10 @@ class UserResource extends Resource
     }
 
     public static function getRecordRouteBindingEloquentQuery(): Builder
-{
-    return parent::getRecordRouteBindingEloquentQuery()
-        ->withoutGlobalScopes([
-            SoftDeletingScope::class,
-        ]);
-}
+    {
+        return parent::getRecordRouteBindingEloquentQuery()
+            ->withoutGlobalScopes([
+                SoftDeletingScope::class,
+            ]);
+    }
 }

@@ -349,4 +349,3 @@ class OrderController extends Controller
             );
     }
 }
-

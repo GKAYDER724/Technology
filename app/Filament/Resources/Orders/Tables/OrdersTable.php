@@ -2,17 +2,23 @@
 
 namespace App\Filament\Resources\Orders\Tables;
 
+use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\User;
 use App\Services\OrderStatusService;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Arr;
+use Illuminate\Validation\ValidationException;
 
 class OrdersTable
 {
@@ -66,23 +72,21 @@ class OrdersTable
                 TextColumn::make('status')
                     ->label('Trạng thái đơn hàng')
                     ->badge()
-                    ->formatStateUsing(fn($state) => match ($state) {
-                        'pending' => 'Chờ xử lý',
-                        'processing' => 'Đang xử lý',
-                        'shipping' => 'Đang giao hàng',
-                        'completed' => 'Hoàn thành',
-                        'delivered' => 'Đã giao (cũ)',
-                        'cancelled' => 'Đã hủy',
-                        default => $state,
-                    })
-                    ->color(fn($state) => match ($state) {
-                        'pending' => 'warning',
-                        'processing' => 'info',
-                        'shipping' => 'primary',
-                        'completed', 'delivered' => 'success',
-                        'cancelled' => 'danger',
-                        default => 'gray',
-                    }),
+                    ->formatStateUsing(fn($state) => OrderStatus::labelFor($state))
+                    ->color(fn($state) => OrderStatus::colorFor($state))
+                    ->description(
+                        fn(Order $record): ?string => $record->statusEnum() === OrderStatus::Shipping
+                            ? 'Chờ khách xác nhận đã nhận hàng'
+                            : null
+                    ),
+
+                TextColumn::make('tracking_code')
+                    ->label('Vận chuyển')
+                    ->placeholder('Chưa bàn giao')
+                    ->description(fn(Order $record): ?string => $record->shipping_carrier)
+                    ->searchable()
+                    ->copyable()
+                    ->toggleable(),
 
                 TextColumn::make('cancellation_status')
                     ->label('Yêu cầu hủy')
@@ -117,7 +121,7 @@ class OrdersTable
                     ->label('Nhân viên phụ trách')
                     ->placeholder('Chưa phân công')
                     ->searchable()
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('created_at')
                     ->label('Ngày đặt')
@@ -127,14 +131,19 @@ class OrdersTable
             ->filters([
                 SelectFilter::make('status')
                     ->label('Trạng thái đơn hàng')
-                    ->options([
-                        'pending' => 'Chờ xử lý',
-                        'processing' => 'Đang xử lý',
-                        'shipping' => 'Đang giao hàng',
-                        'completed' => 'Hoàn thành',
-                        'delivered' => 'Đã giao (cũ)',
-                        'cancelled' => 'Đã hủy',
-                    ]),
+                    ->options(OrderStatus::options())
+                    // Đơn "Hoàn thành" bao gồm cả trạng thái cũ "delivered".
+                    ->query(function ($query, array $data) {
+                        $value = $data['value'] ?? null;
+
+                        if (blank($value)) {
+                            return $query;
+                        }
+
+                        return $value === OrderStatus::Completed->value
+                            ? $query->whereIn('status', OrderStatus::successValues())
+                            : $query->where('status', $value);
+                    }),
 
                 SelectFilter::make('payment_method')
                     ->label('Phương thức thanh toán')
@@ -159,37 +168,6 @@ class OrdersTable
             ])
             ->recordActions([
                 // ==========================================
-                // NHÂN VIÊN TỰ TIẾP NHẬN ĐƠN
-                // ==========================================
-                Action::make('acceptOrder')
-                    ->label('Tiếp nhận đơn')
-                    ->icon('heroicon-o-hand-raised')
-                    ->color('primary')
-                    ->visible(
-                        fn(Order $record): bool =>
-                        (int) auth()->user()?->role_id === 2
-                            && $record->status === 'pending'
-                            && $record->assigned_to === null
-                    )
-                    ->requiresConfirmation()
-                    ->modalHeading('Tiếp nhận đơn hàng')
-                    ->modalDescription(
-                        'Bạn sẽ trở thành nhân viên phụ trách đơn hàng này và trạng thái đơn sẽ chuyển sang Đang xử lý.'
-                    )
-                    ->modalSubmitActionLabel('Xác nhận tiếp nhận')
-                    ->action(function (Order $record): void {
-                        app(OrderStatusService::class)->accept($record);
-
-                        Notification::make()
-                            ->title('Tiếp nhận đơn thành công')
-                            ->body(
-                                'Đơn hàng đã được giao cho bạn và chuyển sang Đang xử lý.'
-                            )
-                            ->success()
-                            ->send();
-                    }),
-
-                // ==========================================
                 // CẬP NHẬT TRẠNG THÁI
                 // ==========================================
                 Action::make('updateStatus')
@@ -203,49 +181,44 @@ class OrdersTable
                             [1, 2],
                             true
                         )
-                            && in_array(
-                                $record->status,
-                                ['pending', 'processing'],
-                                true
+                            && $record->statusEnum() !== null
+                            && $record->statusEnum()->nextForStaff() !== []
+                            && (
+                                (int) auth()->user()?->role_id === 1
+                                || $record->assigned_to !== null
                             )
-                            && $record->assigned_to !== null
                     )
                     ->modalHeading('Cập nhật trạng thái đơn hàng')
                     ->modalDescription(
-                        'Chỉ chuyển sang Đang giao hàng khi đơn hàng đã được bàn giao thực tế cho đơn vị vận chuyển.'
+                        'Chỉ chuyển sang Đang giao hàng khi đơn đã được bàn giao thực tế cho đơn vị vận chuyển. '
+                            . 'Sau đó khách hàng sẽ tự bấm "Đã nhận hàng" để hoàn tất đơn.'
                     )
                     ->modalSubmitActionLabel('Xác nhận cập nhật')
-                    ->schema(fn(Order $record): array => [
-                        Select::make('new_status')
-                            ->label('Trạng thái tiếp theo')
-                            ->options(
-                                match ($record->status) {
-                                    'pending' => [
-                                        'processing' => 'Đang xử lý',
-                                    ],
-                                    'processing' => [
-                                        'shipping' => 'Đang giao hàng',
-                                    ],
-                                    default => [],
-                                }
-                            )
-                            ->required(),
-
-                        Textarea::make('note')
-                            ->label('Ghi chú xử lý')
-                            ->placeholder('Nhập ghi chú nếu cần...')
-                            ->rows(3)
-                            ->maxLength(1000),
-                    ])
+                    ->schema(fn(Order $record): array => self::statusForm($record))
                     ->action(function (
                         Order $record,
                         array $data
                     ): void {
-                        app(OrderStatusService::class)->update(
-                            $record,
-                            $data['new_status'],
-                            $data['note'] ?? null
-                        );
+                        try {
+                            app(OrderStatusService::class)->update(
+                                $record,
+                                $data['new_status'],
+                                $data['note'] ?? null,
+                                Arr::only($data, [
+                                    'shipping_carrier',
+                                    'tracking_code',
+                                    'estimated_delivery_date',
+                                ])
+                            );
+                        } catch (ValidationException $e) {
+                            Notification::make()
+                                ->title('Không thể cập nhật trạng thái')
+                                ->body(collect($e->errors())->flatten()->first())
+                                ->danger()
+                                ->send();
+
+                            return;
+                        }
 
                         Notification::make()
                             ->title('Cập nhật trạng thái thành công')
@@ -273,5 +246,59 @@ class OrdersTable
                     ),
             ])
             ->defaultPaginationPageOption(25);
+    }
+
+    /**
+     * Biểu mẫu cập nhật trạng thái. Khi chuyển sang "Đang giao hàng"
+     * nhân viên nhập đơn vị vận chuyển, mã vận đơn và ngày dự kiến giao.
+     */
+    protected static function statusForm(Order $record): array
+    {
+        $options = collect($record->statusEnum()?->nextForStaff() ?? [])
+            ->mapWithKeys(fn(OrderStatus $status) => [$status->value => $status->label()])
+            ->all();
+
+        $fields = [
+            Select::make('new_status')
+                ->label('Trạng thái tiếp theo')
+                ->options($options)
+                ->default(array_key_first($options))
+                ->required(),
+        ];
+
+        if (array_key_exists(OrderStatus::Shipping->value, $options)) {
+            $carriers = (array) config('orders.carriers', []);
+            $selfDelivery = (string) config('orders.self_delivery_carrier');
+
+            $fields[] = Select::make('shipping_carrier')
+                ->label('Đơn vị vận chuyển')
+                ->options(array_combine($carriers, $carriers))
+                ->required()
+                ->live();
+
+            $fields[] = TextInput::make('tracking_code')
+                ->label('Mã vận đơn')
+                ->placeholder('Ví dụ: GHN1234567890')
+                ->maxLength(100)
+                ->required(
+                    fn(Get $get): bool => filled($get('shipping_carrier'))
+                        && $get('shipping_carrier') !== $selfDelivery
+                )
+                ->helperText('Khách hàng sẽ thấy mã này để tra cứu trên trang đơn hàng.');
+
+            $fields[] = DatePicker::make('estimated_delivery_date')
+                ->label('Ngày dự kiến giao')
+                ->native(false)
+                ->displayFormat('d/m/Y')
+                ->minDate(today());
+        }
+
+        $fields[] = Textarea::make('note')
+            ->label('Ghi chú nội bộ')
+            ->placeholder('Nhập ghi chú nếu cần (khách hàng không nhìn thấy)...')
+            ->rows(3)
+            ->maxLength(1000);
+
+        return $fields;
     }
 }

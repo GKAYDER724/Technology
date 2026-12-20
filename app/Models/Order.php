@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\OrderStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,44 +15,40 @@ class Order extends Model
 
     public $timestamps = false;
 
+
     protected $fillable = [
         'user_id',
         'order_code',
         'name',
         'phone',
         'address',
-        'subtotal',
-        'voucher_id',
-        'voucher_code',
-        'voucher_discount',
         'total_amount',
         'payment_method',
         'status',
+        'shipping_carrier',
+        'tracking_code',
+        'estimated_delivery_date',
+        'shipped_at',
+        'completed_at',
     ];
+
 
     protected $casts = [
-        'subtotal' => 'decimal:2',
-        'voucher_discount' => 'decimal:2',
         'total_amount' => 'decimal:2',
+        'estimated_delivery_date' => 'date',
+        'shipped_at' => 'datetime',
+        'completed_at' => 'datetime',
     ];
 
-    // Khách hàng đặt đơn.
+
+    // Người đặt hàng
+    // Khách hàng đặt đơn
     public function user(): BelongsTo
     {
         return $this->belongsTo(
             User::class,
             'user_id',
             'user_id'
-        );
-    }
-
-    // Voucher được áp dụng cho đơn hàng.
-    public function voucher(): BelongsTo
-    {
-        return $this->belongsTo(
-            Voucher::class,
-            'voucher_id',
-            'voucher_id'
         );
     }
 
@@ -64,7 +61,7 @@ class Order extends Model
         );
     }
 
-    // Yêu cầu hủy đơn.
+    // Yêu cầu hủy đơn
     public function cancellation(): HasMany
     {
         return $this->hasMany(
@@ -74,17 +71,13 @@ class Order extends Model
         );
     }
 
-    // Nhân viên đang phụ trách đơn hàng.
+    // Nhân viên đang phụ trách đơn hàng
     public function assignedStaff(): BelongsTo
     {
-        return $this->belongsTo(
-            User::class,
-            'assigned_to',
-            'user_id'
-        );
+        return $this->belongsTo(User::class, 'assigned_to', 'user_id');
     }
 
-    // Các sản phẩm trong đơn hàng.
+    // Các sản phẩm trong đơn hàng
     public function items(): HasMany
     {
         return $this->hasMany(
@@ -94,7 +87,7 @@ class Order extends Model
         )->with(['product', 'variant']);
     }
 
-    // Lịch sử thay đổi trạng thái.
+    // Lịch sử thay đổi trạng thái
     public function statusHistories(): HasMany
     {
         return $this->hasMany(
@@ -104,7 +97,21 @@ class Order extends Model
         )->orderBy('created_at');
     }
 
-    // Lịch sử phân công nhân viên.
+    // Trạng thái dạng enum (null nếu giá trị không nhận diện được)
+    public function statusEnum(): ?OrderStatus
+    {
+        return OrderStatus::fromValue($this->status);
+    }
+
+    // Đơn đang có yêu cầu hủy chờ Admin duyệt
+    public function hasOpenCancellationRequest(): bool
+    {
+        return $this->cancellation()
+            ->where('status', 'requested')
+            ->exists();
+    }
+
+    // Lịch sử phân công nhân viên
     public function assignmentHistories(): HasMany
     {
         return $this->hasMany(

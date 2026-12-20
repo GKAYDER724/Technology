@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Orders\Schemas;
 
+use App\Enums\OrderStatus;
 use BackedEnum;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\RepeatableEntry\TableColumn;
@@ -23,6 +24,7 @@ class OrderInfolist
                     ->schema([
                         Group::make([
                             self::overviewSection(),
+                            self::shippingSection(),
                             self::itemsSection(),
                             self::statusHistorySection(),
                             self::assignmentHistorySection(),
@@ -30,7 +32,6 @@ class OrderInfolist
 
                         Group::make([
                             self::recipientSection(),
-                            self::staffSection(),
                         ])->columnSpan(['lg' => 1]),
                     ]),
             ]);
@@ -47,29 +48,12 @@ class OrderInfolist
 
     protected static function statusLabel(mixed $state): string
     {
-        $status = self::normalize($state);
-
-        return match ($status) {
-            'pending' => 'Chờ xác nhận',
-            'processing' => 'Đang xử lý',
-            'shipping' => 'Đang giao hàng',
-            'completed' => 'Đã hoàn thành',
-            'delivered' => 'Đã giao (trạng thái cũ)',
-            'cancelled' => 'Đã hủy',
-            default => $status ?: 'Không xác định',
-        };
+        return OrderStatus::labelFor(self::normalize($state));
     }
 
     protected static function statusColor(mixed $state): string
     {
-        return match (self::normalize($state)) {
-            'pending' => 'warning',
-            'processing' => 'info',
-            'shipping' => 'primary',
-            'completed', 'delivered' => 'success',
-            'cancelled' => 'danger',
-            default => 'gray',
-        };
+        return OrderStatus::colorFor(self::normalize($state));
     }
 
     protected static function money(mixed $state): string
@@ -108,6 +92,7 @@ class OrderInfolist
                     ->formatStateUsing(fn ($state) => match ($state) {
                         'COD' => 'Thanh toán khi nhận hàng',
                         'BANKING' => 'Chuyển khoản ngân hàng',
+                        'VNPAY' => 'Thanh toán VNPay',
                         default => $state ?: 'Chưa xác định',
                     }),
 
@@ -117,6 +102,47 @@ class OrderInfolist
                     ->weight('bold')
                     ->color('success')
                     ->size('lg'),
+            ]);
+    }
+
+    protected static function shippingSection(): Section
+    {
+        return Section::make('Vận chuyển và giao hàng')
+            ->icon('heroicon-o-truck')
+            ->columns(2)
+            ->hidden(fn ($record) =>
+                $record === null
+                    || (
+                        blank($record->shipping_carrier)
+                        && blank($record->shipped_at)
+                    )
+            )
+            ->schema([
+                TextEntry::make('shipping_carrier')
+                    ->label('Đơn vị vận chuyển')
+                    ->placeholder('Chưa cập nhật')
+                    ->weight('bold'),
+
+                TextEntry::make('tracking_code')
+                    ->label('Mã vận đơn')
+                    ->placeholder('Không có (cửa hàng tự giao)')
+                    ->copyable(),
+
+                TextEntry::make('estimated_delivery_date')
+                    ->label('Dự kiến giao')
+                    ->date('d/m/Y')
+                    ->placeholder('Chưa có'),
+
+                TextEntry::make('shipped_at')
+                    ->label('Bàn giao vận chuyển lúc')
+                    ->dateTime('d/m/Y H:i')
+                    ->placeholder('Chưa bàn giao'),
+
+                TextEntry::make('completed_at')
+                    ->label('Khách xác nhận nhận hàng lúc')
+                    ->dateTime('d/m/Y H:i')
+                    ->placeholder('Khách chưa xác nhận')
+                    ->columnSpanFull(),
             ]);
     }
 

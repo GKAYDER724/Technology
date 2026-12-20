@@ -181,6 +181,15 @@
 
                     </div>
                 </div>
+                <div class="sale-carousel-controls">
+                    <button type="button" class="sale-carousel-btn" id="salePrev" aria-label="Sản phẩm trước">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+
+                    <button type="button" class="sale-carousel-btn" id="saleNext" aria-label="Sản phẩm tiếp theo">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
             </section>
         @endif
 
@@ -240,14 +249,41 @@
                                 </del>
                             @endif
 
-                            <div class="best-bottom">
-                                <span>
-                                    Còn {{ $product->stock }} trong kho
-                                </span>
 
-                                <a href="{{ url('/products/' . $product->product_id) }}">
-                                    🛒 Mua ngay
-                                </a>
+                            <div class="best-bottom">
+                                @if ($product->stock > 0 || $product->active_variants_count > 0)
+                                    <span class="stock-status in-stock">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        Còn hàng
+                                    </span>
+                                @else
+                                    <span class="stock-status out-stock">
+                                        <i class="bi bi-x-circle-fill"></i>
+                                        Hết hàng
+                                    </span>
+                                @endif
+
+                                @if ((int) $product->active_variants_count > 0)
+                                    {{-- Sản phẩm có biến thể: phải chọn phiên bản trước --}}
+                                    <a href="{{ url('/products/' . $product->product_id) }}" class="btn-buy-now">
+                                        <i class="bi bi-lightning-charge-fill"></i>
+                                        Chọn phiên bản
+                                    </a>
+                                @else
+                                    {{-- Sản phẩm không có biến thể: mua ngay trực tiếp --}}
+                                    <form action="{{ route('cart.add', $product->product_id) }}" method="POST">
+                                        @csrf
+
+                                        <input type="hidden" name="quantity" value="1">
+                                        <input type="hidden" name="buy_now" value="1">
+
+                                        <button type="submit" class="btn-buy-now"
+                                            {{ $product->stock <= 0 ? 'disabled' : '' }}>
+                                            <i class="bi bi-lightning-charge-fill"></i>
+                                            Mua ngay
+                                        </button>
+                                    </form>
+                                @endif
                             </div>
                         </div>
                     </article>
@@ -382,6 +418,7 @@
             }
 
 
+
             /*
             |--------------------------------------------------------------------------
             | 2. FLASH SALE CAROUSEL
@@ -390,84 +427,159 @@
 
             const grid = document.getElementById('saleGrid');
 
-            if (!grid) {
-                return;
-            }
+            if (grid) {
+                const carousel = grid.closest('.sale-carousel');
+                const cards = grid.querySelectorAll('.sale-card');
+                const prevBtn = document.getElementById('salePrev');
+                const nextBtn = document.getElementById('saleNext');
 
-            const carousel = grid.closest('.sale-carousel');
-            const cards = grid.querySelectorAll('.sale-card');
+                if (carousel && cards.length > 0) {
+                    let currentIndex = 0;
+                    let interval = null;
+                    let startX = 0;
 
-            if (!carousel || cards.length === 0) {
-                return;
-            }
+                    function getVisibleCards() {
+                        if (window.innerWidth <= 576) return 1;
+                        if (window.innerWidth <= 992) return 2;
+                        return 4;
+                    }
 
-            let currentIndex = 0;
-            let interval = null;
+                    function getMaxIndex() {
+                        return Math.max(0, cards.length - getVisibleCards());
+                    }
 
-            function getVisibleCards() {
-                if (window.innerWidth <= 576) return 1;
-                if (window.innerWidth <= 992) return 2;
-                return 4;
-            }
+                    function getCardStep() {
+                        const cardWidth = cards[0].getBoundingClientRect().width;
+                        const gridStyle = window.getComputedStyle(grid);
+                        const gap = parseFloat(gridStyle.columnGap) || 0;
 
-            function getCardStep() {
-                if (!cards[0]) return 0;
+                        return cardWidth + gap;
+                    }
 
-                const cardWidth = cards[0].getBoundingClientRect().width;
-                const gridStyle = window.getComputedStyle(grid);
-                const gap = parseFloat(gridStyle.columnGap) || 0;
+                    // Cập nhật vị trí
+                    function updateSlide() {
+                        const maxIndex = getMaxIndex();
 
-                return cardWidth + gap;
-            }
+                        currentIndex = Math.min(currentIndex, maxIndex);
 
-            function moveSlide() {
-                const visibleCards = getVisibleCards();
-                const maxIndex = Math.max(0, cards.length - visibleCards);
+                        grid.style.transform =
+                            `translateX(-${currentIndex * getCardStep()}px)`;
 
-                if (maxIndex === 0) {
-                    currentIndex = 0;
-                    grid.style.transform = 'translateX(0)';
-                    return;
+                        // Ẩn nút nếu không cần chuyển động
+                        if (prevBtn) {
+                            prevBtn.style.display = maxIndex === 0 ? 'none' : 'flex';
+                        }
+
+                        if (nextBtn) {
+                            nextBtn.style.display = maxIndex === 0 ? 'none' : 'flex';
+                        }
+                    }
+
+                    // Chuyển tiếp
+                    function nextSlide() {
+                        const maxIndex = getMaxIndex();
+
+                        if (maxIndex === 0) return;
+
+                        currentIndex++;
+
+                        if (currentIndex > maxIndex) {
+                            currentIndex = 0;
+                        }
+
+                        updateSlide();
+                    }
+
+                    // Quay lại
+                    function prevSlide() {
+                        const maxIndex = getMaxIndex();
+
+                        if (maxIndex === 0) return;
+
+                        currentIndex--;
+
+                        if (currentIndex < 0) {
+                            currentIndex = maxIndex;
+                        }
+
+                        updateSlide();
+                    }
+
+                    // Dừng tự động
+                    function stopSlide() {
+                        if (interval) {
+                            clearInterval(interval);
+                            interval = null;
+                        }
+                    }
+
+                    // Bắt đầu tự động
+                    function startSlide() {
+                        stopSlide();
+
+                        if (cards.length > getVisibleCards()) {
+                            interval = setInterval(nextSlide, 3000);
+                        }
+
+                        updateSlide();
+                    }
+
+                    // Nút điều khiển
+                    if (nextBtn) {
+                        nextBtn.addEventListener('click', function() {
+                            nextSlide();
+                            startSlide();
+                        });
+                    }
+
+                    if (prevBtn) {
+                        prevBtn.addEventListener('click', function() {
+                            prevSlide();
+                            startSlide();
+                        });
+                    }
+
+                    // Tạm dừng khi rê chuột
+                    carousel.addEventListener('mouseenter', stopSlide);
+                    carousel.addEventListener('mouseleave', startSlide);
+
+                    // Vuốt trên điện thoại
+                    carousel.addEventListener('touchstart', function(e) {
+                        startX = e.touches[0].clientX;
+                        stopSlide();
+                    }, {
+                        passive: true
+                    });
+
+                    carousel.addEventListener('touchend', function(e) {
+                        const endX = e.changedTouches[0].clientX;
+                        const distance = startX - endX;
+
+                        if (Math.abs(distance) > 50) {
+                            if (distance > 0) {
+                                nextSlide();
+                            } else {
+                                prevSlide();
+                            }
+                        }
+
+                        startSlide();
+                    }, {
+                        passive: true
+                    });
+
+                    // Khi thay đổi kích thước màn hình
+                    window.addEventListener('resize', function() {
+                        currentIndex = 0;
+                        updateSlide();
+                        startSlide();
+                    });
+
+                    // Khởi chạy
+                    startSlide();
                 }
-
-                currentIndex++;
-
-                if (currentIndex > maxIndex) {
-                    currentIndex = 0;
-                }
-
-                grid.style.transform =
-                    `translateX(-${currentIndex * getCardStep()}px)`;
             }
 
-            function stopSlide() {
-                if (interval) {
-                    clearInterval(interval);
-                    interval = null;
-                }
-            }
-
-            function startSlide() {
-                stopSlide();
-
-                if (cards.length > getVisibleCards()) {
-                    interval = setInterval(moveSlide, 2000);
-                } else {
-                    currentIndex = 0;
-                    grid.style.transform = 'translateX(0)';
-                }
-            }
-
-            carousel.addEventListener('mouseenter', stopSlide);
-            carousel.addEventListener('mouseleave', startSlide);
-
-            window.addEventListener('resize', function() {
-                currentIndex = 0;
-                grid.style.transform = 'translateX(0)';
-                startSlide();
-            });
-
-            startSlide();
         });
     </script>
 @endpush

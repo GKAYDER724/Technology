@@ -58,7 +58,15 @@ class ProductController extends Controller
                 'p.*',
                 'pi.image as product_image',
                 'c.name as category_name'
-            );
+            )
+
+            // Đếm số biến thể đang hoạt động
+            ->selectSub(function ($subQuery) {
+                $subQuery->from('product_variants as pv')
+                    ->selectRaw('COUNT(*)')
+                    ->whereColumn('pv.product_id', 'p.product_id')
+                    ->where('pv.status', 'active');
+            }, 'active_variants_count');
 
         // 5. Lọc danh mục cha và toàn bộ danh mục con
         $selectedCategory = $request->input('category', 'all');
@@ -145,7 +153,7 @@ class ProductController extends Controller
         }
 
         // 10. Phân trang
-        $products = $query->paginate(12)->withQueryString();
+        $products = $query->paginate(9)->withQueryString();
 
         // 11. Các mức giá hiển thị trên giao diện
         $priceRanges = [
@@ -172,7 +180,6 @@ class ProductController extends Controller
     /**
      * Hiển thị chi tiết sản phẩm
      */
-
     public function show($id)
     {
         // 1. LẤY THÔNG TIN SẢN PHẨM

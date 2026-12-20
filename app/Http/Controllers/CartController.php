@@ -13,6 +13,11 @@ use Illuminate\Support\Facades\Validator;
 class CartController extends Controller
 {
     /**
+     * Phí vận chuyển mặc định.
+     */
+    private const SHIPPING_FEE = 30000;
+
+    /**
      * Lấy giỏ hàng của người dùng đang đăng nhập.
      * Nếu chưa có thì tạo giỏ hàng mới.
      */
@@ -22,20 +27,23 @@ class CartController extends Controller
             'user_id' => Auth::id(),
         ]);
     }
+
+    /**
+     * Hiển thị giỏ hàng.
+     */
     public function index()
     {
-        // Lấy ID người dùng đang đăng nhập
-        $userId = Auth::user()->getAuthIdentifier();
+        $userId = Auth::id();
 
-        // Lấy giỏ hàng của người dùng
+        // Lấy giỏ hàng của người dùng.
         $cart = DB::table('carts')
             ->where('user_id', $userId)
             ->first();
 
-        // Mặc định giỏ hàng rỗng
+        // Mặc định giỏ hàng rỗng.
         $cartItems = collect();
 
-        // Nếu người dùng đã có giỏ hàng thì lấy danh sách sản phẩm
+        // Lấy danh sách sản phẩm trong giỏ.
         if ($cart) {
             $cartItems = DB::table('cart_items as ci')
                 ->join('products as p', 'ci.product_id', '=', 'p.product_id')
@@ -71,15 +79,15 @@ class CartController extends Controller
                 ->get();
         }
 
-        // Tính tổng tiền sản phẩm
-        $subtotal = $cartItems->sum(function ($item) {
-            return $item->unit_price * $item->quantity;
+        // Tính tổng tiền hàng.
+        $subtotal = (int) $cartItems->sum(function ($item) {
+            return (float) $item->unit_price * (int) $item->quantity;
         });
 
-        // Tổng số lượng sản phẩm trong giỏ
-        $cartCount = $cartItems->sum('quantity');
+        // Tổng số lượng sản phẩm.
+        $cartCount = (int) $cartItems->sum('quantity');
 
-        // Lấy danh sách Voucher đang hoạt động và còn thời hạn
+        // Lấy danh sách voucher đang hoạt động và còn hạn.
         $now = now();
 
         $vouchers = Voucher::query()
@@ -94,26 +102,49 @@ class CartController extends Controller
             ->orderByDesc('discount_value')
             ->get();
 
-        // Giỏ hàng chưa tự động trừ Voucher
-        $discount = 0;
-        $shipping = 0;
-        $total = $subtotal;
+        /*
+         * TÍNH TIỀN GIỎ HÀNG
+         *
+         * Chưa áp dụng voucher:
+         * - Giảm giá sản phẩm: 0
+         * - Giảm phí vận chuyển: 0
+         * - Phí vận chuyển: 30.000đ
+         */
 
-        return view('cart', compact(
-            'cart',
-            'cartItems',
-            'cartCount',
-            'subtotal',
-            'discount',
-            'shipping',
-            'total',
-            'vouchers'
-        ));
+        $shipping = self::SHIPPING_FEE;
+
+        $discount = 0;
+
+        $shippingDiscount = 0;
+
+        $shippingAfterDiscount = max(
+            0,
+            $shipping - $shippingDiscount
+        );
+
+        $total = max(
+            0,
+            $subtotal - $discount + $shippingAfterDiscount
+        );
+
+        return view('cart', [
+            'cart' => $cart,
+            'cartItems' => $cartItems,
+            'cartCount' => $cartCount,
+            'subtotal' => $subtotal,
+            'discount' => $discount,
+            'shipping' => $shipping,
+            'shippingDiscount' => $shippingDiscount,
+            'shippingAfterDiscount' => $shippingAfterDiscount,
+            'total' => $total,
+            'vouchers' => $vouchers,
+        ]);
     }
 
     /**
      * Thêm sản phẩm vào giỏ hàng.
      */
+
     public function add(Request $request, $id)
     {
         $validator = Validator::make($request->all(), [
@@ -123,14 +154,19 @@ class CartController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => $validator->errors()->first(),
-            ], 422);
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $validator->errors()->first(),
+                ], 422);
+            }
+
+            return back()->with('error', $validator->errors()->first());
         }
 
         try {
             $result = DB::transaction(function () use ($request, $id) {
+
                 $product = DB::table('products')
                     ->where('product_id', $id)
                     ->where('status', 'active')
@@ -138,20 +174,26 @@ class CartController extends Controller
                     ->first();
 
                 if (!$product) {
-                    throw new \Exception('Sản phẩm không tồn tại hoặc đã ngừng kinh doanh.');
+                    throw new \Exception(
+                        'Sản phẩm không tồn tại hoặc đã ngừng kinh doanh.'
+                    );
                 }
 
                 $variant = null;
 
+                // Kiểm tra sản phẩm có biến thể đang hoạt động không.
                 $hasVariants = DB::table('product_variants')
                     ->where('product_id', $id)
                     ->where('status', 'active')
                     ->exists();
 
                 if ($hasVariants && !$request->filled('variant_id')) {
-                    throw new \Exception('Vui lòng chọn phiên bản sản phẩm.');
+                    throw new \Exception(
+                        'Vui lòng chọn phiên bản sản phẩm.'
+                    );
                 }
 
+                // Kiểm tra biến thể được chọn.
                 if ($request->filled('variant_id')) {
                     $variant = DB::table('product_variants')
                         ->where('variant_id', $request->variant_id)
@@ -161,45 +203,83 @@ class CartController extends Controller
                         ->first();
 
                     if (!$variant) {
-                        throw new \Exception('Phiên bản sản phẩm không hợp lệ.');
+                        throw new \Exception(
+                            'Phiên bản sản phẩm không hợp lệ.'
+                        );
                     }
                 }
 
+                $quantity = (int) $request->quantity;
+
+                // Lấy tồn kho.
                 $stock = $variant
                     ? (int) $variant->stock
                     : (int) $product->stock;
 
                 if ($stock <= 0) {
-                    throw new \Exception('Sản phẩm hiện đã hết hàng.');
+                    throw new \Exception(
+                        'Sản phẩm hiện đã hết hàng.'
+                    );
                 }
 
+                if ($quantity > $stock) {
+                    throw new \Exception(
+                        "Số lượng vượt quá tồn kho. Hiện chỉ còn {$stock} sản phẩm."
+                    );
+                }
+
+                // Lấy giá sản phẩm.
                 $price = $variant
-                    ? (
-                        $variant->sale_price > 0
-                        ? $variant->sale_price
-                        : $variant->price
-                    )
+                    ? (float) $variant->price
                     : (
-                        $product->sale_price > 0
-                        ? $product->sale_price
-                        : $product->base_price
+                        (float) $product->sale_price > 0
+                        ? (float) $product->sale_price
+                        : (float) $product->base_price
                     );
 
+                // ==========================================
+                // MUA NGAY: KHÔNG THÊM VÀO CART_ITEMS
+                // ==========================================
+                if ($request->boolean('buy_now')) {
+                    return [
+                        'buy_now' => true,
+                        'product_id' => (int) $product->product_id,
+                        'variant_id' => $variant
+                            ? (int) $variant->variant_id
+                            : null,
+                        'quantity' => $quantity,
+                    ];
+                }
+
+                // ==========================================
+                // THÊM VÀO GIỎ HÀNG: GIỮ NGUYÊN LOGIC CŨ
+                // ==========================================
                 $cart = $this->getUserCart();
 
-                $itemQuery = CartItem::where('cart_id', $cart->cart_id)
-                    ->where('product_id', $id);
+                $itemQuery = CartItem::where(
+                    'cart_id',
+                    $cart->cart_id
+                )->where(
+                    'product_id',
+                    $id
+                );
 
                 if ($variant) {
-                    $itemQuery->where('variant_id', $variant->variant_id);
+                    $itemQuery->where(
+                        'variant_id',
+                        $variant->variant_id
+                    );
                 } else {
                     $itemQuery->whereNull('variant_id');
                 }
 
-                $cartItem = $itemQuery->lockForUpdate()->first();
+                $cartItem = $itemQuery
+                    ->lockForUpdate()
+                    ->first();
 
-                $quantity = (int) $request->quantity;
-                $newQuantity = $quantity + ($cartItem ? $cartItem->quantity : 0);
+                $newQuantity = $quantity + (
+                    $cartItem ? (int) $cartItem->quantity : 0
+                );
 
                 if ($newQuantity > $stock) {
                     throw new \Exception(
@@ -223,20 +303,42 @@ class CartController extends Controller
                 }
 
                 return [
-                    'cart_count' => CartItem::where('cart_id', $cart->cart_id)
-                        ->sum('quantity'),
-                    'buy_now' => $request->boolean('buy_now'),
+                    'buy_now' => false,
+                    'cart_count' => (int) CartItem::where(
+                        'cart_id',
+                        $cart->cart_id
+                    )->sum('quantity'),
                 ];
             });
 
+            // Lưu thông tin mua ngay vào session.
+            if ($result['buy_now']) {
+                session([
+                    'buy_now' => [
+                        'product_id' => $result['product_id'],
+                        'variant_id' => $result['variant_id'],
+                        'quantity' => $result['quantity'],
+                    ],
+                ]);
+
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'success' => true,
+                        'message' => 'Đang chuyển đến trang thanh toán.',
+                        'redirect' => route('cart.checkout'),
+                    ]);
+                }
+
+                return redirect()->route('cart.checkout');
+            }
+
+            // Phản hồi khi thêm vào giỏ hàng.
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => true,
                     'message' => 'Đã thêm sản phẩm vào giỏ hàng.',
                     'cart_count' => $result['cart_count'],
-                    'redirect' => $result['buy_now']
-                        ? route('cart.index')
-                        : null,
+                    'redirect' => null,
                 ]);
             }
 
@@ -244,12 +346,18 @@ class CartController extends Controller
                 ->route('cart.index')
                 ->with('success', 'Đã thêm sản phẩm vào giỏ hàng.');
         } catch (\Throwable $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], 422);
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $e->getMessage(),
+                ], 422);
+            }
+
+            return back()->with('error', $e->getMessage());
         }
     }
+
 
     /**
      * Cập nhật số lượng sản phẩm.
@@ -267,7 +375,7 @@ class CartController extends Controller
             ->with(['product', 'variant'])
             ->firstOrFail();
 
-        // Lấy tồn kho theo biến thể hoặc sản phẩm
+        // Lấy tồn kho theo biến thể hoặc sản phẩm.
         if ($item->variant_id) {
             $stock = $item->variant?->stock ?? 0;
         } else {
@@ -277,16 +385,22 @@ class CartController extends Controller
         if ($validated['quantity'] > $stock) {
             return redirect()
                 ->route('cart.index')
-                ->with('error', 'Số lượng vượt quá tồn kho hiện tại.');
+                ->with(
+                    'error',
+                    'Số lượng vượt quá tồn kho hiện tại.'
+                );
         }
 
-        // Cập nhật số lượng trong cart_items
+        // Cập nhật số lượng.
         $item->quantity = $validated['quantity'];
         $item->save();
 
         return redirect()
             ->route('cart.index')
-            ->with('success', 'Đã cập nhật số lượng sản phẩm.');
+            ->with(
+                'success',
+                'Đã cập nhật số lượng sản phẩm.'
+            );
     }
 
     /**
@@ -300,6 +414,9 @@ class CartController extends Controller
             ->where('cart_id', $cart->cart_id)
             ->delete();
 
-        return back()->with('success', 'Đã xóa sản phẩm khỏi giỏ hàng.');
+        return back()->with(
+            'success',
+            'Đã xóa sản phẩm khỏi giỏ hàng.'
+        );
     }
 }

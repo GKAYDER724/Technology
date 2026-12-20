@@ -4,6 +4,22 @@
 
 @section('content')
 
+    @php
+        $hasAddresses = isset($addresses) && $addresses->isNotEmpty();
+        $selectedAddressId = old('address_id', $defaultAddress?->address_id);
+        $selectedAddressId = old('address_id', $defaultAddress?->address_id);
+        $checkoutShipping = (int) ($shipping ?? 30000);
+        $checkoutProductDiscount = (int) ($discount ?? 0);
+        $checkoutShippingDiscount = (int) ($shippingDiscount ?? 0);
+        $checkoutShippingAfterDiscount =
+            (int) ($shippingAfterDiscount ?? max(0, $checkoutShipping - $checkoutShippingDiscount));
+        $checkoutTotalDiscount = (int) ($totalDiscount ?? $checkoutProductDiscount + $checkoutShippingDiscount);
+        $checkoutTotal = (int) ($total ?? ($subtotal ?? 0) - $checkoutProductDiscount + $checkoutShippingAfterDiscount);
+
+        $appliedVoucherCodes = $appliedVoucherCodes ?? [];
+        $appliedVouchers = $appliedVouchers ?? [];
+    @endphp
+
     <div class="checkout-page">
 
         {{-- BREADCRUMB --}}
@@ -51,8 +67,10 @@
 
             @csrf
 
-            {{-- MÃ VOUCHER ĐƯỢC XÁC NHẬN --}}
-            <input type="hidden" name="voucher_code" id="checkout-voucher-code" value="">
+            {{-- CHỈ GIỮ LẠI VOUCHER ĐÃ ÁP DỤNG TỪ GIỎ HÀNG --}}
+            @foreach ($appliedVoucherCodes as $code)
+                <input type="hidden" name="voucher_codes[]" value="{{ $code }}">
+            @endforeach
 
             <div class="checkout-layout">
 
@@ -61,123 +79,219 @@
                 =========================================== --}}
                 <div class="checkout-left">
 
-                    {{-- 1. THÔNG TIN NGƯỜI NHẬN --}}
+                    {{-- 1. ĐỊA CHỈ GIAO HÀNG --}}
+
                     <section class="checkout-card">
 
                         <div class="checkout-card-title">
                             <span class="checkout-step">1</span>
-                            Thông tin người nhận hàng
+                            Chọn địa chỉ giao hàng
                         </div>
+                        {{-- LỰA CHỌN THÊM ĐỊA CHỈ MỚI --}}
+                        <label
+                            class="checkout-address-option d-flex align-items-start gap-3 p-3 mb-3 rounded border
+    {{ empty($selectedAddressId) ? 'border-primary bg-light' : '' }}">
 
-                        <div class="checkout-form-grid">
+                            <input type="radio" name="address_id" value="" class="form-check-input mt-1"
+                                {{ empty($selectedAddressId) ? 'checked' : '' }}>
 
-                            {{-- HỌ TÊN --}}
-                            <div class="checkout-field">
-                                <label>
-                                    Họ và tên người nhận
-                                    <span class="checkout-required">*</span>
-                                </label>
+                            <div class="flex-grow-1">
+                                <strong class="text-primary">
+                                    <i class="bi bi-plus-circle"></i>
+                                    Thêm địa chỉ giao hàng mới
+                                </strong>
 
-                                <input type="text" name="receiver_name"
-                                    value="{{ old('receiver_name', $user['name'] ?? '') }}" maxlength="120"
-                                    autocomplete="name" required class="@error('receiver_name') is-invalid @enderror">
+                                <div class="small text-muted mt-1">
+                                    Nhập thông tin người nhận và địa chỉ giao hàng khác.
+                                </div>
+                            </div>
+                        </label>
 
-                                <small class="checkout-error" data-error-for="receiver_name">
+                        {{-- FORM NHẬP ĐỊA CHỈ MỚI --}}
+                        <div id="checkout-new-address"
+                            class="{{ $hasAddresses && !empty($selectedAddressId) ? 'd-none' : '' }}">
+
+                            <div class="fw-semibold mb-3">
+                                <i class="bi bi-geo-alt text-primary"></i>
+                                Thông tin địa chỉ giao hàng mới
+                            </div>
+
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+                                    <label class="form-label">
+                                        Họ và tên người nhận <span class="text-danger">*</span>
+                                    </label>
+
+                                    <input type="text" name="receiver_name"
+                                        class="form-control @error('receiver_name') is-invalid @enderror"
+                                        value="{{ old('receiver_name') }}" maxlength="120"
+                                        placeholder="Nhập họ và tên người nhận">
+
                                     @error('receiver_name')
-                                        {{ $message }}
+                                        <small class="text-danger">{{ $message }}</small>
                                     @enderror
-                                </small>
-                            </div>
+                                </div>
 
-                            {{-- SỐ ĐIỆN THOẠI --}}
-                            <div class="checkout-field">
-                                <label>
-                                    Số điện thoại liên hệ
-                                    <span class="checkout-required">*</span>
-                                </label>
+                                <div class="col-md-6">
+                                    <label class="form-label">
+                                        Số điện thoại <span class="text-danger">*</span>
+                                    </label>
 
-                                <input type="tel" name="receiver_phone"
-                                    value="{{ old('receiver_phone', $user['phone'] ?? '') }}" maxlength="20"
-                                    autocomplete="tel" required class="@error('receiver_phone') is-invalid @enderror">
+                                    <input type="text" name="receiver_phone"
+                                        class="form-control @error('receiver_phone') is-invalid @enderror"
+                                        value="{{ old('receiver_phone') }}" maxlength="20"
+                                        placeholder="Nhập số điện thoại">
 
-                                <small class="checkout-error" data-error-for="receiver_phone">
                                     @error('receiver_phone')
-                                        {{ $message }}
+                                        <small class="text-danger">{{ $message }}</small>
                                     @enderror
-                                </small>
-                            </div>
+                                </div>
 
-                            {{-- EMAIL --}}
-                            <div class="checkout-field full">
-                                <label>Email tài khoản</label>
+                                <div class="col-md-6">
+                                    <label class="form-label">
+                                        Tỉnh/Thành phố <span class="text-danger">*</span>
+                                    </label>
 
-                                <input type="email" value="{{ $user['email'] ?? '' }}" autocomplete="email" readonly>
+                                    <select name="province_city" id="checkout-province"
+                                        class="form-select @error('province_city') is-invalid @enderror">
+                                        <option value="">-- Chọn tỉnh/thành phố --</option>
+                                    </select>
 
-                                <small class="text-muted">
-                                    Email chỉ hiển thị từ tài khoản, chưa được lưu vào đơn hàng.
-                                </small>
-                            </div>
-
-                            {{-- TỈNH THÀNH --}}
-                            <div class="checkout-field third">
-                                <label>
-                                    Tỉnh / Thành phố
-                                    <span class="checkout-required">*</span>
-                                </label>
-
-                                <select name="city" id="checkoutCity" data-old="{{ old('city') }}" required
-                                    class="@error('city') is-invalid @enderror">
-
-                                    <option value="">-- Chọn tỉnh / thành phố --</option>
-                                </select>
-
-                                <small class="checkout-error" data-error-for="city">
-                                    @error('city')
-                                        {{ $message }}
+                                    @error('province_city')
+                                        <small class="text-danger">{{ $message }}</small>
                                     @enderror
-                                </small>
-                            </div>
+                                </div>
 
-                            {{-- PHƯỜNG XÃ --}}
-                            <div class="checkout-field third">
-                                <label>
-                                    Phường / Xã
-                                    <span class="checkout-required">*</span>
-                                </label>
+                                <div class="col-md-6">
+                                    <label class="form-label">
+                                        Phường/Xã <span class="text-danger">*</span>
+                                    </label>
 
-                                <select name="ward" id="checkoutWard" data-old="{{ old('ward') }}" required disabled
-                                    class="@error('ward') is-invalid @enderror">
+                                    <select name="ward" id="checkout-ward"
+                                        class="form-select @error('ward') is-invalid @enderror" disabled>
+                                        <option value="">-- Chọn phường/xã --</option>
+                                    </select>
 
-                                    <option value="">-- Chọn phường / xã --</option>
-                                </select>
-
-                                <small class="checkout-error" data-error-for="ward">
                                     @error('ward')
-                                        {{ $message }}
+                                        <small class="text-danger">{{ $message }}</small>
                                     @enderror
-                                </small>
-                            </div>
+                                </div>
 
-                            {{-- ĐỊA CHỈ --}}
-                            <div class="checkout-field full">
-                                <label>
-                                    Địa chỉ số nhà, tên đường cụ thể
-                                    <span class="checkout-required">*</span>
-                                </label>
+                                <div class="col-12">
+                                    <label class="form-label">
+                                        Địa chỉ chi tiết <span class="text-danger">*</span>
+                                    </label>
 
-                                <input type="text" name="address" value="{{ old('address') }}" maxlength="500"
-                                    placeholder="Nhập số nhà, tên đường..." autocomplete="street-address" required
-                                    class="@error('address') is-invalid @enderror">
+                                    <textarea name="address_detail" class="form-control @error('address_detail') is-invalid @enderror" rows="2"
+                                        maxlength="500" placeholder="Số nhà, tên đường, khu vực...">{{ old('address_detail') }}</textarea>
 
-                                <small class="checkout-error" data-error-for="address">
-                                    @error('address')
-                                        {{ $message }}
+                                    @error('address_detail')
+                                        <small class="text-danger">{{ $message }}</small>
                                     @enderror
-                                </small>
-                            </div>
+                                </div>
 
+                                <div class="col-12">
+                                    <label class="d-flex align-items-center gap-2">
+                                        <input type="checkbox" name="save_address" value="1"
+                                            class="form-check-input mt-0" {{ old('save_address') ? 'checked' : '' }}>
+
+                                        <span>
+                                            Lưu địa chỉ này vào sổ địa chỉ tài khoản để sử dụng lần sau.
+                                        </span>
+                                    </label>
+                                </div>
+
+                            </div>
                         </div>
+
+                        {{-- THÔNG BÁO LỖI ĐỊA CHỈ --}}
+                        <small class="checkout-error d-block mb-2" data-error-for="address_id">
+                            @error('address_id')
+                                {{ $message }}
+                            @enderror
+                        </small>
+
+                        {{-- DANH SÁCH ĐỊA CHỈ ĐÃ LƯU --}}
+                        @if ($hasAddresses)
+
+                            @php
+                                // Ưu tiên đưa địa chỉ mặc định lên đầu danh sách
+                                $orderedAddresses = $addresses->sortByDesc('is_default')->values();
+                            @endphp
+
+                            <div class="checkout-address-list mt-4">
+
+                                <div class="fw-semibold mb-3">
+                                    <i class="bi bi-bookmark-check text-primary"></i>
+                                    Địa chỉ đã lưu
+                                </div>
+
+                                @foreach ($orderedAddresses as $index => $address)
+                                    <label
+                                        class="checkout-address-option d-flex align-items-start gap-3 p-3 mb-3 rounded border
+                    {{ (string) $selectedAddressId === (string) $address->address_id ? 'border-primary bg-light' : '' }}
+                    {{ $index >= 2 && (string) $selectedAddressId !== (string) $address->address_id ? 'd-none checkout-extra-address' : '' }}">
+
+                                        <input type="radio" name="address_id" value="{{ $address->address_id }}"
+                                            class="form-check-input mt-1"
+                                            {{ (string) $selectedAddressId === (string) $address->address_id ? 'checked' : '' }}>
+
+                                        <div class="flex-grow-1">
+
+                                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+
+                                                <strong>{{ $address->receiver_name }}</strong>
+
+                                                <span class="text-muted">|</span>
+
+                                                <span>{{ $address->receiver_phone }}</span>
+
+                                                @if ($address->is_default)
+                                                    <span class="badge bg-primary">Mặc định</span>
+                                                @endif
+
+                                            </div>
+
+                                            <div class="text-muted">
+                                                {{ $address->address_detail }},
+                                                {{ $address->ward }},
+                                                {{ $address->province_city }}
+                                            </div>
+
+                                        </div>
+
+                                    </label>
+                                @endforeach
+
+                                {{-- NÚT XEM THÊM / THU GỌN --}}
+                                @if ($orderedAddresses->count() > 2)
+                                    <button type="button" id="checkout-toggle-addresses"
+                                        class="btn btn-link text-decoration-none p-0 mb-3">
+
+                                        <i class="bi bi-chevron-down me-1"></i>
+                                        Xem thêm địa chỉ
+
+                                    </button>
+                                @endif
+
+                            </div>
+                        @else
+                            <div class="alert alert-info mt-3 mb-0">
+                                <i class="bi bi-info-circle"></i>
+                                Bạn chưa có địa chỉ giao hàng đã lưu.
+                                Vui lòng nhập thông tin địa chỉ bên trên.
+                            </div>
+
+                        @endif
+
+                        <div class="small text-muted mt-3">
+                            <i class="bi bi-info-circle"></i>
+                            Bạn có thể nhập địa chỉ mới hoặc chọn một địa chỉ đã lưu bên dưới.
+                        </div>
+
                     </section>
+
 
                     {{-- 2. PHƯƠNG THỨC THANH TOÁN --}}
                     <section class="checkout-card">
@@ -194,8 +308,8 @@
                                 class="checkout-payment-option
                                 {{ old('payment_method', 'cod') === 'cod' ? 'selected' : '' }}">
 
-                                <input type="radio" name="payment_method" value="cod"
-                                    {{ old('payment_method', 'cod') === 'cod' ? 'checked' : '' }} required>
+                                <input type="radio" name="payment_method" value="COD"
+                                    {{ old('payment_method', 'COD') === 'COD' ? 'checked' : '' }} required>
 
                                 <span class="checkout-payment-icon" style="color:#f08b26">
                                     <i class="bi bi-truck"></i>
@@ -218,8 +332,8 @@
                                 class="checkout-payment-option
                                 {{ old('payment_method') === 'vnpay' ? 'selected' : '' }}">
 
-                                <input type="radio" name="payment_method" value="vnpay"
-                                    {{ old('payment_method') === 'vnpay' ? 'checked' : '' }}>
+                                <input type="radio" name="payment_method" value="VNPAY"
+                                    {{ old('payment_method') === 'VNPAY' ? 'checked' : '' }} required>
 
                                 <span class="checkout-payment-icon" style="color:#0066b3">
                                     <i class="bi bi-qr-code-scan"></i>
@@ -264,7 +378,7 @@
 
                         <div class="checkout-summary-title">
                             KIỂM TRA GIỎ HÀNG
-                            ({{ count($cart['items'] ?? []) }} MẶT HÀNG)
+                            ({{ $cartItems->count() }} MẶT HÀNG)
                         </div>
 
                         {{-- DANH SÁCH SẢN PHẨM --}}
@@ -274,7 +388,7 @@
 
                                     <img src="{{ \App\Support\ProductImage::resolve($item->product_image ?? null) }}"
                                         alt="{{ $item->product_name }}" loading="lazy"
-                                        onerror="this.onerror=null;this.src='{{ asset('images/no-image.svg') }}';">
+                                        onerror="this.onerror=null;this.src='{{ asset('images/no-image.png') }}';">
 
                                     <div class="checkout-product-info">
 
@@ -298,11 +412,10 @@
                                     </div>
 
                                     <div class="checkout-product-price">
-                                        {{ number_format($item->unit_price * $item->quantity, 0, ',', '.') }}₫
+                                        {{ number_format($item->line_total ?? $item->unit_price * $item->quantity, 0, ',', '.') }}₫
                                     </div>
 
                                 </div>
-
                             @empty
 
                                 <div style="padding:12px 0;color:#8090a8">
@@ -316,36 +429,71 @@
                         </div>
 
                         {{-- ======================================
-                             ÁP DỤNG VOUCHER
+                             VOUCHER ĐÃ ÁP DỤNG TỪ GIỎ HÀNG
                         ======================================= --}}
                         <div class="checkout-voucher-box mt-3 mb-3">
 
-                            <label for="voucher-code-input" class="form-label fw-semibold">
-                                <i class="bi bi-ticket-perforated"></i>
-                                Mã giảm giá Voucher
-                            </label>
-
-                            <div class="d-flex gap-2">
-
-                                <input type="text" id="voucher-code-input" class="form-control"
-                                    placeholder="Nhập mã Voucher" maxlength="50" autocomplete="off"
-                                    value="{{ old('voucher_code', request()->query('voucher', '')) }}">
-
-                                <button type="button" id="apply-voucher-button" class="btn btn-primary text-nowrap">
-                                    Áp dụng
-                                </button>
-
+                            <div class="fw-semibold mb-2">
+                                <i class="bi bi-ticket-perforated text-success"></i>
+                                Voucher đã áp dụng
                             </div>
 
-                            <div id="voucher-message" class="small mt-2" role="status" aria-live="polite"></div>
+                            @if (count($appliedVoucherCodes) > 0)
 
-                            <button type="button" id="remove-voucher-button"
-                                class="btn btn-link btn-sm text-danger p-0 mt-1" hidden>
+                                <div class="checkout-applied-vouchers">
 
-                                <i class="bi bi-x-circle"></i>
-                                Hủy Voucher
+                                    @foreach ($appliedVoucherCodes as $index => $code)
+                                        @php
+                                            $voucherInfo = collect($appliedVouchers)->first(function ($voucher) use (
+                                                $code,
+                                            ) {
+                                                return strtoupper((string) data_get($voucher, 'code')) ===
+                                                    strtoupper((string) $code);
+                                            });
 
-                            </button>
+                                            $voucherName =
+                                                data_get($voucherInfo, 'name') ??
+                                                (data_get($voucherInfo, 'voucher_name') ?? 'Voucher giảm giá');
+                                        @endphp
+
+                                        <div
+                                            class="d-flex align-items-center justify-content-between gap-2 mb-2 p-2 rounded border">
+
+                                            <div>
+                                                <div class="fw-semibold text-success">
+                                                    <i class="bi bi-check-circle-fill"></i>
+                                                    {{ $voucherName }}
+                                                </div>
+
+                                                <div class="small text-muted">
+                                                    Mã: {{ $code }}
+                                                </div>
+                                            </div>
+
+                                            <span class="badge bg-success">
+                                                Đã áp dụng
+                                            </span>
+
+                                        </div>
+                                    @endforeach
+
+                                </div>
+
+                                <div class="small text-success mt-2">
+                                    <i class="bi bi-shield-check"></i>
+                                    Voucher đã được xác nhận tại giỏ hàng.
+                                </div>
+                            @else
+                                <div class="small text-muted">
+                                    Bạn chưa áp dụng Voucher nào trong giỏ hàng.
+                                </div>
+
+                                <a href="{{ route('cart.index') }}" class="btn btn-outline-primary btn-sm mt-2">
+                                    <i class="bi bi-arrow-left"></i>
+                                    Quay lại giỏ hàng để chọn Voucher
+                                </a>
+
+                            @endif
 
                         </div>
 
@@ -362,17 +510,26 @@
                         <div class="checkout-cost-row">
                             <span>Phí vận chuyển:</span>
 
-                            <strong class="free">
-                                Miễn phí giao hàng
+                            <strong id="checkout-shipping-fee">
+                                {{ number_format($checkoutShipping, 0, ',', '.') }}₫
                             </strong>
                         </div>
 
-                        {{-- GIẢM GIÁ --}}
+                        {{-- GIẢM GIÁ SẢN PHẨM --}}
                         <div class="checkout-cost-row">
-                            <span>Giảm giá Voucher:</span>
+                            <span>Giảm giá sản phẩm:</span>
 
                             <strong class="discount" id="checkout-discount">
-                                -{{ number_format($discount ?? 0, 0, ',', '.') }}₫
+                                -{{ number_format($checkoutProductDiscount, 0, ',', '.') }}₫
+                            </strong>
+                        </div>
+
+                        {{-- GIẢM PHÍ VẬN CHUYỂN --}}
+                        <div class="checkout-cost-row">
+                            <span>Giảm phí vận chuyển:</span>
+
+                            <strong class="discount" id="checkout-shipping-discount">
+                                -{{ number_format($checkoutShippingDiscount, 0, ',', '.') }}₫
                             </strong>
                         </div>
 
@@ -384,17 +541,15 @@
                             </div>
 
                             <div class="checkout-total-value" id="checkout-total"
-                                data-subtotal="{{ (int) ($subtotal ?? 0) }}">
-
-                                {{ number_format($total ?? 0, 0, ',', '.') }}₫
-
+                                data-subtotal="{{ (int) ($subtotal ?? 0) }}" data-shipping="{{ $checkoutShipping }}">
+                                {{ number_format($checkoutTotal, 0, ',', '.') }}₫
                             </div>
 
                         </div>
 
                         {{-- NÚT ĐẶT HÀNG --}}
                         <button type="submit" id="checkout-submit-button" class="checkout-submit"
-                            {{ empty($cart['items']) ? 'disabled' : '' }}>
+                            {{ $cartItems->isEmpty() ? 'disabled' : '' }}>
 
                             <i class="bi bi-lock"></i>
 
@@ -444,35 +599,61 @@
 
 @endsection
 
+
+
 @push('scripts')
     <script>
         document.addEventListener('DOMContentLoaded', function() {
 
             const form = document.getElementById('checkout-order-form');
 
-            if (!form) {
-                return;
-            }
+            if (!form) return;
 
-            const citySelect = document.getElementById('checkoutCity');
-            const wardSelect = document.getElementById('checkoutWard');
+            // ==========================================
+            // 1. KHAI BÁO CÁC PHẦN TỬ
+            // ==========================================
 
-            const paymentInputs = document.querySelectorAll(
+            const paymentInputs = form.querySelectorAll(
                 'input[name="payment_method"]'
             );
 
-            const submitText = document.getElementById('checkout-submit-text');
-            const submitButton = document.getElementById('checkout-submit-button');
+            const addressInputs = form.querySelectorAll(
+                'input[name="address_id"]'
+            );
 
-            const addressDataUrl = @json(asset('data/vietnam-addresses.json'));
+            const submitText = document.getElementById(
+                'checkout-submit-text'
+            );
+
+            const newAddressPanel = document.getElementById(
+                'checkout-new-address'
+            );
+
+            const provinceSelect = document.getElementById(
+                'checkout-province'
+            );
+
+            const wardSelect = document.getElementById(
+                'checkout-ward'
+            );
+
+            const newAddressFields = [
+                'receiver_name',
+                'receiver_phone',
+                'province_city',
+                'ward',
+                'address_detail'
+            ];
 
             // ==========================================
-            // 1. HIỂN THỊ VÀ XÓA LỖI
+            // 2. HIỂN THỊ VÀ XÓA LỖI
             // ==========================================
 
             function showError(fieldName, message) {
 
-                const field = form.querySelector('[name="' + fieldName + '"]');
+                const field = form.querySelector(
+                    '[name="' + fieldName + '"]'
+                );
 
                 const errorElement = form.querySelector(
                     '[data-error-for="' + fieldName + '"]'
@@ -487,18 +668,18 @@
                 }
 
                 if (fieldName === 'payment_method') {
-
                     paymentInputs.forEach(input => {
                         input.closest('.checkout-payment-option')
                             ?.classList.add('payment-invalid');
                     });
-
                 }
             }
 
             function clearError(fieldName) {
 
-                const field = form.querySelector('[name="' + fieldName + '"]');
+                const field = form.querySelector(
+                    '[name="' + fieldName + '"]'
+                );
 
                 const errorElement = form.querySelector(
                     '[data-error-for="' + fieldName + '"]'
@@ -513,29 +694,146 @@
                 }
 
                 if (fieldName === 'payment_method') {
-
                     paymentInputs.forEach(input => {
                         input.closest('.checkout-payment-option')
                             ?.classList.remove('payment-invalid');
                     });
+                }
+            }
 
+            function clearAllNewAddressErrors() {
+                newAddressFields.forEach(fieldName => {
+                    clearError(fieldName);
+                });
+            }
+
+            function showFieldError(fieldName, message) {
+
+                const field = form.querySelector(
+                    '[name="' + fieldName + '"]'
+                );
+
+                if (!field) return;
+
+                field.classList.add('is-invalid');
+
+                let errorElement = field.parentElement.querySelector(
+                    '.checkout-client-error'
+                );
+
+                if (!errorElement) {
+                    errorElement = document.createElement('small');
+                    errorElement.className =
+                        'checkout-client-error text-danger d-block mt-1';
+
+                    field.insertAdjacentElement(
+                        'afterend',
+                        errorElement
+                    );
+                }
+
+                errorElement.textContent = message;
+            }
+
+            function clearFieldError(fieldName) {
+
+                const field = form.querySelector(
+                    '[name="' + fieldName + '"]'
+                );
+
+                if (!field) return;
+
+                field.classList.remove('is-invalid');
+
+                const errorElement = field.parentElement.querySelector(
+                    '.checkout-client-error'
+                );
+
+                if (errorElement) {
+                    errorElement.remove();
                 }
             }
 
             // ==========================================
-            // 2. TẢI TỈNH THÀNH VÀ PHƯỜNG XÃ
+            // 3. CHỌN ĐỊA CHỈ GIAO HÀNG
             // ==========================================
 
-            if (citySelect && wardSelect) {
+            function updateAddressUI() {
 
-                const oldCity = citySelect.dataset.old || '';
-                const oldWard = wardSelect.dataset.old || '';
+                const selectedAddress = form.querySelector(
+                    'input[name="address_id"]:checked'
+                );
 
-                fetch(addressDataUrl)
+                // Không chọn địa chỉ đã lưu hoặc radio có value rỗng
+                // nghĩa là khách muốn nhập địa chỉ mới.
+                const isNewAddress = !selectedAddress || selectedAddress.value === '';
+
+                if (newAddressPanel) {
+                    newAddressPanel.classList.toggle(
+                        'd-none',
+                        !isNewAddress
+                    );
+                }
+
+                document.querySelectorAll(
+                    '.checkout-address-option'
+                ).forEach(option => {
+
+                    const radio = option.querySelector(
+                        'input[name="address_id"]'
+                    );
+
+                    const isChecked = !!radio?.checked;
+
+                    option.classList.toggle(
+                        'border-primary',
+                        isChecked
+                    );
+
+                    option.classList.toggle(
+                        'bg-light',
+                        isChecked
+                    );
+                });
+
+                // Khi chuyển sang địa chỉ đã lưu thì xóa lỗi form mới.
+                if (!isNewAddress) {
+                    clearAllNewAddressErrors();
+                }
+
+                return isNewAddress;
+            }
+
+            addressInputs.forEach(input => {
+
+                input.addEventListener('change', function() {
+
+                    clearError('address_id');
+
+                    updateAddressUI();
+
+                });
+
+            });
+
+            updateAddressUI();
+
+            // ==========================================
+            // 4. TẢI TỈNH/THÀNH PHỐ VÀ PHƯỜNG/XÃ
+            // ==========================================
+
+            if (provinceSelect && wardSelect) {
+
+                const oldProvince = @json(old('province_city'));
+                const oldWard = @json(old('ward'));
+
+                fetch(@json(asset('data/vietnam-addresses.json')))
                     .then(response => {
 
                         if (!response.ok) {
-                            throw new Error('Không thể tải dữ liệu địa chỉ.');
+                            throw new Error(
+                                'Không thể tải dữ liệu địa chỉ.'
+                            );
                         }
 
                         return response.json();
@@ -544,8 +842,14 @@
                     .then(provinces => {
 
                         if (!Array.isArray(provinces)) {
-                            throw new Error('Dữ liệu địa chỉ không đúng định dạng.');
+                            throw new Error(
+                                'Dữ liệu tỉnh/thành phố không hợp lệ.'
+                            );
                         }
+
+                        // Nạp tỉnh/thành phố
+                        provinceSelect.innerHTML =
+                            '<option value="">-- Chọn tỉnh/thành phố --</option>';
 
                         provinces.forEach(province => {
 
@@ -554,36 +858,51 @@
                             option.value = province.name;
                             option.textContent = province.name;
 
-                            citySelect.appendChild(option);
+                            provinceSelect.appendChild(option);
 
                         });
 
-                        if (oldCity) {
-                            citySelect.value = oldCity;
-                        }
+                        // Nạp phường/xã theo tỉnh đã chọn
+                        function loadWards() {
 
-                        function loadWards(selectedWard = '') {
-
-                            wardSelect.innerHTML =
-                                '<option value="">-- Chọn phường / xã --</option>';
-
-                            const province = provinces.find(item =>
-                                item.name === citySelect.value
+                            const selectedProvince = provinces.find(
+                                province =>
+                                province.name === provinceSelect.value
                             );
 
-                            if (!province || !Array.isArray(province.wards)) {
+                            wardSelect.innerHTML =
+                                '<option value="">-- Chọn phường/xã --</option>';
 
-                                wardSelect.disabled = true;
+                            wardSelect.disabled = true;
 
+                            if (!selectedProvince) {
                                 return;
                             }
 
-                            province.wards.forEach(ward => {
+                            // Dữ liệu API địa chỉ có thể sử dụng wards
+                            // hoặc communes tùy phiên bản JSON.
+                            const wards =
+                                selectedProvince.wards ||
+                                selectedProvince.communes || [];
+
+                            if (!Array.isArray(wards)) {
+                                return;
+                            }
+
+                            wards.forEach(ward => {
 
                                 const option = document.createElement('option');
 
-                                option.value = ward.name;
-                                option.textContent = ward.name;
+                                // Hỗ trợ cả dữ liệu object và chuỗi.
+                                const wardName =
+                                    typeof ward === 'string' ?
+                                    ward :
+                                    ward.name;
+
+                                if (!wardName) return;
+
+                                option.value = wardName;
+                                option.textContent = wardName;
 
                                 wardSelect.appendChild(option);
 
@@ -591,108 +910,108 @@
 
                             wardSelect.disabled = false;
 
-                            if (selectedWard) {
-                                wardSelect.value = selectedWard;
+                            if (oldWard) {
+                                wardSelect.value = oldWard;
                             }
 
                         }
 
-                        citySelect.addEventListener('change', function() {
+                        provinceSelect.addEventListener(
+                            'change',
+                            function() {
+
+                                loadWards();
+
+                                clearError('province_city');
+                                clearError('ward');
+
+                            }
+                        );
+
+                        wardSelect.addEventListener(
+                            'change',
+                            function() {
+                                clearError('ward');
+                            }
+                        );
+
+                        // Khôi phục dữ liệu khi validation thất bại.
+                        if (oldProvince) {
+
+                            provinceSelect.value = oldProvince;
 
                             loadWards();
 
-                            clearError('city');
-                            clearError('ward');
-
-                        });
-
-                        wardSelect.addEventListener('change', function() {
-
-                            if (wardSelect.value) {
-                                clearError('ward');
-                            }
-
-                        });
-
-                        if (citySelect.value) {
-                            loadWards(oldWard);
                         }
 
                     })
                     .catch(error => {
 
-                        console.error('Lỗi tải dữ liệu địa chỉ:', error);
-
-                        showError(
-                            'city',
-                            'Không thể tải dữ liệu tỉnh/thành phố. Vui lòng tải lại trang.'
+                        console.error(
+                            'Lỗi tải dữ liệu địa chỉ:',
+                            error
                         );
+
+                        provinceSelect.innerHTML =
+                            '<option value="">Không thể tải tỉnh/thành phố</option>';
 
                     });
 
             }
 
             // ==========================================
-            // 3. KIỂM TRA CÁC TRƯỜNG NHẬP
+            // 5. XÓA LỖI KHI NHẬP THÔNG TIN MỚI
             // ==========================================
 
-            const requiredFields = [
-                'receiver_name',
-                'receiver_phone',
-                'city',
-                'ward',
-                'address'
-            ];
+            newAddressFields.forEach(fieldName => {
 
-            requiredFields.forEach(fieldName => {
+                const field = form.querySelector(
+                    '[name="' + fieldName + '"]'
+                );
 
-                const field = form.querySelector('[name="' + fieldName + '"]');
-
-                if (!field) {
-                    return;
-                }
+                if (!field) return;
 
                 field.addEventListener('input', function() {
-
-                    if (field.value.trim()) {
-                        clearError(fieldName);
-                    }
-
+                    clearFieldError(fieldName);
+                    clearError(fieldName);
                 });
 
                 field.addEventListener('change', function() {
-
-                    if (field.value.trim()) {
-                        clearError(fieldName);
-                    }
-
+                    clearFieldError(fieldName);
+                    clearError(fieldName);
                 });
 
             });
 
             // ==========================================
-            // 4. PHƯƠNG THỨC THANH TOÁN
+            // 6. PHƯƠNG THỨC THANH TOÁN
             // ==========================================
 
             function updatePaymentUI() {
 
                 paymentInputs.forEach(function(input) {
 
-                    const label = input.closest('.checkout-payment-option');
+                    const label = input.closest(
+                        '.checkout-payment-option'
+                    );
 
                     if (label) {
-                        label.classList.toggle('selected', input.checked);
+                        label.classList.toggle(
+                            'selected',
+                            input.checked
+                        );
                     }
 
                 });
 
-                const selected = form.querySelector(
+                const selectedPayment = form.querySelector(
                     'input[name="payment_method"]:checked'
                 );
 
-                if (selected && submitText) {
+                if (selectedPayment && submitText) {
 
-                    submitText.textContent = selected.value === 'vnpay' ?
+                    submitText.textContent =
+                        selectedPayment.value === 'VNPAY' ?
                         'Thanh Toán Qua VNPay' :
                         'Xác Nhận Đặt Hàng COD';
 
@@ -715,338 +1034,106 @@
             updatePaymentUI();
 
             // ==========================================
-            // 5. ÁP DỤNG VOUCHER BẰNG AJAX
+            // 7. KIỂM TRA ĐỊA CHỈ MỚI
             // ==========================================
 
-            const voucherInput = document.getElementById('voucher-code-input');
+            function validateNewAddress() {
 
-            const voucherHidden = document.getElementById('checkout-voucher-code');
+                let firstInvalidField = null;
 
-            const applyVoucherButton = document.getElementById('apply-voucher-button');
+                const fields = [{
+                        name: 'receiver_name',
+                        message: 'Vui lòng nhập họ và tên người nhận.'
+                    },
+                    {
+                        name: 'receiver_phone',
+                        message: 'Vui lòng nhập số điện thoại người nhận.'
+                    },
+                    {
+                        name: 'province_city',
+                        message: 'Vui lòng chọn tỉnh/thành phố.'
+                    },
+                    {
+                        name: 'ward',
+                        message: 'Vui lòng chọn phường/xã.'
+                    },
+                    {
+                        name: 'address_detail',
+                        message: 'Vui lòng nhập địa chỉ chi tiết.'
+                    }
+                ];
 
-            const removeVoucherButton = document.getElementById('remove-voucher-button');
+                fields.forEach(item => {
 
-            const voucherMessage = document.getElementById('voucher-message');
-
-            const discountElement = document.getElementById('checkout-discount');
-
-            const totalElement = document.getElementById('checkout-total');
-
-            const originalSubtotal = Number(totalElement?.dataset.subtotal || 0);
-
-            let appliedVoucherCode = '';
-
-            let voucherIsValid = false;
-
-            let voucherRequesting = false;
-
-            function formatCurrency(amount) {
-
-                return new Intl.NumberFormat('vi-VN').format(amount) + '₫';
-
-            }
-
-            function showVoucherMessage(message, type = 'danger') {
-
-                if (!voucherMessage) {
-                    return;
-                }
-
-                voucherMessage.textContent = message;
-
-                voucherMessage.className = 'small mt-2 text-' + type;
-
-            }
-
-            function resetVoucher(message = '') {
-
-                appliedVoucherCode = '';
-
-                voucherIsValid = false;
-
-                if (voucherHidden) {
-                    voucherHidden.value = '';
-                }
-
-                if (discountElement) {
-                    discountElement.textContent = '-0₫';
-                }
-
-                if (totalElement) {
-                    totalElement.textContent = formatCurrency(originalSubtotal);
-                }
-
-                if (removeVoucherButton) {
-                    removeVoucherButton.hidden = true;
-                }
-
-                if (message) {
-
-                    showVoucherMessage(message, 'secondary');
-
-                } else if (voucherMessage) {
-
-                    voucherMessage.textContent = '';
-
-                }
-
-            }
-
-            async function applyVoucher() {
-
-                if (voucherRequesting) {
-                    return;
-                }
-
-                const code = voucherInput?.value.trim().toUpperCase();
-
-                if (!code) {
-
-                    resetVoucher();
-
-                    showVoucherMessage('Vui lòng nhập mã Voucher.', 'danger');
-
-                    voucherInput?.focus();
-
-                    return;
-                }
-
-                const csrfInput = form.querySelector('input[name="_token"]');
-
-                if (!csrfInput) {
-
-                    showVoucherMessage(
-                        'Không tìm thấy mã bảo mật CSRF. Vui lòng tải lại trang.',
-                        'danger'
+                    const field = form.querySelector(
+                        '[name="' + item.name + '"]'
                     );
 
-                    return;
-                }
+                    if (!field) return;
 
-                voucherRequesting = true;
+                    const value = field.value.trim();
 
-                applyVoucherButton.disabled = true;
+                    if (!value) {
 
-                applyVoucherButton.textContent = 'Đang kiểm tra...';
+                        showFieldError(
+                            item.name,
+                            item.message
+                        );
 
-                showVoucherMessage(
-                    'Đang kiểm tra điều kiện Voucher...',
-                    'secondary'
-                );
-
-                try {
-
-                    const response = await fetch(
-                        @json(route('checkout.voucher.preview')), {
-                            method: 'POST',
-
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Accept': 'application/json',
-                                'X-CSRF-TOKEN': csrfInput.value
-                            },
-
-                            body: JSON.stringify({
-                                voucher_code: code
-                            })
+                        if (!firstInvalidField) {
+                            firstInvalidField = field;
                         }
-                    );
 
-                    const result = await response.json();
+                    } else {
 
-                    if (!response.ok || !result.success) {
-
-                        const errorMessage =
-                            result.errors?.voucher_code?.[0] ||
-                            result.message ||
-                            'Voucher không hợp lệ hoặc không đủ điều kiện.';
-
-                        resetVoucher();
-
-                        showVoucherMessage(errorMessage, 'danger');
-
-                        return;
-                    }
-
-                    const discount = Number(result.discount);
-
-                    const total = Number(result.total);
-
-                    if (
-                        !Number.isFinite(discount) ||
-                        !Number.isFinite(total) ||
-                        discount < 0 ||
-                        total < 0
-                    ) {
-
-                        resetVoucher();
-
-                        showVoucherMessage(
-                            'Dữ liệu Voucher trả về không hợp lệ.',
-                            'danger'
-                        );
-
-                        return;
-                    }
-
-                    appliedVoucherCode = result.code;
-
-                    voucherIsValid = true;
-
-                    voucherHidden.value = result.code;
-
-                    voucherInput.value = result.code;
-
-                    discountElement.textContent =
-                        '-' + formatCurrency(discount);
-
-                    totalElement.textContent =
-                        formatCurrency(total);
-
-                    removeVoucherButton.hidden = false;
-
-                    showVoucherMessage(
-                        'Áp dụng thành công: ' + result.name,
-                        'success'
-                    );
-
-                } catch (error) {
-
-                    console.error('Lỗi áp dụng Voucher:', error);
-
-                    resetVoucher();
-
-                    showVoucherMessage(
-                        'Không thể kiểm tra Voucher. Vui lòng thử lại.',
-                        'danger'
-                    );
-
-                } finally {
-
-                    voucherRequesting = false;
-
-                    applyVoucherButton.disabled = false;
-
-                    applyVoucherButton.textContent = 'Áp dụng';
-
-                }
-
-            }
-
-            if (applyVoucherButton) {
-
-                applyVoucherButton.addEventListener('click', applyVoucher);
-
-            }
-
-            if (voucherInput) {
-
-                voucherInput.addEventListener('keydown', function(event) {
-
-                    if (event.key === 'Enter') {
-
-                        event.preventDefault();
-
-                        applyVoucher();
+                        clearFieldError(item.name);
 
                     }
 
                 });
 
-                voucherInput.addEventListener('input', function() {
-
-                    const currentCode = voucherInput.value.trim().toUpperCase();
-
-                    if (
-                        voucherIsValid &&
-                        currentCode !== appliedVoucherCode
-                    ) {
-
-                        resetVoucher(
-                            'Mã Voucher đã thay đổi. Vui lòng áp dụng lại.'
-                        );
-
-                    }
-
-                });
-
-            }
-
-            if (removeVoucherButton) {
-
-                removeVoucherButton.addEventListener('click', function() {
-
-                    voucherInput.value = '';
-
-                    resetVoucher('Đã hủy Voucher.');
-
-                });
-
-            }
-
-            // Nếu có mã cũ sau khi validate thất bại thì kiểm tra lại từ máy chủ.
-            if (voucherInput?.value.trim()) {
-
-                applyVoucher();
+                return firstInvalidField;
 
             }
 
             // ==========================================
-            // 6. KIỂM TRA FORM KHI NHẤN ĐẶT HÀNG
+            // 8. KIỂM TRA FORM KHI NHẤN ĐẶT HÀNG
             // ==========================================
 
             form.addEventListener('submit', function(event) {
 
                 let firstInvalidField = null;
 
-                function checkField(fieldName, message) {
+                // Kiểm tra địa chỉ
+                const isNewAddress = updateAddressUI();
 
-                    const field = form.querySelector(
-                        '[name="' + fieldName + '"]'
+                const selectedAddress = form.querySelector(
+                    'input[name="address_id"]:checked'
+                );
+
+                if (isNewAddress) {
+
+                    // Khách nhập địa chỉ mới
+                    firstInvalidField = validateNewAddress();
+
+                } else if (!selectedAddress) {
+
+                    // Không có địa chỉ nào được chọn
+                    showError(
+                        'address_id',
+                        'Vui lòng chọn địa chỉ giao hàng.'
                     );
 
-                    if (!field || !field.value.trim()) {
+                    firstInvalidField = addressInputs[0] || null;
 
-                        showError(fieldName, message);
+                } else {
 
-                        if (!firstInvalidField && field) {
-                            firstInvalidField = field;
-                        }
-
-                        return false;
-                    }
-
-                    clearError(fieldName);
-
-                    return true;
+                    clearError('address_id');
+                    clearAllNewAddressErrors();
 
                 }
 
-                checkField(
-                    'receiver_name',
-                    'Vui lòng nhập họ và tên người nhận.'
-                );
-
-                checkField(
-                    'receiver_phone',
-                    'Vui lòng nhập số điện thoại liên hệ.'
-                );
-
-                checkField(
-                    'city',
-                    'Vui lòng chọn tỉnh/thành phố.'
-                );
-
-                checkField(
-                    'ward',
-                    'Vui lòng chọn phường/xã.'
-                );
-
-                checkField(
-                    'address',
-                    'Vui lòng nhập địa chỉ số nhà, tên đường.'
-                );
-
+                // Kiểm tra phương thức thanh toán
                 const selectedPayment = form.querySelector(
                     'input[name="payment_method"]:checked'
                 );
@@ -1059,7 +1146,7 @@
                     );
 
                     if (!firstInvalidField) {
-                        firstInvalidField = paymentInputs[0];
+                        firstInvalidField = paymentInputs[0] || null;
                     }
 
                 } else {
@@ -1068,44 +1155,7 @@
 
                 }
 
-                // Chưa kiểm tra xong Voucher thì không cho gửi form.
-                if (voucherRequesting) {
-
-                    event.preventDefault();
-
-                    showVoucherMessage(
-                        'Vui lòng đợi hệ thống kiểm tra Voucher.',
-                        'warning'
-                    );
-
-                    return;
-
-                }
-
-                // Có nhập mã nhưng chưa được xác nhận thì không cho đặt hàng.
-                const enteredVoucherCode = voucherInput?.value.trim() || '';
-
-                if (
-                    enteredVoucherCode &&
-                    (
-                        !voucherIsValid ||
-                        enteredVoucherCode.toUpperCase() !== appliedVoucherCode
-                    )
-                ) {
-
-                    event.preventDefault();
-
-                    showVoucherMessage(
-                        'Bạn cần áp dụng và xác nhận Voucher trước khi đặt hàng.',
-                        'danger'
-                    );
-
-                    voucherInput?.focus();
-
-                    return;
-
-                }
-
+                // Ngăn gửi form nếu có lỗi
                 if (firstInvalidField) {
 
                     event.preventDefault();
@@ -1120,6 +1170,28 @@
                 }
 
             });
+
+
+            const toggleAddressesBtn = document.getElementById(
+                'checkout-toggle-addresses'
+            );
+
+            if (toggleAddressesBtn) {
+                let addressesExpanded = false;
+
+                toggleAddressesBtn.addEventListener('click', function() {
+                    addressesExpanded = !addressesExpanded;
+
+                    document.querySelectorAll('.checkout-extra-address').forEach(item => {
+                        item.classList.toggle('d-none', !addressesExpanded);
+                    });
+
+                    this.innerHTML = addressesExpanded ?
+                        '<i class="bi bi-chevron-up me-1"></i> Thu gọn' :
+                        '<i class="bi bi-chevron-down me-1"></i> Xem thêm địa chỉ';
+                });
+            }
+
 
         });
     </script>

@@ -1,0 +1,966 @@
+
+/* =========================================
+   ELECTROTECH - CHECKOUT VALIDATION
+========================================= */
+
+.checkout-error {
+    display: block;
+    margin-top: 7px;
+    color: #dc3545;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.checkout-field input.is-invalid,
+.checkout-field select.is-invalid,
+#checkout-new-address input.is-invalid,
+#checkout-new-address select.is-invalid {
+    border-color: #dc3545 !important;
+    background-color: #fffafa;
+}
+
+.checkout-field input.is-invalid:focus,
+.checkout-field select.is-invalid:focus,
+#checkout-new-address input.is-invalid:focus,
+#checkout-new-address select.is-invalid:focus {
+    border-color: #dc3545 !important;
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, .12);
+    outline: none;
+}
+
+
+/* =========================================
+   ELECTROTECH - CHECKOUT ORDER SUMMARY
+========================================= */
+
+.checkout-right .checkout-card {
+    width: 100%;
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #e5eaf0;
+    border-radius: 18px;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, .055);
+    box-sizing: border-box;
+}
+
+/* Tiêu đề */
+
+.checkout-summary-title {
+    margin: 0 0 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #edf0f4;
+    color: #172033;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.45;
+}
+
+
+/* =========================================
+   CHECKOUT PRODUCT
+========================================= */
+
+.checkout-product {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+    padding: 0 0 19px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.checkout-product img {
+    width: 68px;
+    height: 68px;
+    flex: 0 0 68px;
+    padding: 5px;
+    object-fit: contain;
+    background: #f8fafc;
+    border: 1px solid #e8edf3;
+    border-radius: 12px;
+}
+
+.checkout-product-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.checkout-product-name {
+    margin: 0 0 6px;
+    color: #263449;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.checkout-product-meta {
+    color: #788596;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.checkout-product-price {
+    flex-shrink: 0;
+    color: #172033;
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   CHECKOUT VOUCHER
+========================================= */
+
+.checkout-voucher-box {
+    padding: 17px;
+    margin-bottom: 21px;
+    background: #f8faff;
+    border: 1px solid #e3ebf8;
+    border-radius: 13px;
+}
+
+.checkout-voucher-box > label {
+    display: block;
+    margin-bottom: 12px;
+    color: #263449;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.checkout-voucher-box > label i {
+    margin-right: 6px;
+    color: #2563eb;
+}
+
+.checkout-voucher-box > div {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+}
+
+#voucher-code-input {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    padding: 0 15px;
+    border: 1px solid #dce3ed;
+    border-radius: 10px;
+    background: #fff;
+    color: #263449;
+    font-size: 14px;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+#voucher-code-input::placeholder {
+    color: #9aa5b4;
+}
+
+#voucher-code-input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+}
+
+#apply-voucher-button {
+    flex-shrink: 0;
+    min-height: 48px;
+    padding: 0 19px;
+    border: 0;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    transition: background .2s, transform .2s;
+}
+
+#apply-voucher-button:hover {
+    background: #1d4ed8;
+}
+
+#apply-voucher-button:active {
+    transform: scale(.97);
+}
+
+#apply-voucher-button:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+/* Thông báo voucher */
+
+#voucher-message {
+    display: block;
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+/* Nút hủy voucher */
+
+#remove-voucher-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #dc3545;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+#remove-voucher-button:hover {
+    color: #a71d2a;
+}
+
+
+/* =========================================
+   CHECKOUT COST SUMMARY
+========================================= */
+
+.checkout-cost-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 0;
+    padding: 9px 0;
+    color: #68778b;
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.checkout-cost-row > *:last-child {
+    color: #263449;
+    font-weight: 700;
+    text-align: right;
+}
+
+/* Tổng thanh toán */
+
+.checkout-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+    padding-top: 19px;
+    border-top: 1px solid #e5eaf0;
+}
+
+.checkout-total-label {
+    color: #172033;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+#checkout-total {
+    color: #2563eb;
+    font-size: 27px;
+    font-weight: 900;
+    line-height: 1.35;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   CHECKOUT AVAILABLE VOUCHERS
+========================================= */
+
+.checkout-available-voucher {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 13px;
+    padding: 14px;
+    margin-bottom: 9px;
+    border: 1px solid #e5eaf2;
+    border-radius: 12px;
+    background: #fff;
+    transition: border-color .2s, background .2s;
+}
+
+.checkout-available-voucher:hover {
+    border-color: #bfdbfe;
+    background: #f8faff;
+}
+
+.checkout-available-voucher-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.checkout-available-voucher-info strong {
+    color: #17243b;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.checkout-available-voucher-info span {
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.checkout-available-voucher .btn {
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+
+/* =========================================
+   CHECKOUT ADD ADDRESS OPTION
+========================================= */
+
+.checkout-add-address-option {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 13px 17px;
+    border: 1px dashed #2563eb;
+    border-radius: 10px;
+    background: #f8faff;
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s, border-color .2s, color .2s;
+}
+
+.checkout-add-address-option:hover {
+    background: #eff6ff;
+    border-color: #1d4ed8;
+    color: #1d4ed8;
+}
+
+.checkout-add-address-option input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    cursor: pointer;
+    accent-color: #2563eb;
+}
+
+.checkout-add-address-option span {
+    cursor: pointer;
+}
+
+
+/* =========================================
+   CHECKOUT RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+    .checkout-right .checkout-card {
+        padding: 20px;
+        border-radius: 15px;
+    }
+
+    .checkout-summary-title {
+        font-size: 18px;
+    }
+
+    .checkout-product {
+        gap: 12px;
+    }
+
+    .checkout-product img {
+        width: 60px;
+        height: 60px;
+        flex-basis: 60px;
+    }
+
+    .checkout-product-name {
+        font-size: 14px;
+    }
+
+    .checkout-product-price {
+        font-size: 13px;
+    }
+
+    .checkout-cost-row {
+        font-size: 14px;
+    }
+
+    #checkout-total {
+        font-size: 24px;
+    }
+}
+
+@media (max-width: 576px) {
+    .checkout-right .checkout-card {
+        padding: 16px;
+        border-radius: 13px;
+    }
+
+    .checkout-summary-title {
+        margin-bottom: 16px;
+        padding-bottom: 13px;
+        font-size: 17px;
+    }
+
+    .checkout-product {
+        gap: 10px;
+        padding-bottom: 15px;
+        margin-bottom: 16px;
+    }
+
+    .checkout-product img {
+        width: 54px;
+        height: 54px;
+        flex-basis: 54px;
+    }
+
+    .checkout-product-name {
+        font-size: 13px;
+    }
+
+    .checkout-product-meta {
+        font-size: 12px;
+    }
+
+    .checkout-product-price {
+        font-size: 12px;
+    }
+
+    .checkout-voucher-box {
+        padding: 12px;
+    }
+
+    .checkout-voucher-box > label {
+        font-size: 14px;
+    }
+
+    #voucher-code-input {
+        height: 44px;
+        padding: 0 11px;
+        font-size: 13px;
+    }
+
+    #apply-voucher-button {
+        min-height: 44px;
+        padding: 0 13px;
+        font-size: 13px;
+    }
+
+    .checkout-cost-row {
+        gap: 8px;
+        font-size: 13px;
+    }
+
+    .checkout-total-label {
+        font-size: 14px;
+    }
+
+    #checkout-total {
+        font-size: 21px;
+    }
+
+    .checkout-available-voucher {
+        align-items: flex-start;
+        padding: 11px;
+    }
+
+    .checkout-available-voucher-info strong {
+        font-size: 14px;
+    }
+
+    .checkout-available-voucher .btn {
+        font-size: 12px;
+    }
+
+    .checkout-add-address-option {
+        padding: 11px 13px;
+        font-size: 13px;
+    }
+
+    .checkout-error {
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 380px) {
+    .checkout-product {
+        flex-wrap: wrap;
+    }
+
+    .checkout-product-price {
+        margin-left: auto;
+    }
+
+    .checkout-voucher-box > div {
+        flex-wrap: wrap;
+    }
+
+    #voucher-code-input {
+        width: 100%;
+        flex-basis: 100%;
+    }
+
+    #apply-voucher-button {
+        width: 100%;
+    }
+
+    .checkout-total {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    #checkout-total {
+        text-align: left;
+    }
+}
+
+/* =========================================
+   ELECTROTECH - CHECKOUT ADDRESS FORM
+   Làm đẹp khu vực nhập thông tin giao hàng
+========================================= */
+
+/* Khung nhập địa chỉ mới */
+#checkout-new-address {
+    margin-top: 18px;
+    padding: 22px;
+    background: linear-gradient(145deg, #f8fbff 0%, #ffffff 100%);
+    border: 1px solid #e1eaf5;
+    border-radius: 16px;
+    box-shadow: 0 5px 18px rgba(30, 64, 110, .045);
+    transition: border-color .25s ease, box-shadow .25s ease;
+}
+
+#checkout-new-address:not(.d-none) {
+    animation: checkoutAddressAppear .25s ease;
+}
+
+@keyframes checkoutAddressAppear {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Tiêu đề form */
+#checkout-new-address > .fw-semibold {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 20px !important;
+    padding-bottom: 14px;
+    color: #172b4d;
+    font-size: 16px;
+    font-weight: 700 !important;
+    border-bottom: 1px solid #e8eef6;
+}
+
+#checkout-new-address > .fw-semibold i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #eaf2ff;
+    color: #1769d2 !important;
+    font-size: 17px;
+}
+
+/* Khoảng cách giữa các trường */
+#checkout-new-address .row {
+    --bs-gutter-x: 18px;
+    --bs-gutter-y: 18px;
+}
+
+#checkout-new-address .form-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #26364d;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+#checkout-new-address .form-label .text-danger {
+    font-size: 14px;
+}
+
+/* Input, select và textarea */
+#checkout-new-address .form-control,
+#checkout-new-address .form-select {
+    width: 100%;
+    min-height: 47px;
+    padding: 11px 14px;
+    color: #24344b;
+    background-color: #fff;
+    border: 1px solid #dce5f0;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 450;
+    box-shadow: 0 2px 5px rgba(31, 52, 80, .025);
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease,
+        background-color .2s ease;
+}
+
+#checkout-new-address .form-control::placeholder {
+    color: #a0adbd;
+    font-size: 13.5px;
+}
+
+#checkout-new-address .form-control:hover,
+#checkout-new-address .form-select:hover {
+    border-color: #a9c5e8;
+}
+
+#checkout-new-address .form-control:focus,
+#checkout-new-address .form-select:focus {
+    color: #24344b;
+    background-color: #fff;
+    border-color: #3985e8;
+    outline: 0;
+    box-shadow: 0 0 0 3px rgba(45, 125, 225, .12);
+}
+
+/* Textarea */
+#checkout-new-address textarea.form-control {
+    min-height: 95px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+/* Select đang bị khóa */
+#checkout-new-address .form-select:disabled {
+    color: #9aa8b8;
+    background-color: #f1f4f8;
+    border-color: #e1e7ef;
+    cursor: not-allowed;
+    opacity: .85;
+}
+
+/* Trạng thái lỗi */
+#checkout-new-address .form-control.is-invalid,
+#checkout-new-address .form-select.is-invalid {
+    border-color: #dc3545;
+    background-image: none;
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, .08);
+}
+
+#checkout-new-address .form-control.is-invalid:focus,
+#checkout-new-address .form-select.is-invalid:focus {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, .12);
+}
+
+/* Thông báo lỗi validation */
+#checkout-new-address .text-danger,
+#checkout-new-address .checkout-client-error {
+    display: block;
+    margin-top: 6px;
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+/* Checkbox lưu địa chỉ */
+#checkout-new-address .form-check-input {
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    border: 1.5px solid #bdcad9;
+    border-radius: 5px;
+    cursor: pointer;
+    box-shadow: none;
+}
+
+#checkout-new-address .form-check-input:checked {
+    background-color: #1769d2;
+    border-color: #1769d2;
+}
+
+#checkout-new-address .form-check-input:focus {
+    border-color: #3985e8;
+    box-shadow: 0 0 0 3px rgba(45, 125, 225, .1);
+}
+
+#checkout-new-address .col-12 > label {
+    padding: 12px 14px;
+    color: #52647b;
+    background: #f1f6fc;
+    border: 1px solid #e4edf7;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease;
+}
+
+#checkout-new-address .col-12 > label:hover {
+    background: #eaf2fc;
+    border-color: #cbdcf1;
+}
+
+/* =========================================
+   CHECKOUT - ADDRESS OPTION
+   Lựa chọn nhập mới và địa chỉ đã lưu
+========================================= */
+
+.checkout-address-option {
+    position: relative;
+    padding: 16px !important;
+    background: #fff;
+    border: 1px solid #e0e7f0 !important;
+    border-radius: 12px !important;
+    cursor: pointer;
+    transition:
+        border-color .2s ease,
+        background .2s ease,
+        box-shadow .2s ease,
+        transform .2s ease;
+}
+
+.checkout-address-option:hover {
+    border-color: #91b9eb !important;
+    background: #f8fbff;
+    box-shadow: 0 4px 13px rgba(36, 91, 155, .07);
+    transform: translateY(-1px);
+}
+
+.checkout-address-option.border-primary {
+    border: 1.5px solid #2879d8 !important;
+    background: #f2f7ff !important;
+    box-shadow: 0 0 0 3px rgba(40, 121, 216, .07);
+}
+
+.checkout-address-option .form-check-input {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 3px !important;
+    border: 1.5px solid #b8c5d5;
+    cursor: pointer;
+}
+
+.checkout-address-option .form-check-input:checked {
+    background-color: #1769d2;
+    border-color: #1769d2;
+}
+
+.checkout-address-option strong {
+    color: #263b57;
+    font-size: 14px;
+}
+
+.checkout-address-option .text-primary {
+    color: #1769d2 !important;
+}
+
+.checkout-address-option .text-muted {
+    color: #738197 !important;
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.checkout-address-option .badge {
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Tiêu đề danh sách địa chỉ */
+.checkout-address-list > .fw-semibold {
+    margin-bottom: 13px !important;
+    color: #263b57;
+    font-size: 15px;
+    font-weight: 700 !important;
+}
+
+.checkout-address-list > .fw-semibold i {
+    margin-right: 4px;
+    font-size: 16px;
+}
+
+/* Nút xem thêm địa chỉ */
+#checkout-toggle-addresses {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: #1769d2 !important;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+#checkout-toggle-addresses:hover {
+    color: #0c4fa8 !important;
+}
+
+/* Ghi chú phía dưới phần địa chỉ */
+.checkout-left > .checkout-card > .small.text-muted {
+    padding: 11px 13px;
+    color: #65758b !important;
+    background: #f5f8fc;
+    border-radius: 9px;
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+/* =========================================
+   CHECKOUT - PAYMENT OPTIONS
+========================================= */
+
+.checkout-payment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.checkout-payment-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 17px;
+    background: #fff;
+    border: 1px solid #e0e7f0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition:
+        border-color .2s ease,
+        background .2s ease,
+        box-shadow .2s ease,
+        transform .2s ease;
+}
+
+.checkout-payment-option:hover {
+    border-color: #9bbce5;
+    background: #f9fbff;
+    transform: translateY(-1px);
+}
+
+.checkout-payment-option.selected {
+    border: 1.5px solid #2879d8;
+    background: #f2f7ff;
+    box-shadow: 0 0 0 3px rgba(40, 121, 216, .07);
+}
+
+.checkout-payment-option input[type="radio"] {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 4px;
+    accent-color: #1769d2;
+    cursor: pointer;
+}
+
+.checkout-payment-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 43px;
+    height: 43px;
+    background: #f1f5fa;
+    border-radius: 11px;
+    font-size: 21px;
+}
+
+.checkout-payment-name {
+    margin-bottom: 5px;
+    color: #263b57;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.checkout-payment-desc {
+    color: #758399;
+    font-size: 12.5px;
+    line-height: 1.6;
+}
+
+.checkout-payment-option.payment-invalid {
+    border-color: #dc3545 !important;
+    background: #fffafa;
+}
+
+.checkout-payment-list .alert-info {
+    padding: 13px 15px;
+    border: 1px solid #d7e9fa;
+    border-radius: 10px;
+    color: #45647f;
+    background: #f1f8ff;
+    font-size: 12.5px;
+    line-height: 1.6;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 767.98px) {
+    #checkout-new-address {
+        padding: 17px;
+        border-radius: 13px;
+    }
+
+    #checkout-new-address .row {
+        --bs-gutter-x: 12px;
+        --bs-gutter-y: 14px;
+    }
+
+    #checkout-new-address .form-control,
+    #checkout-new-address .form-select {
+        min-height: 45px;
+        font-size: 14px;
+    }
+
+    .checkout-address-option {
+        padding: 13px !important;
+    }
+
+    .checkout-payment-option {
+        gap: 10px;
+        padding: 13px;
+    }
+
+    .checkout-payment-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 19px;
+    }
+}
+
+@media (max-width: 420px) {
+    #checkout-new-address {
+        padding: 14px;
+    }
+
+    #checkout-new-address > .fw-semibold {
+        font-size: 14px;
+    }
+
+    #checkout-new-address .form-label {
+        font-size: 13px;
+    }
+
+    .checkout-payment-desc {
+        font-size: 12px;
+    }
+}

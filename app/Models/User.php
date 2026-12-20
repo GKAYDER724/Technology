@@ -129,4 +129,9 @@ class User extends Authenticatable implements FilamentUser, HasName
             'user_id'
         );
     }
+
+    public function addresses(): HasMany
+    {
+        return $this->hasMany(UserAddress::class, 'user_id', 'user_id');
+    }
 }

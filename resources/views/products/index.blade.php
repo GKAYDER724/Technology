@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Tất cả sản phẩm | ElectroTech Vietnam')
@@ -36,13 +35,8 @@
 
                 <i class="bi bi-search"></i>
 
-                <input
-                    type="text"
-                    name="search"
-                    value="{{ $search }}"
-                    placeholder="Tìm theo tên sản phẩm..."
-                    aria-label="Tìm sản phẩm"
-                >
+                <input type="text" name="search" value="{{ $search }}" placeholder="Tìm theo tên sản phẩm..."
+                    aria-label="Tìm sản phẩm">
 
                 <button type="submit" aria-label="Tìm kiếm">
                     <i class="bi bi-arrow-right"></i>
@@ -82,13 +76,8 @@
                         {{-- TẤT CẢ SẢN PHẨM --}}
                         <label class="filter-option {{ $selectedCategory === 'all' ? 'selected' : '' }}">
 
-                            <input
-                                type="radio"
-                                name="category"
-                                value="all"
-                                {{ $selectedCategory === 'all' ? 'checked' : '' }}
-                                onchange="this.form.submit()"
-                            >
+                            <input type="radio" name="category" value="all"
+                                {{ $selectedCategory === 'all' ? 'checked' : '' }} onchange="this.form.submit()">
 
                             <span>Tất cả sản phẩm</span>
 
@@ -116,13 +105,8 @@
                         @foreach ($priceRanges as $value => $label)
                             <label class="filter-option {{ $selectedPrice === $value ? 'selected' : '' }}">
 
-                                <input
-                                    type="radio"
-                                    name="price"
-                                    value="{{ $value }}"
-                                    {{ $selectedPrice === $value ? 'checked' : '' }}
-                                    onchange="this.form.submit()"
-                                >
+                                <input type="radio" name="price" value="{{ $value }}"
+                                    {{ $selectedPrice === $value ? 'checked' : '' }} onchange="this.form.submit()">
 
                                 <span>{{ $label }}</span>
 
@@ -139,13 +123,8 @@
                     <div class="filter-stock">
 
                         <label>
-                            <input
-                                type="checkbox"
-                                name="in_stock"
-                                value="1"
-                                {{ $inStockOnly ? 'checked' : '' }}
-                                onchange="this.form.submit()"
-                            >
+                            <input type="checkbox" name="in_stock" value="1" {{ $inStockOnly ? 'checked' : '' }}
+                                onchange="this.form.submit()">
 
                             <span>Chỉ hiện sản phẩm còn hàng</span>
                         </label>
@@ -178,13 +157,11 @@
                         @endphp
 
                         @foreach ($sortOptions as $value => $label)
-                            <a
-                                href="{{ request()->fullUrlWithQuery([
-                                    'sort' => $value,
-                                    'page' => null,
-                                ]) }}"
-                                class="sort-link {{ $sort === $value ? 'active' : '' }}"
-                            >
+                            <a href="{{ request()->fullUrlWithQuery([
+                                'sort' => $value,
+                                'page' => null,
+                            ]) }}"
+                                class="sort-link {{ $sort === $value ? 'active' : '' }}">
                                 {{ $label }}
                             </a>
                         @endforeach
@@ -199,7 +176,6 @@
                     <div class="catalog-product-grid">
 
                         @foreach ($products as $product)
-
                             @php
                                 // GIÁ BÁN THỰC TẾ
                                 $sellingPrice =
@@ -214,7 +190,8 @@
                                     $product->sale_price > 0 &&
                                     $product->sale_price < $product->base_price
                                         ? round(
-                                            (($product->base_price - $product->sale_price) / $product->base_price) * 100
+                                            (($product->base_price - $product->sale_price) / $product->base_price) *
+                                                100,
                                         )
                                         : 0;
 
@@ -222,7 +199,6 @@
                                 $imagePath = trim((string) ($product->product_image ?? ''));
 
                                 if ($imagePath !== '') {
-
                                     // ẢNH TỪ URL BÊN NGOÀI
                                     if (preg_match('/^(https?:)?\/\//i', $imagePath)) {
                                         $imageUrl = $imagePath;
@@ -232,15 +208,10 @@
                                         $imagePath = ltrim($imagePath, '/');
 
                                         // Loại bỏ tiền tố không cần thiết
-                                        $imagePath = preg_replace(
-                                            '/^(public\/)?storage\//i',
-                                            '',
-                                            $imagePath
-                                        );
+                                        $imagePath = preg_replace('/^(public\/)?storage\//i', '', $imagePath);
 
                                         $imageUrl = asset('storage/' . $imagePath);
                                     }
-
                                 } else {
                                     $imageUrl = asset('images/no-image.png');
                                 }
@@ -249,17 +220,11 @@
                             <article class="catalog-product-card">
 
                                 {{-- ẢNH SẢN PHẨM --}}
-                                <a
-                                    href="{{ route('products.show', $product->product_id) }}"
-                                    class="catalog-product-image"
-                                >
+                                <a href="{{ route('products.show', $product->product_id) }}" class="catalog-product-image">
 
-                                    <img
-                                        src="{{ $imageUrl }}"
-                                        alt="{{ $product->name }}"
+                                    <img src="{{ $imageUrl }}" alt="{{ $product->name }}"
                                         loading="{{ $loop->index < 6 ? 'eager' : 'lazy' }}"
-                                        onerror="this.onerror=null;this.src='{{ asset('images/no-image.png') }}';"
-                                    >
+                                        onerror="this.onerror=null;this.src='{{ asset('images/no-image.png') }}';">
 
                                     {{-- NHÃN GIẢM GIÁ --}}
                                     @if ($discount > 0)
@@ -281,10 +246,8 @@
                                     </div>
 
                                     {{-- TÊN SẢN PHẨM --}}
-                                    <a
-                                        href="{{ route('products.show', $product->product_id) }}"
-                                        class="catalog-product-name"
-                                    >
+                                    <a href="{{ route('products.show', $product->product_id) }}"
+                                        class="catalog-product-name">
                                         {{ $product->name }}
                                     </a>
 
@@ -311,71 +274,104 @@
                                     {{-- TÌNH TRẠNG KHO VÀ NÚT THAO TÁC --}}
                                     <div class="catalog-product-actions">
 
-                                        <span class="catalog-stock">
-
+                                        {{-- CHỈ HIỂN THỊ TRẠNG THÁI KHO --}}
+                                        <span class="catalog-stock {{ $product->stock > 0 ? 'in-stock' : 'out-stock' }}">
                                             @if ($product->stock > 0)
-                                                <i class="bi bi-box-seam"></i>
-                                                Còn {{ $product->stock }} sản phẩm
+                                                <i class="bi bi-check-circle-fill"></i>
+                                                Còn hàng
                                             @else
-                                                <span class="text-danger">
-                                                    <i class="bi bi-x-circle"></i>
-                                                    Hết hàng
-                                                </span>
+                                                <i class="bi bi-x-circle-fill"></i>
+                                                Hết hàng
                                             @endif
-
                                         </span>
 
                                         <div class="catalog-action-buttons">
 
-                                            {{-- CHI TIẾT --}}
-                                            <a
-                                                href="{{ route('products.show', $product->product_id) }}"
-                                                class="catalog-detail-btn"
-                                            >
+                                            {{-- NÚT CHI TIẾT --}}
+                                            <a href="{{ route('products.show', $product->product_id) }}"
+                                                class="catalog-detail-btn">
+                                                <i class="bi bi-eye"></i>
                                                 Chi tiết
                                             </a>
 
-                                            {{-- THÊM GIỎ HÀNG --}}
                                             @if ($product->stock > 0)
+                                                {{-- SẢN PHẨM CÓ BIẾN THỂ: PHẢI CHỌN PHIÊN BẢN --}}
+                                                @if (($product->active_variants_count ?? 0) > 0)
+                                                    <a href="{{ route('products.show', $product->product_id) }}"
+                                                        class="catalog-cart-btn"
+                                                        title="Chọn phiên bản trước khi thêm giỏ hàng"
+                                                        aria-label="Chọn phiên bản">
+                                                        <i class="bi bi-cart3"></i>
+                                                    </a>
 
-                                                @auth
-                                                    <form
-                                                        method="POST"
-                                                        action="{{ route('cart.add', $product->product_id) }}"
-                                                    >
-                                                        @csrf
+                                                    <a href="{{ route('products.show', $product->product_id) }}"
+                                                        class="catalog-buy-now-btn" title="Chọn phiên bản trước khi mua">
+                                                        <i class="bi bi-lightning-charge-fill"></i>
+                                                        Mua ngay
+                                                    </a>
+                                                @else
+                                                    {{-- SẢN PHẨM KHÔNG CÓ BIẾN THỂ --}}
 
-                                                        <input type="hidden" name="quantity" value="1">
+                                                    @auth
+                                                        {{-- THÊM GIỎ HÀNG --}}
+                                                        <form method="POST"
+                                                            action="{{ route('cart.add', $product->product_id) }}">
+                                                            @csrf
 
-                                                        <button
-                                                            type="submit"
-                                                            class="catalog-cart-btn"
-                                                            aria-label="Thêm vào giỏ hàng"
-                                                        >
+                                                            <input type="hidden" name="quantity" value="1">
+
+                                                            <button type="submit" class="catalog-cart-btn"
+                                                                aria-label="Thêm vào giỏ hàng" title="Thêm vào giỏ hàng">
+                                                                <i class="bi bi-cart3"></i>
+                                                            </button>
+                                                        </form>
+
+                                                        {{-- MUA NGAY --}}
+                                                        <form method="POST"
+                                                            action="{{ route('cart.add', $product->product_id) }}">
+                                                            @csrf
+
+                                                            <input type="hidden" name="quantity" value="1">
+                                                            <input type="hidden" name="buy_now" value="1">
+
+                                                            <button type="submit" class="catalog-buy-now-btn">
+                                                                <i class="bi bi-lightning-charge-fill"></i>
+                                                                Mua ngay
+                                                            </button>
+                                                        </form>
+                                                    @else
+                                                        {{-- KHÁCH CHƯA ĐĂNG NHẬP --}}
+                                                        <button type="button" class="catalog-cart-btn"
+                                                            title="Đăng nhập để thêm giỏ hàng" onclick="requireLoginToCart()">
                                                             <i class="bi bi-cart3"></i>
                                                         </button>
-                                                    </form>
-                                                @else
-                                                    <button
-                                                        type="button"
-                                                        class="catalog-cart-btn"
-                                                        aria-label="Đăng nhập để thêm vào giỏ hàng"
-                                                        onclick="requireLoginToCart()"
-                                                    >
-                                                        <i class="bi bi-cart3"></i>
-                                                    </button>
-                                                @endauth
 
+                                                        <button type="button" class="catalog-buy-now-btn"
+                                                            onclick="requireLoginToCart()">
+                                                            <i class="bi bi-lightning-charge-fill"></i>
+                                                            Mua ngay
+                                                        </button>
+
+                                                    @endauth
+                                                @endif
+                                            @else
+                                                {{-- HẾT HÀNG --}}
+                                                <button type="button" class="catalog-cart-btn disabled" disabled
+                                                    title="Sản phẩm đã hết hàng">
+                                                    <i class="bi bi-cart3"></i>
+                                                </button>
+
+                                                <button type="button" class="catalog-buy-now-btn disabled" disabled>
+                                                    <i class="bi bi-lightning-charge-fill"></i>
+                                                    Mua ngay
+                                                </button>
                                             @endif
 
                                         </div>
-
                                     </div>
-
                                 </div>
 
                             </article>
-
                         @endforeach
 
                     </div>
@@ -384,9 +380,7 @@
                     <div class="catalog-pagination">
                         {{ $products->links() }}
                     </div>
-
                 @else
-
                     {{-- KHÔNG TÌM THẤY SẢN PHẨM --}}
                     <div class="catalog-empty">
 
@@ -438,6 +432,7 @@
                 'aria-label',
                 isOpen ? 'Thu gọn danh mục con' : 'Mở danh mục con'
             );
+
 
         });
     </script>

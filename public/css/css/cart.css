@@ -1,0 +1,916 @@
+/* =========================================
+   ELECTROTECH - SHOPPING CART PAGE
+========================================= */
+
+.et-cart-page {
+    --cart-primary: #1760ff;
+    --cart-text: #101d36;
+    --cart-muted: #8293ad;
+    --cart-border: #e4ebf4;
+    --cart-bg: #f7f9fc;
+    --cart-green: #00a878;
+
+    min-height: 560px;
+    padding: 20px 20px 48px;
+    background: var(--cart-bg);
+    color: var(--cart-text);
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.et-cart-page *,
+.et-cart-page *::before,
+.et-cart-page *::after {
+    box-sizing: border-box;
+}
+
+.et-cart-container {
+    width: 100%;
+    max-width: 948px;
+    margin: 0 auto;
+}
+
+/* Breadcrumb */
+
+.et-cart-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 18px;
+    margin-bottom: 20px;
+    color: var(--cart-muted);
+    font-size: 11px;
+}
+
+.et-cart-breadcrumb a {
+    color: #7186a5;
+    text-decoration: none;
+}
+
+.et-cart-breadcrumb a:hover {
+    color: var(--cart-primary);
+}
+
+.et-cart-breadcrumb i {
+    font-size: 9px;
+}
+
+.et-cart-breadcrumb span {
+    color: var(--cart-text);
+    font-weight: 600;
+}
+
+/* Page heading */
+
+.et-cart-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.et-cart-heading h1 {
+    margin: 0;
+    color: #101d36;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.et-cart-clear {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 0;
+    border: 0;
+    background: transparent;
+    color: #8494ad;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.et-cart-clear:hover {
+    color: #ef4444;
+}
+
+/* Main columns */
+
+.et-cart-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2.12fr) minmax(270px, 1fr);
+    align-items: start;
+    gap: 24px;
+}
+
+.et-cart-left,
+.et-cart-right {
+    min-width: 0;
+}
+
+.et-cart-right {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* White panels */
+
+.et-cart-products,
+.et-cart-panel {
+    border: 1px solid var(--cart-border);
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .025);
+}
+
+.et-cart-products {
+    padding: 0 16px;
+}
+
+/* Product row */
+
+.et-cart-product {
+    display: grid;
+    grid-template-columns: 62px minmax(0, 1fr) auto 68px 16px;
+    align-items: center;
+    gap: 11px;
+    min-height: 91px;
+    padding: 16px 0 13px;
+    border-bottom: 1px solid #edf1f7;
+}
+
+.et-cart-product-image {
+    display: block;
+    width: 62px;
+    height: 62px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #fff1a9;
+}
+
+.et-cart-product-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .2s ease;
+}
+
+.et-cart-product-image:hover img {
+    transform: scale(1.05);
+}
+
+.et-cart-product-info {
+    min-width: 0;
+}
+
+.et-cart-brand {
+    display: block;
+    margin-bottom: 4px;
+    color: #8395b2;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.et-cart-product-name {
+    display: -webkit-box;
+    overflow: hidden;
+    color: #10203d;
+    font-size: 11px;
+    font-weight: 750;
+    line-height: 1.5;
+    text-decoration: none;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.et-cart-product-name:hover {
+    color: var(--cart-primary);
+}
+
+.et-cart-product-info p {
+    margin: 5px 0 0;
+    color: #8393ad;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.et-cart-product-info p strong {
+    color: #4b5e79;
+    font-weight: 600;
+}
+
+.et-cart-product-price {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    white-space: nowrap;
+}
+
+.et-cart-product-price strong {
+    color: #101d36;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.et-cart-product-price span {
+    color: #8a9ab2;
+    font-size: 9px;
+}
+
+/* =====================================
+   ELECTROTECH - CART ACTIONS
+===================================== */
+
+.et-cart-page .et-cart-quantity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 100px;
+    min-width: 100px;
+    margin: 0;
+}
+
+/* Form số lượng */
+.et-cart-page .et-quantity-form {
+    width: 100%;
+    margin: 0;
+}
+
+/* Nhóm nút - input + */
+.et-cart-page .et-quantity-control {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 4px;
+    width: 100%;
+}
+
+/* Nút cộng trừ */
+.et-cart-page .et-qty-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 25px;
+    width: 25px;
+    height: 29px;
+    padding: 0;
+
+    border: 1px solid #dce4ef;
+    border-radius: 6px;
+    background: #fff;
+
+    color: #172554;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.et-cart-page .et-qty-btn:hover {
+    background: #fff5cc;
+    border-color: #f5c400;
+}
+
+/* Ô số lượng */
+.et-cart-page .et-qty-input {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 29px;
+    padding: 0 2px;
+
+    border: 1px solid #dce4ef;
+    border-radius: 6px;
+
+    background: #fff;
+    color: #172554;
+
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    outline: none;
+}
+
+.et-cart-page .et-qty-input:focus {
+    border-color: #2563eb;
+}
+
+/* Nút xóa */
+.et-cart-page .et-remove-form {
+    display: block;
+    width: 100%;
+    margin: 0;
+    text-align: center;
+}
+
+.et-cart-page .et-remove-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+
+    padding: 2px 4px;
+    border: none;
+    background: transparent;
+
+    color: #ef4444;
+    font-size: 11px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.et-cart-page .et-remove-btn:hover {
+    color: #b91c1c;
+    text-decoration: underline;
+}
+
+/* Continue shopping */
+
+.et-cart-continue {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 0 3px;
+}
+
+.et-cart-continue a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--cart-primary);
+    font-size: 10px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.et-cart-continue a:hover {
+    text-decoration: underline;
+}
+
+.et-cart-continue > span {
+    color: #8494ad;
+    font-size: 10px;
+    text-align: right;
+}
+
+/* Coupon panel */
+
+.et-cart-panel {
+    padding: 16px;
+}
+
+.et-cart-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 12px;
+    color: #13213b;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.et-cart-panel-title > i {
+    color: var(--cart-primary);
+    font-size: 13px;
+}
+
+.et-coupon-applied {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 9px;
+    border: 1px solid #91f0c4;
+    border-radius: 10px;
+    background: #f0fdf6;
+}
+
+.et-coupon-applied[hidden] {
+    display: none;
+}
+
+.et-coupon-applied > div {
+    min-width: 0;
+}
+
+.et-coupon-applied strong {
+    display: block;
+    color: #008e63;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.et-coupon-applied p {
+    margin: 3px 0 0;
+    color: #168e6d;
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+.et-coupon-applied > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 20px;
+    height: 24px;
+    border: 0;
+    background: transparent;
+    color: #8da1b6;
+    cursor: pointer;
+}
+
+.et-coupon-applied > button:hover {
+    color: #ef4444;
+}
+
+
+/* =========================================
+   CART - VOUCHER LIST
+========================================= */
+
+/* Từng voucher */
+.et-coupon-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+
+    background: #ffffff;
+    border: 1px solid #e5eaf1;
+    border-radius: 12px;
+
+    box-sizing: border-box;
+    transition: all 0.2s ease;
+}
+
+/* Hiệu ứng khi rê chuột */
+.et-coupon-option:hover {
+    border-color: #2563eb;
+    background: #f8fbff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+}
+
+/* Khối thông tin voucher */
+.et-coupon-option > div {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Mã voucher */
+.et-coupon-option strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #174ea6;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+}
+
+/* Nội dung mô tả */
+.et-coupon-option p,
+.et-coupon-option small {
+    display: block;
+    margin: 3px 0 0;
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* Nút dùng voucher */
+.et-coupon-use-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    padding: 7px 11px;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+
+    background: #ffffff;
+    color: #2563eb !important;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none !important;
+    white-space: nowrap;
+
+    transition: all 0.2s ease;
+}
+
+.et-coupon-use-btn:hover {
+    color: #ffffff !important;
+    background: #2563eb;
+    border-color: #2563eb;
+}
+
+/* Điện thoại */
+@media (max-width: 576px) {
+    .et-coupon-option {
+        gap: 8px;
+        padding: 10px;
+        border-radius: 10px;
+    }
+
+    .et-coupon-option strong {
+        font-size: 12px;
+    }
+
+    .et-coupon-option p,
+    .et-coupon-option small {
+        font-size: 10px;
+    }
+
+    .et-coupon-use-btn {
+        padding: 6px 8px;
+        font-size: 11px;
+    }
+}
+
+
+/* Order summary */
+
+.et-order-summary .et-cart-panel-title {
+    margin-bottom: 14px;
+}
+
+.et-summary-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    color: #657994;
+    font-size: 10px;
+}
+
+.et-summary-row > span {
+    line-height: 1.5;
+}
+
+.et-summary-row > strong {
+    color: #16243c;
+    font-size: 10px;
+    font-weight: 750;
+    text-align: right;
+}
+
+.et-summary-row .et-free-shipping {
+    color: #00a878;
+}
+
+.et-summary-row .et-discount-value {
+    color: #00a878;
+}
+
+.et-discount-row > span,
+.et-discount-row > strong {
+    color: #00a878;
+    font-weight: 700;
+}
+
+.et-summary-divider {
+    height: 1px;
+    margin: 13px 0;
+    background: #edf1f7;
+}
+
+.et-summary-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.et-summary-total > span {
+    color: #10203a;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.et-summary-total > strong {
+    color: var(--cart-primary);
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: -.5px;
+    white-space: nowrap;
+}
+
+.et-vat-note {
+    margin: 6px 0 13px;
+    color: #90a0ba;
+    font-size: 9px;
+    text-align: right;
+}
+
+.et-cart-checkout-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    min-height: 37px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--cart-primary);
+    box-shadow: 0 3px 6px rgba(23, 96, 255, .16);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    text-align: center;
+    text-decoration: none;
+    transition: background .2s, transform .2s;
+}
+
+.et-cart-checkout-btn:hover {
+    transform: translateY(-1px);
+    background: #064ee7;
+    color: #fff;
+}
+
+.et-cart-checkout-btn.is-disabled {
+    pointer-events: none;
+    background: #9baac0;
+    box-shadow: none;
+}
+
+.et-cart-security {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 12px;
+    padding-top: 11px;
+    border-top: 1px solid #edf1f7;
+}
+
+.et-cart-security p {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0;
+    color: #7589a5;
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+.et-cart-security p:first-child i {
+    color: #00ad7d;
+}
+
+.et-cart-security p:last-child i {
+    color: var(--cart-primary);
+}
+
+/* Empty cart */
+
+.et-cart-empty {
+    padding: 38px 20px;
+    border: 1px solid var(--cart-border);
+    border-radius: 13px;
+    background: #fff;
+    text-align: center;
+}
+
+.et-cart-empty[hidden] {
+    display: none;
+}
+
+.et-cart-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: #edf3ff;
+    color: var(--cart-primary);
+    font-size: 24px;
+}
+
+.et-cart-empty h2 {
+    margin: 0 0 8px;
+    color: #14223c;
+    font-size: 16px;
+}
+
+.et-cart-empty p {
+    margin: 0 0 18px;
+    color: #8292a9;
+    font-size: 11px;
+}
+
+.et-cart-primary-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 17px;
+    border-radius: 8px;
+    background: var(--cart-primary);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.et-cart-primary-btn:hover {
+    background: #064ee7;
+    color: #fff;
+}
+
+/* Responsive */
+
+@media (min-width: 1500px) {
+    .et-cart-container {
+        max-width: 1080px;
+    }
+}
+
+@media (max-width: 900px) {
+    .et-cart-page {
+        padding: 18px 16px 35px;
+    }
+
+    .et-cart-layout {
+        grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+        gap: 16px;
+    }
+
+    .et-cart-product {
+        grid-template-columns: 54px minmax(0, 1fr) 62px;
+        gap: 9px;
+    }
+
+    .et-cart-product-image {
+        width: 54px;
+        height: 54px;
+    }
+
+    .et-cart-product-price {
+        grid-column: 2;
+        align-items: flex-start;
+    }
+
+    .et-cart-quantity {
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+    }
+
+    .et-cart-remove {
+        grid-column: 3;
+        grid-row: 2;
+        justify-self: end;
+    }
+
+    .et-cart-product-info {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .et-cart-product-price {
+        grid-row: 2;
+    }
+}
+
+@media (max-width: 680px) {
+    .et-cart-page {
+        padding: 15px 12px 30px;
+    }
+
+    .et-cart-breadcrumb {
+        margin-bottom: 15px;
+    }
+
+    .et-cart-heading {
+        align-items: flex-start;
+    }
+
+    .et-cart-heading h1 {
+        font-size: 17px;
+    }
+
+    .et-cart-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 15px;
+    }
+
+    .et-cart-right {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .et-cart-product {
+        grid-template-columns: 58px minmax(0, 1fr) auto;
+        gap: 9px;
+        padding: 13px 0;
+    }
+
+    .et-cart-product-image {
+        width: 58px;
+        height: 58px;
+        grid-column: 1;
+        grid-row: 1 / span 2;
+    }
+
+    .et-cart-product-info {
+        grid-column: 2 / 4;
+        grid-row: 1;
+    }
+
+    .et-cart-product-price {
+        grid-column: 2;
+        grid-row: 2;
+        align-items: flex-start;
+    }
+
+    .et-cart-quantity {
+        grid-column: 3;
+        grid-row: 2;
+        justify-self: end;
+        align-self: center;
+    }
+
+    .et-cart-remove {
+        position: absolute;
+        width: 24px;
+        height: 24px;
+    }
+
+    .et-cart-product {
+        position: relative;
+        padding-right: 2px;
+    }
+
+    .et-cart-remove {
+        top: 4px;
+        right: 0;
+    }
+
+    .et-cart-product-info {
+        padding-right: 23px;
+    }
+
+    .et-cart-continue {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+        padding-bottom: 5px;
+    }
+
+    .et-cart-continue > span {
+        text-align: left;
+    }
+
+    .et-cart-panel {
+        padding: 14px;
+    }
+
+    .et-summary-total > strong {
+        font-size: 19px;
+    }
+}
+
+@media (max-width: 360px) {
+    .et-cart-heading h1 {
+        font-size: 15px;
+    }
+
+    .et-cart-clear {
+        font-size: 9px;
+    }
+
+    .et-cart-product {
+        grid-template-columns: 48px minmax(0, 1fr) auto;
+        gap: 7px;
+    }
+
+    .et-cart-product-image {
+        width: 48px;
+        height: 48px;
+    }
+
+    .et-cart-product-name {
+        font-size: 10px;
+    }
+
+    .et-cart-product-price strong {
+        font-size: 10px;
+    }
+}

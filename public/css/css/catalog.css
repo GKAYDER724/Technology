@@ -1,0 +1,1258 @@
+/* =========================================================
+   ELECTROTECH - PRODUCT CATALOG PAGE
+   Match screenshot: sidebar + 3-column product grid
+========================================================= */
+
+.catalog-page {
+    width: min(1320px, calc(100% - 40px));
+    margin: 0 auto;
+    padding-bottom: 36px;
+    color: #15213a;
+    font-size: 11px;
+}
+
+/* =========================================================
+   CATALOG BREADCRUMB
+========================================================= */
+
+.catalog-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 17px;
+    padding: 3px 2px;
+
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.catalog-breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    color: #64748b;
+    text-decoration: none;
+    transition: color .2s ease;
+}
+
+.catalog-breadcrumb a:hover {
+    color: #2563eb;
+}
+
+.catalog-breadcrumb i {
+    color: #cbd5e1;
+    font-size: 10px;
+}
+
+.catalog-breadcrumb span {
+    color: #2563eb;
+    font-weight: 700;
+}
+
+/* =========================================================
+   CATALOG TITLE BOX
+========================================================= */
+
+.catalog-title-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+
+    padding: 23px 25px;
+    margin-bottom: 19px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 15px;
+    background: linear-gradient(120deg, #ffffff 0%, #f5f9ff 100%);
+    box-shadow: 0 4px 15px rgba(15, 23, 42, .045);
+}
+
+/* Tiêu đề */
+
+.catalog-title-box h1 {
+    position: relative;
+    margin: 0 0 8px;
+    color: #172554;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -.5px;
+    line-height: 1.3;
+}
+
+.catalog-title-box h1::after {
+    content: "";
+    display: block;
+    width: 48px;
+    height: 3px;
+    margin-top: 9px;
+    border-radius: 10px;
+    background: #2563eb;
+}
+
+.catalog-title-box p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.6;
+}
+
+.catalog-title-box p strong {
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+/* =========================================================
+   CATALOG SEARCH
+========================================================= */
+
+.catalog-search {
+    width: 380px;
+    max-width: 48%;
+    height: 46px;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 0 6px 0 15px;
+
+    border: 1px solid #dbe3ef;
+    border-radius: 10px;
+    background: #fff;
+
+    box-shadow: 0 2px 7px rgba(15, 23, 42, .035);
+    transition: all .25s ease;
+}
+
+/* Icon tìm kiếm */
+
+.catalog-search > i {
+    flex-shrink: 0;
+    color: #94a3b8;
+    font-size: 16px;
+    transition: color .2s ease;
+}
+
+/* Ô nhập */
+
+.catalog-search input[type="text"] {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+
+    color: #1e293b;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.catalog-search input[type="text"]::placeholder {
+    color: #a0aabc;
+    font-weight: 400;
+}
+
+/* Nút tìm kiếm */
+
+.catalog-search button {
+    flex-shrink: 0;
+    width: 35px;
+    height: 35px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 0;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #fff;
+
+    font-size: 15px;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.catalog-search button:hover {
+    background: #1d4ed8;
+    transform: translateX(2px);
+}
+
+/* Hiệu ứng khi focus */
+
+.catalog-search:focus-within {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+}
+
+.catalog-search:focus-within > i {
+    color: #2563eb;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 992px) {
+    .catalog-title-box {
+        padding: 20px;
+        gap: 18px;
+    }
+
+    .catalog-search {
+        width: 330px;
+    }
+
+    .catalog-title-box h1 {
+        font-size: 22px;
+    }
+}
+
+@media (max-width: 768px) {
+    .catalog-title-box {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 17px;
+        padding: 19px;
+    }
+
+    .catalog-title-box h1 {
+        font-size: 21px;
+    }
+
+    .catalog-search {
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .catalog-breadcrumb {
+        gap: 7px;
+        font-size: 11px;
+    }
+
+    .catalog-title-box {
+        padding: 16px;
+        border-radius: 12px;
+    }
+
+    .catalog-title-box h1 {
+        font-size: 19px;
+    }
+
+    .catalog-title-box p {
+        font-size: 12px;
+    }
+
+    .catalog-search {
+        height: 43px;
+    }
+
+    .catalog-search input[type="text"] {
+        font-size: 11px;
+    }
+}
+
+/* =========================================================
+   MAIN LAYOUT
+========================================================= */
+
+.catalog-layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+    margin-top: 18px;
+}
+
+/* =========================================================
+   FILTER SIDEBAR
+========================================================= */
+
+.catalog-sidebar {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, .045);
+}
+
+.catalog-sidebar form {
+    margin: 0;
+}
+
+/* Tiêu đề bộ lọc */
+
+.filter-header {
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 16px;
+    background: #f8faff;
+    border-bottom: 1px solid #e9edf5;
+}
+
+.filter-header h2 {
+    margin: 0;
+    color: #1e293b;
+    font-size: 14px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.filter-header h2 i {
+    margin-right: 7px;
+    color: #2563eb;
+    font-size: 15px;
+}
+
+.filter-reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color .2s;
+}
+
+.filter-reset:hover {
+    color: #2563eb;
+}
+
+/* Các nhóm bộ lọc */
+
+.filter-section {
+    margin: 0 15px;
+    padding: 19px 0 16px;
+    border-bottom: 1px solid #edf1f6;
+}
+
+.filter-section h3 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 13px;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .3px;
+}
+
+/* Từng lựa chọn */
+
+.filter-option {
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 10px;
+    margin: 4px 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.filter-option:hover {
+    background: #f1f6ff;
+    color: #2563eb;
+}
+
+.filter-option.selected {
+    background: #eff6ff;
+    border-color: #dbeafe;
+    color: #1d4ed8;
+    font-weight: 700;
+}
+
+.filter-option input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.filter-option span {
+    flex: 1;
+    line-height: 1.45;
+}
+
+.filter-option > i {
+    color: #2563eb;
+    font-size: 15px;
+}
+
+/* Lọc theo thương hiệu nếu có sử dụng */
+
+.brand-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.brand-chip {
+    min-height: 30px;
+    padding: 5px 11px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fff;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .2s;
+}
+
+.brand-chip:hover {
+    border-color: #93b4ff;
+    background: #f8faff;
+    color: #2563eb;
+}
+
+.brand-chip.active {
+    border-color: #2563eb;
+    background: #2563eb;
+    color: #fff;
+}
+
+/* Chỉ hiện sản phẩm còn hàng */
+
+.filter-stock {
+    padding: 17px 15px;
+    background: #fafcff;
+}
+
+.filter-stock label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.filter-stock input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+/* =========================================================
+   CATALOG SORT BAR - ELECTROTECH
+========================================================= */
+
+.catalog-sortbar {
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 17px;
+    margin-bottom: 16px;
+
+    border: 1px solid #e5eaf2;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #ffffff, #f8faff);
+    box-shadow: 0 3px 12px rgba(15, 23, 42, .04);
+}
+
+/* Tiêu đề sắp xếp */
+
+.sort-caption {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.sort-caption i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 16px;
+}
+
+/* Danh sách nút sắp xếp */
+
+.sort-options {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+/* Nút mặc định */
+
+.sort-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 37px;
+    padding: 7px 16px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #fff;
+
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+
+    transition: all .2s ease;
+}
+
+/* Hover */
+
+.sort-link:hover {
+    border-color: #93b4fd;
+    background: #eff6ff;
+    color: #2563eb;
+    transform: translateY(-1px);
+}
+
+/* Đang được chọn */
+
+.sort-link.active {
+    border-color: #2563eb;
+    background: #2563eb;
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, .2);
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+    .catalog-sortbar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+        padding: 13px;
+    }
+
+    .sort-options {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .sort-link {
+        flex: 1;
+        min-width: 100px;
+    }
+}
+
+@media (max-width: 480px) {
+    .sort-caption {
+        font-size: 12px;
+    }
+
+    .sort-options {
+        gap: 6px;
+    }
+
+    .sort-link {
+        min-width: 0;
+        padding: 7px 10px;
+        font-size: 11px;
+    }
+}
+
+/* =========================================================
+   PRODUCT GRID
+========================================================= */
+
+.catalog-product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.catalog-product-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 10px;
+    border: 1px solid #e9edf4;
+    border-radius: 13px;
+    background: #fff;
+    transition: transform .2s ease, box-shadow .2s ease,
+        border-color .2s ease;
+}
+
+.catalog-product-card:hover {
+    transform: translateY(-2px);
+    border-color: #d5e0f1;
+    box-shadow: 0 7px 18px rgba(15, 23, 42, .06);
+}
+
+/* Product image */
+
+.catalog-product-image {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 9px;
+    background: #f1f5f9;
+}
+
+.catalog-product-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .3s ease;
+}
+
+.catalog-product-card:hover .catalog-product-image img {
+    transform: scale(1.035);
+}
+
+.catalog-discount {
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 18px;
+    padding: 3px 6px;
+    border-radius: 5px;
+    background: #f00649;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.catalog-bestseller {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    z-index: 2;
+    padding: 4px 6px;
+    border-radius: 5px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 8px;
+    font-weight: 750;
+}
+
+/* Product text */
+
+.catalog-product-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding-top: 10px;
+}
+
+.catalog-product-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    margin-bottom: 5px;
+    color: #94a3b8;
+    font-size: 9px;
+}
+
+.catalog-product-meta > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.catalog-rating {
+    flex-shrink: 0;
+    color: #f59e0b;
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+.catalog-rating i {
+    font-size: 9px;
+}
+
+.catalog-rating small {
+    color: #94a3b8;
+    font-size: 8px;
+}
+
+.catalog-product-name {
+    min-height: 32px;
+    display: -webkit-box;
+    overflow: hidden;
+    margin-bottom: 7px;
+    color: #172033;
+    font-size: 10px;
+    font-weight: 750;
+    line-height: 1.5;
+    text-decoration: none;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.catalog-product-name:hover {
+    color: #2563eb;
+}
+
+.catalog-product-description {
+    height: 31px;
+    overflow: hidden;
+    margin: 0 0 8px;
+    color: #8290a5;
+    font-size: 9px;
+    line-height: 1.65;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.catalog-price-line {
+    min-height: 24px;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+}
+
+.catalog-price-line strong {
+    color: #165dff;
+    font-size: 12px;
+    font-weight: 850;
+    letter-spacing: -.2px;
+}
+
+.catalog-price-line del {
+    color: #a3afc0;
+    font-size: 9px;
+    font-weight: 400;
+}
+
+/* Stock and actions */
+
+/* =====================================
+   PRODUCT NAME AND DESCRIPTION
+===================================== */
+
+/* Tên sản phẩm tối đa 2 dòng */
+.catalog-product-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.5;
+    min-height: 42px;
+    max-height: 42px;
+    word-break: break-word;
+}
+
+/* Mô tả sản phẩm tối đa 2 dòng */
+.catalog-product-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.5;
+    min-height: 42px;
+    max-height: 42px;
+    word-break: break-word;
+}
+
+/* =====================================
+   STOCK STATUS
+===================================== */
+
+.catalog-stock.in-stock {
+    color: #16a34a;
+}
+
+.catalog-stock.out-stock {
+    color: #dc2626;
+}
+
+/* =====================================
+   PRODUCT ACTION BUTTONS
+===================================== */
+
+.catalog-action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.catalog-action-buttons form {
+    margin: 0;
+}
+
+.catalog-detail-btn,
+.catalog-cart-btn,
+.catalog-buy-now-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 36px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Chi tiết */
+.catalog-detail-btn {
+    padding: 0 11px;
+    color: #374151;
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
+}
+
+.catalog-detail-btn:hover {
+    color: #fff;
+    background: #374151;
+    border-color: #374151;
+}
+
+/* Giỏ hàng */
+.catalog-cart-btn {
+    width: 36px;
+    padding: 0;
+    color: #2563eb;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+}
+
+.catalog-cart-btn:hover {
+    color: #fff;
+    background: #2563eb;
+    border-color: #2563eb;
+}
+
+/* Mua ngay */
+.catalog-buy-now-btn {
+    padding: 0 11px;
+    color: #fff;
+    background: #f97316;
+    border: 1px solid #f97316;
+}
+
+.catalog-buy-now-btn:hover {
+    color: #fff;
+    background: #ea580c;
+    border-color: #ea580c;
+    transform: translateY(-1px);
+}
+
+/* Nút bị vô hiệu hóa */
+.catalog-action-buttons .disabled,
+.catalog-action-buttons button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* Responsive */
+@media (max-width: 576px) {
+    .catalog-action-buttons {
+        gap: 5px;
+    }
+
+    .catalog-detail-btn,
+    .catalog-buy-now-btn {
+        padding: 0 8px;
+        font-size: 11px;
+    }
+
+    .catalog-cart-btn {
+        width: 34px;
+    }
+}
+
+.catalog-product-actions {
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.catalog-stock {
+    min-width: 0;
+    overflow: hidden;
+    color: #10a779;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.catalog-stock i {
+    margin-right: 2px;
+}
+
+.catalog-action-buttons {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 4px;
+}
+
+.catalog-action-buttons form {
+    margin: 0;
+}
+
+/* Empty search state */
+
+.catalog-empty {
+    padding: 60px 20px;
+    border: 1px solid #e9edf4;
+    border-radius: 12px;
+    background: #fff;
+    text-align: center;
+}
+
+.catalog-empty > i {
+    color: #94a3b8;
+    font-size: 40px;
+}
+
+.catalog-empty h2 {
+    margin: 15px 0 8px;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.catalog-empty p {
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.catalog-empty-button {
+    display: inline-flex;
+    margin-top: 10px;
+    padding: 10px 15px;
+    border-radius: 7px;
+    background: #2563eb;
+    color: #fff;
+    text-decoration: none;
+}
+
+/* CATEGORY DROPDOWN */
+.category-node {
+    width: 100%;
+}
+
+.category-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.category-row .filter-option {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+.category-toggle {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.category-toggle:hover {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.category-toggle i {
+    font-size: 13px;
+    transition: transform 0.25s ease;
+}
+
+/* Danh mục con mặc định thu gọn */
+.category-children {
+    display: none;
+    margin-left: 13px;
+    padding-left: 12px;
+    border-left: 1px solid #e2e8f0;
+}
+
+.category-node.is-open > .category-children {
+    display: block;
+}
+
+/* Xoay mũi tên khi mở */
+.category-node.is-open > .category-row .category-toggle i {
+    transform: rotate(180deg);
+}
+
+/* =========================================================
+   RESPONSIVE - CATALOG
+========================================================= */
+
+@media (max-width: 1100px) {
+    .catalog-page {
+        width: calc(100% - 30px);
+    }
+
+    .catalog-layout {
+        grid-template-columns: 205px minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .catalog-product-grid {
+        gap: 10px;
+    }
+
+    .catalog-product-card {
+        padding: 8px;
+    }
+
+    .catalog-sortbar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+        padding: 9px;
+    }
+
+    .sort-options {
+        width: 100%;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+    }
+
+    .sort-options::-webkit-scrollbar {
+        display: none;
+    }
+
+    .sort-link {
+        flex-shrink: 0;
+    }
+
+    .catalog-product-actions {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .catalog-action-buttons {
+        align-self: flex-end;
+    }
+}
+
+@media (max-width: 767px) {
+    .catalog-page {
+        width: calc(100% - 24px);
+        padding-bottom: 25px;
+    }
+
+    .catalog-breadcrumb {
+        min-height: 34px;
+        font-size: 9px;
+    }
+
+    .catalog-title-box {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 13px;
+        padding: 16px;
+    }
+
+    .catalog-title-box h1 {
+        font-size: 19px;
+    }
+
+    .catalog-search {
+        width: 100%;
+    }
+
+    .catalog-search button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 25px;
+        height: 25px;
+        flex-shrink: 0;
+        border: none;
+        border-radius: 5px;
+        background: #2563eb;
+        color: #fff;
+    }
+
+    .catalog-layout {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-top: 12px;
+    }
+
+    .catalog-sidebar {
+        width: 100%;
+    }
+
+    .filter-header {
+        min-height: 42px;
+    }
+
+    .filter-section {
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+
+    .filter-option {
+        min-height: 30px;
+    }
+
+    .catalog-results {
+        width: 100%;
+    }
+
+    .catalog-sortbar {
+        min-height: 65px;
+        justify-content: center;
+        gap: 7px;
+    }
+
+    .catalog-product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .catalog-product-card {
+        padding: 7px;
+        border-radius: 10px;
+    }
+
+    .catalog-product-info {
+        padding-top: 8px;
+    }
+
+    .catalog-product-name {
+        font-size: 10px;
+    }
+
+    .catalog-product-description {
+        font-size: 9px;
+    }
+
+    .catalog-price-line {
+        gap: 4px;
+    }
+
+    .catalog-price-line strong {
+        font-size: 11px;
+    }
+
+    .catalog-price-line del {
+        font-size: 8px;
+    }
+
+    .catalog-stock {
+        font-size: 8px;
+    }
+
+    .catalog-product-actions {
+        gap: 6px;
+    }
+
+    .catalog-detail-btn {
+        padding: 5px 7px;
+    }
+}
+
+@media (max-width: 380px) {
+    .catalog-page {
+        width: calc(100% - 16px);
+    }
+
+    .catalog-product-grid {
+        gap: 7px;
+    }
+
+    .catalog-product-card {
+        padding: 6px;
+    }
+
+    .catalog-product-meta {
+        font-size: 8px;
+    }
+
+    .catalog-rating {
+        font-size: 8px;
+    }
+
+    .catalog-product-name {
+        font-size: 9px;
+    }
+
+    .catalog-price-line strong {
+        font-size: 10px;
+    }
+
+    .catalog-detail-btn {
+        font-size: 8px;
+    }
+
+    .catalog-cart-btn {
+        width: 25px;
+        height: 25px;
+    }
+}

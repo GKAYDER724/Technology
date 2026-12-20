@@ -163,10 +163,6 @@ class AuthController extends Controller
 
     }
 
-
-
-
-
     /**
      * Gửi mã OTP quên mật khẩu.
      */

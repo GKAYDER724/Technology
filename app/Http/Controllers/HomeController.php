@@ -131,6 +131,7 @@ class HomeController extends Controller
         |
         */
 
+
         $products = DB::table('products as p')
             ->leftJoinSub($sales, 'sales', function ($join) {
                 $join->on('p.product_id', '=', 'sales.product_id');
@@ -142,10 +143,17 @@ class HomeController extends Controller
                 DB::raw('COALESCE(sales.total_revenue, 0) AS total_revenue')
             )
             ->selectSub(clone $productImageQuery, 'product_image')
+            ->selectSub(function ($query) {
+                $query->from('product_variants as pv')
+                    ->selectRaw('COUNT(*)')
+                    ->whereColumn('pv.product_id', 'p.product_id')
+                    ->where('pv.status', 'active');
+            }, 'active_variants_count')
             ->orderByRaw('COALESCE(sales.total_sold, 0) DESC')
             ->orderByDesc('p.product_id')
             ->paginate(8)
             ->withQueryString();
+
 
 
         /*

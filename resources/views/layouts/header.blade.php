@@ -28,22 +28,63 @@
                 </span>
             </a>
 
-            <form action="{{ url('/products') }}" method="GET" class="et-search">
-                <i class="bi bi-search"></i>
-                <input type="search" name="search" placeholder="Tìm iPhone 16 Pro Max, MacBook M3, Sony XM5, Bàn phím"
-                    aria-label="Tìm kiếm sản phẩm">
-                <button type="submit">Tìm kiếm</button>
-            </form>
+            <div class="et-search-wrapper">
+                <form action="{{ url('/products') }}" method="GET" class="et-search" id="etSearchForm">
+                    <i class="bi bi-search"></i>
 
-            <a href="/notifications" class="et-header-icon" aria-label="Thông báo">
+                    <input type="search" name="search" id="etSearchInput" placeholder="Tìm iPhone, MacBook, Sony..."
+                        aria-label="Tìm kiếm sản phẩm" autocomplete="off">
+
+                    <button type="submit">Tìm kiếm</button>
+                </form>
+
+                <div class="et-search-suggestions" id="etSearchSuggestions">
+                    <div class="et-search-message">
+                        Nhập ít nhất 2 ký tự để tìm sản phẩm.
+                    </div>
+                </div>
+            </div>
+
+            @php
+                $headerUnreadCount = 0;
+
+                if (Auth::check()) {
+                    $headerUnreadCount = \Illuminate\Support\Facades\DB::table('notifications')
+                        ->where('user_id', Auth::id())
+                        ->where('is_read', 0)
+                        ->count();
+                }
+            @endphp
+
+            <a href="{{ url('/notifications') }}" class="et-header-icon" aria-label="Thông báo">
                 <i class="bi bi-bell"></i>
-                <span class="et-notification-dot">2</span>
+
+                @if ($headerUnreadCount > 0)
+                    <span class="et-notification-dot" id="etNotificationCount">
+                        {{ $headerUnreadCount > 99 ? '99+' : $headerUnreadCount }}
+                    </span>
+                @endif
             </a>
+
+            @php
+                $headerCartCount = 0;
+
+                if (Auth::check()) {
+                    $headerCartCount = (int) \Illuminate\Support\Facades\DB::table('carts as c')
+                        ->leftJoin('cart_items as ci', 'ci.cart_id', '=', 'c.cart_id')
+                        ->where('c.user_id', Auth::id())
+                        ->sum('ci.quantity');
+                }
+            @endphp
 
             <a href="{{ url('/cart') }}" class="et-cart">
                 <i class="bi bi-cart3"></i>
                 <span>Giỏ hàng</span>
-                <b>1</b>
+
+                <b class="et-cart-count" id="etCartCount"
+                    @if ($headerCartCount <= 0) style="display: none;" @endif>
+                    {{ $headerCartCount > 99 ? '99+' : $headerCartCount }}
+                </b>
             </a>
 
 
@@ -190,6 +231,170 @@
                 toggleButton.innerHTML = expanded ?
                     'Thu gọn <i class="bi bi-chevron-up"></i>' :
                     'Xem thêm <i class="bi bi-chevron-down"></i>';
+            });
+
+            const input = document.getElementById('etSearchInput');
+            const suggestions = document.getElementById('etSearchSuggestions');
+            const form = document.getElementById('etSearchForm');
+
+            if (!input || !suggestions || !form) return;
+
+            const searchUrl = @json(route('products.search-suggestions'));
+
+            let timer = null;
+            let controller = null;
+
+            function escapeHtml(value) {
+                return String(value ?? '').replace(/[&<>"']/g, function(char) {
+                    return {
+                        '&': '&amp;',
+                        '<': '&lt;',
+                        '>': '&gt;',
+                        '"': '&quot;',
+                        "'": '&#039;'
+                    } [char];
+                });
+            }
+
+            function formatPrice(price) {
+                return new Intl.NumberFormat('vi-VN').format(Number(price) || 0) + '₫';
+            }
+
+            function showMessage(message) {
+                suggestions.innerHTML = `
+            <div class="et-search-message">${escapeHtml(message)}</div>
+        `;
+                suggestions.classList.add('show');
+            }
+
+            function renderProducts(products, keyword) {
+                if (!products.length) {
+                    showMessage('Không tìm thấy sản phẩm phù hợp.');
+                    return;
+                }
+
+                const itemsHtml = products.map(product => {
+                    const oldPrice = product.has_discount ?
+                        `<del class="et-search-item-old-price">
+                    ${formatPrice(product.base_price)}
+                   </del>` :
+                        '';
+
+                    return `
+                <a href="${escapeHtml(product.url)}" class="et-search-item">
+                    <img
+                        src="${escapeHtml(product.image)}"
+                        alt="${escapeHtml(product.name)}"
+                        onerror="this.onerror=null;this.src='${@json(asset('images/no-image.png'))}'"
+                    >
+
+                    <div class="et-search-item-info">
+                        <div class="et-search-item-name">
+                            ${escapeHtml(product.name)}
+                        </div>
+
+                        <div class="et-search-item-price">
+                            ${formatPrice(product.price)}
+                            ${oldPrice}
+                        </div>
+                    </div>
+                </a>
+            `;
+                }).join('');
+
+                suggestions.innerHTML = itemsHtml + `
+            <a href="/products?search=${encodeURIComponent(keyword)}"
+                class="et-search-footer">
+                Xem tất cả kết quả tìm kiếm
+            </a>
+        `;
+
+                suggestions.classList.add('show');
+            }
+
+            input.addEventListener('input', function() {
+                const keyword = input.value.trim();
+
+                clearTimeout(timer);
+
+                if (controller) {
+                    controller.abort();
+                }
+
+                if (keyword.length < 1) {
+                    showMessage('Nhập ký tự để tìm sản phẩm.');
+                    return;
+                }
+
+                timer = setTimeout(async function() {
+                    controller = new AbortController();
+
+                    showMessage('Đang tìm sản phẩm...');
+
+                    try {
+                        const response = await fetch(
+                            `${searchUrl}?keyword=${encodeURIComponent(keyword)}`, {
+                                headers: {
+                                    'Accept': 'application/json',
+                                    'X-Requested-With': 'XMLHttpRequest'
+                                },
+                                signal: controller.signal
+                            }
+                        );
+
+                        if (!response.ok) {
+                            throw new Error('Không thể tìm kiếm sản phẩm.');
+                        }
+
+                        const data = await response.json();
+
+                        if (input.value.trim() !== keyword) return;
+
+                        renderProducts(data.products || [], keyword);
+
+                    } catch (error) {
+                        if (error.name === 'AbortError') return;
+
+                        showMessage('Có lỗi xảy ra khi tìm kiếm. Vui lòng thử lại.');
+                    }
+                }, 300);
+            });
+
+            input.addEventListener('focus', function() {
+                if (input.value.trim().length >= 2) {
+                    suggestions.classList.add('show');
+                }
+            });
+
+            document.addEventListener('click', function(event) {
+                if (!event.target.closest('.et-search-wrapper')) {
+                    suggestions.classList.remove('show');
+                }
+            });
+
+            form.addEventListener('submit', function(event) {
+                if (!input.value.trim()) {
+                    event.preventDefault();
+                    input.focus();
+                }
+            });
+            // ========================================
+            // CẬP NHẬT SỐ LƯỢNG GIỎ HÀNG TỨC THỜI
+            // ========================================
+            window.updateEtCartCount = function(count) {
+                const cartBadge = document.getElementById('etCartCount');
+
+                if (!cartBadge) return;
+
+                count = Math.max(0, Number(count) || 0);
+
+                cartBadge.textContent = count > 99 ? '99+' : count;
+                cartBadge.style.display = count > 0 ? 'inline-flex' : 'none';
+            };
+
+            // Nhận sự kiện cập nhật giỏ hàng từ các trang khác
+            document.addEventListener('et:cart-updated', function(event) {
+                window.updateEtCartCount(event.detail?.count);
             });
         });
     </script>

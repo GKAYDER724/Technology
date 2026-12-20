@@ -1,0 +1,280 @@
+/* =========================================================
+   ELECTROTECH FOOTER
+========================================================= */
+
+.et-footer {
+    margin-top: 55px;
+    color: #cbd5e1;
+    background: #101b2e;
+    font-family: inherit;
+}
+
+/* =========================================================
+   BENEFITS - CHÍNH SÁCH DỊCH VỤ
+========================================================= */
+
+.et-footer-benefits {
+    position: relative;
+    padding: 27px 0;
+    background: #f8faff;
+    border-top: 1px solid #e8edf5;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.et-benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.et-benefit {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+    padding: 8px 5px;
+}
+
+.et-benefit-icon {
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    font-size: 21px;
+    transition: transform .25s ease;
+}
+
+.et-benefit:hover .et-benefit-icon {
+    transform: translateY(-3px);
+}
+
+.et-benefit-blue {
+    color: #2563eb;
+    background: #dbeafe;
+}
+
+.et-benefit-green {
+    color: #059669;
+    background: #d1fae5;
+}
+
+.et-benefit-orange {
+    color: #ea580c;
+    background: #ffedd5;
+}
+
+.et-benefit-purple {
+    color: #7c3aed;
+    background: #ede9fe;
+}
+
+.et-benefit strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #1e293b;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.et-benefit p {
+    margin: 0;
+    color: #64748b;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   FOOTER MAIN
+========================================================= */
+
+.et-footer-main {
+    padding: 48px 0 42px;
+    background:
+        radial-gradient(circle at 10% 0%, rgba(37, 99, 235, .13), transparent 28%),
+        #101b2e;
+}
+
+.et-footer-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 1fr;
+    gap: 55px;
+}
+
+/* =========================================================
+   COMPANY INFORMATION
+========================================================= */
+
+.et-footer-company {
+    min-width: 0;
+}
+
+.et-footer-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 17px;
+    color: #fff;
+    text-decoration: none;
+}
+
+.et-footer-logo:hover {
+    color: #93c5fd;
+}
+
+.et-logo-icon {
+    width: 43px;
+    height: 43px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    color: #fff;
+    font-size: 22px;
+    box-shadow: 0 5px 15px rgba(37, 99, 235, .25);
+}
+
+.et-footer-logo strong {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -.3px;
+}
+
+.et-footer-company > p {
+    max-width: 360px;
+    margin: 0 0 21px;
+    color: #aab8cb;
+    font-size: 12px;
+    line-height: 1.85;
+}
+
+/* Thông tin liên hệ */
+
+.et-contact-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.et-contact-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: #cbd5e1;
+    font-size: 11px;
+    line-height: 1.65;
+}
+
+.et-contact-list li > i {
+    flex-shrink: 0;
+    width: 17px;
+    margin-top: 2px;
+    color: #60a5fa;
+    font-size: 14px;
+}
+
+.et-contact-list li strong {
+    color: #fff;
+    font-weight: 750;
+}
+
+.et-contact-list .et-footer-address {
+    padding-left: 27px;
+    margin-top: -9px;
+    color: #94a3b8;
+}
+
+/* =========================================================
+   FOOTER LINKS
+========================================================= */
+
+.et-footer-column {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.et-footer-column h3 {
+    position: relative;
+    margin: 4px 0 24px;
+    padding-bottom: 12px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.et-footer-column h3::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 38px;
+    height: 3px;
+    border-radius: 5px;
+    background: #3b82f6;
+}
+
+.et-footer-column a {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 15px;
+    color: #aab8cb;
+    font-size: 12px;
+    line-height: 1.5;
+    text-decoration: none;
+    transition: all .2s ease;
+}
+
+.et-footer-column a::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin-right: 9px;
+    vertical-align: middle;
+    border-radius: 50%;
+    background: #475569;
+    transition: all .2s ease;
+}
+
+.et-footer-column a:hover {
+    color: #60a5fa;
+    transform: translateX(4px);
+}
+
+.et-footer-column a:hover::before {
+    background: #60a5fa;
+}
+
+/* =========================================================
+   FOOTER BOTTOM
+========================================================= */
+
+.et-footer-bottom {
+    border-top: 1px solid rgba(148, 163, 184, .15);
+    background: #0b1424;
+}
+
+.et-footer-bottom-inner {
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.et-footer-bottom p {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.6;
+}
+

@@ -10,6 +10,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductSearchController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\WarrantyController;
 use App\Http\Controllers\GoogleController;
@@ -27,6 +28,8 @@ Route::get('/products', [ProductController::class, 'index'])
 Route::get('/products/{id}', [ProductController::class, 'show'])
     ->name('products.show');
 
+Route::get('/search/products', [ProductSearchController::class, 'suggestions'])
+    ->name('products.search-suggestions');
 // Đăng nhập
 Route::get('/login', [AuthController::class, 'showLogin'])
     ->name('login');
@@ -124,6 +127,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/checkout', [CheckoutController::class, 'store'])
             ->name('checkout.store');
 
+        Route::get('/checkout/vouchers', [CheckoutController::class, 'availableVouchers'])
+            ->name('checkout.vouchers');
+
         Route::post('/checkout/voucher/preview', [CheckoutController::class, 'previewVoucher'])
             ->name('checkout.voucher.preview');
 
@@ -202,6 +208,23 @@ Route::middleware('auth')->group(function () {
     // Đổi mật khẩu
     Route::put('/account/password', [AccountController::class, 'changePassword'])
         ->name('account.password.update');
+
+    // ================= SỔ ĐỊA CHỈ GIAO HÀNG =================
+
+    Route::post('/account/addresses', [AccountController::class, 'storeAddress'])
+        ->name('account.addresses.store');
+
+    Route::put('/account/addresses/{addressId}', [AccountController::class, 'updateAddress'])
+        ->whereNumber('addressId')
+        ->name('account.addresses.update');
+
+    Route::patch('/account/addresses/{addressId}/default', [AccountController::class, 'setDefaultAddress'])
+        ->whereNumber('addressId')
+        ->name('account.addresses.default');
+
+    Route::delete('/account/addresses/{addressId}', [AccountController::class, 'destroyAddress'])
+        ->whereNumber('addressId')
+        ->name('account.addresses.destroy');
 
     // ================= THÔNG BÁO =================
 

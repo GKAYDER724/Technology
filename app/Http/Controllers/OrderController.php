@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Enums\OrderStatus;
 use App\Models\OrderCancellation;
+use App\Services\OrderStatusService;
+use App\Services\OrderTrackingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -102,9 +105,17 @@ class OrderController extends Controller
             ->orderBy('status')
             ->pluck('status');
 
+        // Nhãn tiếng Việt cho từng trạng thái (dùng trong bộ lọc và huy hiệu).
+        $statusLabels = $statuses
+            ->mapWithKeys(fn ($status) => [
+                $status => OrderStatus::fromValue($status)?->customerLabel() ?? $status,
+            ])
+            ->all();
+
         return view('orders.index', [
             'orders' => $orders,
             'statuses' => $statuses,
+            'statusLabels' => $statusLabels,
             'currentStatus' => $statusFilter,
             'keyword' => $keyword,
             'cartCount' => $this->getCartCount(),
@@ -151,9 +162,13 @@ class OrderController extends Controller
             }, 'image')
             ->get();
 
+        // Hành trình giao hàng hiển thị cho khách.
+        $tracking = app(OrderTrackingService::class)->build($order);
+
         return view('orders.show', [
             'order' => $order,
             'items' => $items,
+            'tracking' => $tracking,
             'cartCount' => $this->getCartCount(),
         ]);
     }
@@ -167,12 +182,7 @@ class OrderController extends Controller
             ->where('user_id', Auth::id())
             ->firstOrFail();
 
-        $allowedStatuses = [
-            'pending',
-            'processing',
-            'confirmed',
-            'shipping',
-        ];
+        $allowedStatuses = OrderStatus::cancellable();
 
         $orderStatus = strtolower(trim((string) $order->status));
 
@@ -263,12 +273,7 @@ class OrderController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            $allowedStatuses = [
-                'pending',
-                'processing',
-                'confirmed',
-                'shipping',
-            ];
+            $allowedStatuses = OrderStatus::cancellable();
 
             $orderStatus = strtolower(trim((string) $order->status));
 
@@ -321,61 +326,27 @@ class OrderController extends Controller
 
 
     /**
-     * Khách hàng xác nhận đã nhận được hàng.
+     * Khách hàng xác nhận đã nhận được hàng -> đơn "Giao hàng thành công".
      *
-     * Chỉ chủ sở hữu đơn hàng mới được xác nhận.
-     * Chỉ đơn hàng đang giao (shipping) mới được xác nhận.
+     * Toàn bộ kiểm tra (đúng chủ đơn, đang giao, không vướng yêu cầu hủy)
+     * và ghi lịch sử nằm trong OrderStatusService::confirmReceived().
      */
-    public function confirmReceived($id)
+    public function confirmReceived(OrderStatusService $service, $id)
     {
-        DB::transaction(function () use ($id) {
-            $order = DB::table('orders')
-                ->where('order_id', $id)
-                ->where('user_id', Auth::id())
-                ->lockForUpdate()
-                ->first();
-
-            if (!$order) {
-                abort(404);
-            }
-
-            $currentStatus = strtolower(trim((string) $order->status));
-
-            if ($currentStatus !== 'shipping') {
-                throw ValidationException::withMessages([
-                    'order' => 'Bạn chỉ có thể xác nhận đã nhận hàng khi đơn hàng đang giao.',
-                ]);
-            }
-
-            $updated = DB::table('orders')
-                ->where('order_id', $order->order_id)
-                ->where('user_id', Auth::id())
-                ->where('status', 'shipping')
-                ->update([
-                    'status' => 'completed',
-                ]);
-
-            if ($updated !== 1) {
-                throw ValidationException::withMessages([
-                    'order' => 'Không thể xác nhận đơn hàng. Vui lòng tải lại trang.',
-                ]);
-            }
-
-            DB::table('order_status_histories')->insert([
-                'order_id' => $order->order_id,
-                'old_status' => 'shipping',
-                'new_status' => 'completed',
-                'changed_by' => Auth::id(),
-                'note' => 'Khách hàng xác nhận đã nhận được hàng.',
-                'created_at' => now(),
-            ]);
-        }, 3);
+        try {
+            $service->confirmReceived((int) $id, Auth::user());
+        } catch (ValidationException $e) {
+            return redirect()
+                ->route('orders.show', $id)
+                ->with('error', collect($e->errors())->flatten()->first());
+        }
 
         return redirect()
             ->route('orders.show', $id)
             ->with(
                 'success',
-                'Cảm ơn bạn! Bạn đã xác nhận nhận hàng thành công.'
+                'Cảm ơn bạn! Đơn hàng đã giao thành công.'
             );
     }
 }
+

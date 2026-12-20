@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\OrderStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -24,11 +25,19 @@ class Order extends Model
         'total_amount',
         'payment_method',
         'status',
+        'shipping_carrier',
+        'tracking_code',
+        'estimated_delivery_date',
+        'shipped_at',
+        'completed_at',
     ];
 
 
     protected $casts = [
         'total_amount' => 'decimal:2',
+        'estimated_delivery_date' => 'date',
+        'shipped_at' => 'datetime',
+        'completed_at' => 'datetime',
     ];
 
 
@@ -88,6 +97,20 @@ class Order extends Model
         )->orderBy('created_at');
     }
 
+    // Trạng thái dạng enum (null nếu giá trị không nhận diện được)
+    public function statusEnum(): ?OrderStatus
+    {
+        return OrderStatus::fromValue($this->status);
+    }
+
+    // Đơn đang có yêu cầu hủy chờ Admin duyệt
+    public function hasOpenCancellationRequest(): bool
+    {
+        return $this->cancellation()
+            ->where('status', 'requested')
+            ->exists();
+    }
+
     // Lịch sử phân công nhân viên
     public function assignmentHistories(): HasMany
     {
@@ -98,3 +121,4 @@ class Order extends Model
         )->orderBy('created_at');
     }
 }
+

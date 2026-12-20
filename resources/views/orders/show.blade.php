@@ -26,7 +26,7 @@
         ];
 
         $status = strtolower(trim((string) $order->status));
-        $statusText = $statusLabels[$status] ?? ucfirst($status);
+        $statusText = $tracking['status']->customerLabel();
         $statusClass = $statusClasses[$status] ?? '';
 
         $paymentLabels = [
@@ -83,25 +83,6 @@
 
                 <div class="d-flex align-items-center flex-wrap gap-2">
 
-                    {{-- Nút xác nhận đã nhận hàng --}}
-                    @if ($status === 'shipping')
-                        <form
-                            action="{{ route('orders.confirmReceived', $order->order_id) }}"
-                            method="POST"
-                            onsubmit="return confirm('Bạn xác nhận đã nhận đầy đủ sản phẩm của đơn hàng này?');"
-                        >
-                            @csrf
-
-                            <button
-                                type="submit"
-                                class="btn btn-success rounded-3 px-3"
-                            >
-                                <i class="bi bi-check-circle me-2"></i>
-                                Xác nhận đã nhận hàng
-                            </button>
-                        </form>
-                    @endif
-
                     {{-- Nút yêu cầu hủy đơn --}}
                     @if (
                         !in_array(
@@ -127,27 +108,8 @@
                 </div>
             </section>
 
-            {{-- Trạng thái đơn hàng --}}
-            <section class="order-card tracking-card">
-                <div class="tracking-title">
-                    <h2 class="section-title">
-                        <i class="bi bi-truck"></i>
-                        Trạng thái đơn hàng
-                    </h2>
-                </div>
-
-                <div class="tracking-list">
-                    <div class="tracking-step">
-                        <span class="tracking-dot"></span>
-                        <div>
-                            <strong>{{ $statusText }}</strong>
-                            <span class="tracking-description">
-                                Trạng thái hiện tại của đơn hàng.
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            {{-- Hành trình giao hàng + xác nhận đã nhận hàng --}}
+            @include('orders.partials.tracking', ['order' => $order, 'tracking' => $tracking])
 
             <div class="bottom-grid">
 

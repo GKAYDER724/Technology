@@ -1064,8 +1064,6 @@
         var(--avatar-bg);
 
     border: 2px solid rgba(255, 255, 255, .9);
-    border-radius: 50%;
-
     font-size: 14px;
     font-weight: 850;
     letter-spacing: -.5px;
@@ -1281,3 +1279,1096 @@
     }
 }
 
+/* =====================================================
+   ELECTROTECH - HEADER NOTIFICATION DROPDOWN
+===================================================== */
+
+.et-header .et-notification-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+/* Nút chuông */
+.et-header .et-notification-toggle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    padding: 0;
+    color: #334155;
+    background: #f8fafc;
+    border: 1px solid #e8edf5;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all .22s ease;
+}
+
+.et-header .et-notification-toggle > i {
+    font-size: 21px;
+    transition: transform .22s ease;
+}
+
+.et-header .et-notification-toggle:hover,
+.et-header .et-notification-wrapper.is-open .et-notification-toggle {
+    color: #2563eb;
+    background: #eff6ff;
+    border-color: #bfdbfe;
+}
+
+.et-header .et-notification-toggle:hover > i {
+    transform: rotate(-12deg);
+}
+
+/* Badge số lượng */
+.et-header .et-notification-toggle .et-notification-dot {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    color: #fff;
+    background: #ef4444;
+    border: 2px solid #fff;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 850;
+    line-height: 1;
+}
+
+/* Dropdown */
+.et-header .et-notification-dropdown {
+    position: absolute;
+    z-index: 10050;
+    top: calc(100% + 13px);
+    right: -65px;
+    width: 390px;
+    max-width: calc(100vw - 24px);
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5eaf2;
+    border-radius: 16px;
+    box-shadow: 0 18px 55px rgba(15, 23, 42, .16);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(10px) scale(.98);
+    transform-origin: top right;
+    transition:
+        opacity .22s ease,
+        visibility .22s ease,
+        transform .22s ease;
+}
+
+/* Mũi tên dropdown */
+.et-header .et-notification-dropdown::before {
+    position: absolute;
+    top: -7px;
+    right: 76px;
+    width: 13px;
+    height: 13px;
+    content: "";
+    background: #fff;
+    border-top: 1px solid #e5eaf2;
+    border-left: 1px solid #e5eaf2;
+    transform: rotate(45deg);
+}
+
+/* Trạng thái mở */
+.et-header .et-notification-wrapper.is-open .et-notification-dropdown {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+}
+
+/* Hover trên máy tính */
+@media (hover: hover) and (pointer: fine) {
+    .et-header .et-notification-wrapper:hover .et-notification-dropdown {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Header dropdown */
+.et-header .et-notification-header {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 19px;
+    background:
+        radial-gradient(circle at 100% 0%, rgba(96, 165, 250, .16), transparent 40%),
+        linear-gradient(120deg, #f8fbff, #eff6ff);
+    border-bottom: 1px solid #e8edf5;
+}
+
+.et-header .et-notification-header > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.et-header .et-notification-header strong {
+    color: #172033;
+    font-size: 17px;
+    font-weight: 900;
+}
+
+.et-header .et-notification-header span {
+    color: #64748b;
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.et-header .et-notification-header > i {
+    display: grid;
+    width: 39px;
+    height: 39px;
+    place-items: center;
+    color: #2563eb;
+    background: #fff;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    font-size: 18px;
+}
+
+/* Danh sách */
+.et-header .et-notification-list {
+    max-height: 365px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.et-header .et-notification-list::-webkit-scrollbar {
+    width: 5px;
+}
+
+.et-header .et-notification-list::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+.et-header .et-notification-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 12px 13px;
+    border-bottom: 1px solid #f0f3f8;
+    transition: background .2s ease;
+}
+
+.et-header .et-notification-item:hover {
+    background: #f8faff;
+}
+
+.et-header .et-notification-item.is-unread {
+    background: #f5f9ff;
+}
+
+.et-header .et-notification-item.is-unread:hover {
+    background: #edf5ff;
+}
+
+/* Nội dung từng thông báo */
+.et-header .et-notification-item-link {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    gap: 11px;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+}
+
+.et-header .et-notification-item-icon {
+    display: grid;
+    flex: 0 0 39px;
+    width: 39px;
+    height: 39px;
+    place-items: center;
+    border-radius: 12px;
+    font-size: 17px;
+}
+
+.et-header .et-notification-item-icon.primary {
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+.et-header .et-notification-item-icon.success {
+    color: #16a34a;
+    background: #ecfdf3;
+}
+
+.et-header .et-notification-item-icon.danger {
+    color: #dc2626;
+    background: #fef2f2;
+}
+
+.et-header .et-notification-item-icon.warning {
+    color: #d97706;
+    background: #fffbeb;
+}
+
+.et-header .et-notification-item-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.et-header .et-notification-item-content strong {
+    display: -webkit-box;
+    overflow: hidden;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 650;
+    line-height: 1.6;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.et-header .et-notification-item.is-unread
+.et-notification-item-content strong {
+    color: #172033;
+    font-weight: 800;
+}
+
+.et-header .et-notification-item-content small {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #94a3b8;
+    font-size: 10.5px;
+    font-weight: 600;
+}
+
+.et-header .et-notification-unread-dot {
+    flex: 0 0 8px;
+    width: 8px;
+    height: 8px;
+    margin-top: 15px;
+    background: #2563eb;
+    border-radius: 50%;
+}
+
+/* Nút đánh dấu đã đọc */
+.et-header .et-notification-read-form {
+    flex-shrink: 0;
+}
+
+.et-header .et-notification-read-form button {
+    display: grid;
+    width: 29px;
+    height: 29px;
+    place-items: center;
+    color: #64748b;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.et-header .et-notification-read-form button:hover {
+    color: #fff;
+    background: #16a34a;
+    border-color: #16a34a;
+}
+
+/* Không có thông báo */
+.et-header .et-notification-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 35px 15px;
+    text-align: center;
+}
+
+.et-header .et-notification-empty > span {
+    display: grid;
+    width: 54px;
+    height: 54px;
+    place-items: center;
+    margin-bottom: 12px;
+    color: #64748b;
+    background: #f1f5f9;
+    border-radius: 17px;
+    font-size: 23px;
+}
+
+.et-header .et-notification-empty strong {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.et-header .et-notification-empty small {
+    margin-top: 6px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+/* Footer */
+.et-header .et-notification-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 10px 14px;
+    background: #fff;
+    border-top: 1px solid #edf1f6;
+}
+
+.et-header .et-notification-footer form {
+    margin: 0;
+}
+
+.et-header .et-notification-read-all,
+.et-header .et-notification-view-all {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 37px;
+    color: #2563eb;
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.et-header .et-notification-read-all:hover,
+.et-header .et-notification-view-all:hover {
+    color: #1d4ed8;
+    background: #eff6ff;
+}
+
+/* MOBILE */
+@media (max-width: 576px) {
+    .et-header .et-notification-dropdown {
+        position: fixed;
+        top: 76px;
+        right: 10px;
+        width: 380px;
+        max-width: calc(100vw - 20px);
+        transform-origin: top right;
+    }
+
+    .et-header .et-notification-dropdown::before {
+        right: 88px;
+    }
+
+    .et-header .et-notification-header {
+        padding: 15px;
+    }
+
+    .et-header .et-notification-list {
+        max-height: min(55vh, 360px);
+    }
+}
+
+/* =========================================================
+   ELECTROTECH - FULL MOBILE HEADER DRAWER
+   Giữ nguyên giao diện desktop
+========================================================= */
+
+/* Nút menu chỉ hiển thị trên mobile */
+.et-mobile-menu-toggle,
+.et-mobile-placeholder,
+.et-mobile-overlay,
+.et-mobile-drawer {
+    display: none;
+}
+
+@media (max-width: 767.98px) {
+
+    /* Ẩn topbar trên điện thoại */
+    .et-header .et-topbar {
+        display: none;
+    }
+
+    /* Thanh Header mobile */
+    .et-header .et-main-header-inner {
+        min-height: 66px;
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-top: 9px;
+        padding-bottom: 9px;
+    }
+
+    /* Nút hamburger */
+    .et-mobile-menu-toggle {
+        flex: 0 0 39px;
+        width: 39px;
+        height: 39px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        color: #26364d;
+        background: #f3f6fb;
+        border: 1px solid #e3eaf4;
+        border-radius: 11px;
+        font-size: 25px;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .et-mobile-menu-toggle:hover,
+    .et-mobile-menu-toggle[aria-expanded="true"] {
+        color: #2563eb;
+        background: #eff6ff;
+        border-color: #bfdbfe;
+    }
+
+    /* Logo ở giữa thanh Header */
+    .et-header .et-logo {
+        order: 0;
+        flex: 1;
+        min-width: 0;
+        justify-content: center;
+        margin: 0;
+    }
+
+    .et-header .et-logo-icon {
+        width: 37px;
+        height: 37px;
+        border-radius: 10px;
+        font-size: 20px;
+    }
+
+    .et-header .et-logo-text strong {
+        font-size: 17px;
+    }
+
+    .et-header .et-logo-text small {
+        font-size: 8px;
+    }
+
+    /* Giỏ hàng luôn nằm bên phải */
+    .et-header .et-main-header-inner > .et-cart {
+        order: 0;
+        flex: 0 0 auto;
+        min-height: 39px;
+        gap: 6px;
+        padding: 0 9px;
+        font-size: 11px;
+    }
+
+    .et-header .et-main-header-inner > .et-cart > i {
+        font-size: 18px;
+    }
+
+    /* Các phần tử đã chuyển vào drawer */
+    .et-mobile-placeholder {
+        display: none !important;
+    }
+
+    .et-header .et-main-header-inner > .et-search-wrapper,
+    .et-header .et-main-header-inner > .et-notification-wrapper,
+    .et-header .et-main-header-inner > .et-account-wrapper {
+        display: none;
+    }
+
+    /* Ẩn thanh danh mục ở vị trí desktop */
+    .et-header > .et-category-nav {
+        display: none;
+    }
+
+    /* Lớp nền */
+    .et-mobile-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 10090;
+        display: block;
+        background: rgba(15, 23, 42, .52);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity .28s ease, visibility .28s ease;
+    }
+
+    .et-mobile-overlay.is-visible {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    /* Menu trượt */
+    .et-mobile-drawer {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 10100;
+        width: min(390px, 88vw);
+        max-width: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 15px 0 45px rgba(15, 23, 42, .18);
+        transform: translateX(-105%);
+        visibility: hidden;
+        transition: transform .3s cubic-bezier(.22, .61, .36, 1),
+                    visibility .3s ease;
+        will-change: transform;
+    }
+
+    .et-mobile-drawer.is-open {
+        transform: translateX(0);
+        visibility: visible;
+    }
+
+    /* Đầu menu */
+    .et-mobile-drawer-header {
+        min-height: 70px;
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 17px;
+        border-bottom: 1px solid #e9eef5;
+        background: linear-gradient(120deg, #f8fbff, #fff);
+    }
+
+    .et-mobile-drawer-header .et-logo {
+        justify-content: flex-start;
+        flex: 1;
+    }
+
+    .et-mobile-drawer-close {
+        width: 36px;
+        height: 36px;
+        flex: 0 0 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #64748b;
+        background: #f1f5f9;
+        border: 0;
+        border-radius: 10px;
+        font-size: 17px;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .et-mobile-drawer-close:hover {
+        color: #dc2626;
+        background: #fef2f2;
+    }
+
+    /* Nội dung menu có thể cuộn */
+    .et-mobile-drawer-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 15px;
+        scrollbar-width: thin;
+        scrollbar-color: #cbd5e1 transparent;
+    }
+
+    .et-mobile-drawer-section {
+        margin-bottom: 17px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #edf1f6;
+    }
+
+    .et-mobile-section-heading {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 11px;
+        color: #26364d;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .et-mobile-section-heading > i {
+        color: #2563eb;
+        font-size: 16px;
+    }
+
+    /* Tìm kiếm trong drawer */
+    #etMobileSearchSlot .et-search-wrapper {
+        display: block !important;
+        width: 100%;
+        max-width: none;
+    }
+
+    #etMobileSearchSlot .et-search {
+        height: 44px;
+    }
+
+    #etMobileSearchSlot .et-search button {
+        height: 34px;
+        padding: 0 12px;
+    }
+
+    #etMobileSearchSlot .et-search-suggestions {
+        position: relative;
+        top: auto;
+        left: auto;
+        right: auto;
+        max-height: 280px;
+        margin-top: 8px;
+        box-shadow: 0 8px 25px rgba(15, 23, 42, .09);
+    }
+
+    /* Thông báo trong drawer */
+    #etMobileNotificationSlot .et-notification-wrapper {
+        display: block !important;
+        width: 100%;
+    }
+
+    #etMobileNotificationSlot .et-notification-toggle {
+        width: 100%;
+        height: 43px;
+        justify-content: flex-start;
+        gap: 10px;
+        padding: 0 12px;
+        color: #334155;
+        background: #f8fafc;
+        border: 1px solid #e8edf5;
+        border-radius: 10px;
+    }
+
+    #etMobileNotificationSlot .et-notification-toggle::after {
+        content: "Mở thông báo";
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    #etMobileNotificationSlot .et-notification-toggle .et-notification-dot {
+        top: 5px;
+        right: auto;
+        left: 28px;
+    }
+
+    #etMobileNotificationSlot .et-notification-dropdown {
+        position: relative;
+        top: auto;
+        right: auto;
+        width: 100%;
+        max-width: 100%;
+        margin-top: 9px;
+        transform: none;
+        transform-origin: top;
+        border-radius: 12px;
+    }
+
+    #etMobileNotificationSlot .et-notification-dropdown::before {
+        display: none;
+    }
+
+    #etMobileNotificationSlot .et-notification-wrapper.is-open
+    .et-notification-dropdown {
+        transform: none;
+    }
+
+    #etMobileNotificationSlot .et-notification-header {
+        padding: 12px;
+    }
+
+    #etMobileNotificationSlot .et-notification-header strong {
+        font-size: 14px;
+    }
+
+    #etMobileNotificationSlot .et-notification-list {
+        max-height: 260px;
+    }
+
+    /* Tài khoản trong drawer */
+    #etMobileAccountSlot .et-account-wrapper {
+        display: flex !important;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #etMobileAccountSlot .et-account {
+        width: 100%;
+        max-width: none;
+        min-height: 53px;
+        padding: 7px 10px;
+        border-color: #e5eaf2;
+        border-radius: 10px;
+    }
+
+    #etMobileAccountSlot .et-account-text {
+        max-width: none;
+    }
+
+    #etMobileAccountSlot .et-account-text strong {
+        font-size: 12px;
+    }
+
+    #etMobileAccountSlot .et-account-text small {
+        font-size: 10px;
+    }
+
+    #etMobileAccountSlot .et-account-chevron {
+        display: inline-block;
+    }
+
+    #etMobileAccountSlot .et-account-dropdown {
+        position: static;
+        width: 100%;
+        max-width: none;
+        margin-top: 8px;
+        display: none;
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: none;
+        box-shadow: none;
+        border-radius: 10px;
+    }
+
+    #etMobileAccountSlot .et-account-wrapper.is-open .et-account-dropdown {
+        display: block;
+    }
+
+    /* Danh mục trong drawer */
+    #etMobileCategorySlot > .et-category-nav {
+        display: block !important;
+        border: 0;
+        background: transparent;
+    }
+
+    #etMobileCategorySlot .et-category-inner {
+        min-height: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        overflow: visible;
+        padding: 0;
+    }
+
+    #etMobileCategorySlot .et-category-inner > a {
+        min-height: 42px;
+        display: flex;
+        justify-content: flex-start;
+        padding: 0 10px;
+        color: #475569;
+        border-bottom: 1px solid #f0f3f8;
+        font-size: 12px;
+        font-weight: 650;
+        white-space: normal;
+    }
+
+    #etMobileCategorySlot .et-category-inner > a::after {
+        display: none;
+    }
+
+    #etMobileCategorySlot .et-category-inner > a:hover {
+        color: #2563eb;
+        background: #f5f8ff;
+    }
+
+    #etMobileCategorySlot .et-category-inner .category-hidden {
+        display: none !important;
+    }
+
+    #etMobileCategorySlot .et-category-inner.categories-expanded .category-hidden {
+        display: flex !important;
+    }
+
+    #etMobileCategorySlot .et-category-inner .et-nav-spacer,
+    #etMobileCategorySlot .et-category-inner > .et-nav-spacer ~ a {
+        display: none !important;
+    }
+
+    #etMobileCategorySlot .et-category-inner .et-nav-category-toggle {
+        width: 100%;
+        min-height: 40px;
+        justify-content: center;
+        margin-top: 8px;
+        font-size: 12px;
+    }
+
+    /* Liên kết nhanh */
+    .et-mobile-quick-links {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .et-mobile-quick-links > a {
+        min-height: 43px;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 0 10px;
+        color: #475569;
+        border-radius: 9px;
+        font-size: 12px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: all .2s ease;
+    }
+
+    .et-mobile-quick-links > a > i:first-child {
+        width: 19px;
+        color: #64748b;
+        font-size: 16px;
+        text-align: center;
+    }
+
+    .et-mobile-quick-links > a > i:last-child {
+        margin-left: auto;
+        color: #a0acbd;
+        font-size: 11px;
+    }
+
+    .et-mobile-quick-links > a:hover {
+        color: #2563eb;
+        background: #f1f6ff;
+    }
+
+    .et-mobile-quick-links > a:hover > i:first-child {
+        color: #2563eb;
+    }
+
+    .et-mobile-drawer-footer {
+        padding: 13px 5px 5px;
+        color: #94a3b8;
+        font-size: 10px;
+        text-align: center;
+    }
+
+    .et-mobile-drawer-footer i {
+        margin-right: 4px;
+        color: #16a34a;
+    }
+
+    /* Không cho trang nền cuộn khi drawer mở */
+    body.et-mobile-menu-open {
+        overflow: hidden;
+        touch-action: none;
+    }
+}
+
+/* Màn hình rất nhỏ */
+@media (max-width: 360px) {
+    .et-header .et-main-header-inner {
+        gap: 7px;
+    }
+
+    .et-mobile-menu-toggle {
+        width: 35px;
+        height: 37px;
+        flex-basis: 35px;
+    }
+
+    .et-header .et-main-header-inner > .et-cart {
+        padding: 0 7px;
+    }
+
+    .et-header .et-logo {
+        gap: 5px;
+    }
+
+    .et-header .et-logo-text strong {
+        font-size: 15px;
+    }
+}
+
+/* Tôn trọng cài đặt giảm chuyển động */
+@media (prefers-reduced-motion: reduce) {
+    .et-mobile-drawer,
+    .et-mobile-overlay {
+        transition: none !important;
+    }
+}
+
+/* =====================================================
+   FIX MOBILE DRAWER - THÔNG BÁO VÀ TÀI KHOẢN
+   ===================================================== */
+
+@media (max-width: 767.98px) {
+
+    /* ---------- THÔNG BÁO ---------- */
+
+    #etMobileNotificationSlot {
+        width: 100%;
+    }
+
+    #etMobileNotificationSlot .et-notification-wrapper {
+        display: block !important;
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    #etMobileNotificationSlot .et-notification-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        background: #fff;
+        color: #1f2937;
+    }
+
+    #etMobileNotificationSlot .et-notification-dropdown {
+        display: none;
+        position: static !important;
+        inset: auto !important;
+        transform: none !important;
+        width: 100% !important;
+        max-width: 100%;
+        min-width: 0;
+        height: auto;
+        max-height: none;
+        margin-top: 10px;
+        padding: 0;
+        visibility: visible;
+        opacity: 1;
+        box-shadow: none;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    #etMobileNotificationSlot .et-notification-wrapper.is-open
+    .et-notification-dropdown {
+        display: block !important;
+    }
+
+    #etMobileNotificationSlot .et-notification-list {
+        max-height: 320px;
+        overflow-y: auto;
+    }
+
+    #etMobileNotificationSlot .et-notification-item {
+        width: 100%;
+    }
+
+    #etMobileNotificationSlot .et-notification-footer {
+        position: static;
+        width: 100%;
+    }
+
+
+    /* ---------- TÀI KHOẢN ---------- */
+
+    #etMobileAccountSlot {
+        width: 100%;
+    }
+
+    #etMobileAccountSlot .et-account-wrapper {
+        display: block !important;
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    #etMobileAccountSlot .et-account {
+        display: flex !important;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 12px;
+        width: 100%;
+        min-height: 64px;
+        padding: 10px 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        background: #fff;
+        color: #1f2937;
+        text-align: left;
+    }
+
+    #etMobileAccountSlot .et-account-text {
+        display: flex !important;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+        visibility: visible;
+        opacity: 1;
+    }
+
+    #etMobileAccountSlot .et-account-text strong {
+        display: block;
+        color: #111827;
+        font-size: 14px;
+        visibility: visible;
+    }
+
+    #etMobileAccountSlot .et-account-text small {
+        display: block;
+        color: #6b7280;
+        font-size: 12px;
+        visibility: visible;
+    }
+
+    #etMobileAccountSlot .et-account-chevron {
+        margin-left: auto;
+    }
+
+    #etMobileAccountSlot .et-account-dropdown {
+        display: none;
+        position: static !important;
+        inset: auto !important;
+        transform: none !important;
+        width: 100% !important;
+        max-width: 100%;
+        min-width: 0;
+        height: auto;
+        margin-top: 10px;
+        box-shadow: none;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        visibility: visible;
+        opacity: 1;
+    }
+
+    #etMobileAccountSlot .et-account-wrapper.is-open
+    .et-account-dropdown {
+        display: block !important;
+    }
+
+    #etMobileAccountSlot .et-dropdown-profile,
+    #etMobileAccountSlot .et-dropdown-links,
+    #etMobileAccountSlot .et-dropdown-logout {
+        display: block;
+        width: 100%;
+    }
+
+    #etMobileAccountSlot .et-dropdown-links a,
+    #etMobileAccountSlot .et-logout-btn {
+        display: flex;
+        align-items: center;
+        width: 100%;
+    }
+}

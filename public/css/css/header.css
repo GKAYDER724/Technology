@@ -2372,3 +2372,21 @@
         width: 100%;
     }
 }
+/* =========================================
+   ELECTROTECH - FIX ACCOUNT DROPDOWN DESKTOP
+========================================= */
+
+@media (min-width: 768px) {
+    .et-account-wrapper {
+        position: relative;
+    }
+
+    .et-account-wrapper.is-open .et-account-dropdown {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        transform: translateY(0) !important;
+        z-index: 9999;
+    }
+}

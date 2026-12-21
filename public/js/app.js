@@ -322,51 +322,51 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // 12. Account Dropdown Menu
-    const accountWrapper = document.querySelector('.et-account-wrapper');
-    const accountToggle = document.getElementById('etAccountToggle');
+    // const accountWrapper = document.querySelector('.et-account-wrapper');
+    // const accountToggle = document.getElementById('etAccountToggle');
 
-    if (accountWrapper && accountToggle) {
-        const accountDropdown = document.getElementById(
-            'etAccountDropdown'
-        );
+    // if (accountWrapper && accountToggle) {
+    //     const accountDropdown = document.getElementById(
+    //         'etAccountDropdown'
+    //     );
 
-        function closeAccountDropdown() {
-            accountWrapper.classList.remove('is-open');
+    //     function closeAccountDropdown() {
+    //         accountWrapper.classList.remove('is-open');
 
-            accountToggle.setAttribute('aria-expanded', 'false');
-        }
+    //         accountToggle.setAttribute('aria-expanded', 'false');
+    //     }
 
-        accountToggle.addEventListener('click', function (event) {
-            event.preventDefault();
-            event.stopPropagation();
+    //     accountToggle.addEventListener('click', function (event) {
+    //         event.preventDefault();
+    //         event.stopPropagation();
 
-            const isOpen = accountWrapper.classList.toggle('is-open');
+    //         const isOpen = accountWrapper.classList.toggle('is-open');
 
-            accountToggle.setAttribute(
-                'aria-expanded',
-                String(isOpen)
-            );
-        });
+    //         accountToggle.setAttribute(
+    //             'aria-expanded',
+    //             String(isOpen)
+    //         );
+    //     });
 
-        if (accountDropdown) {
-            accountDropdown.addEventListener('click', function (event) {
-                event.stopPropagation();
-            });
-        }
+    //     if (accountDropdown) {
+    //         accountDropdown.addEventListener('click', function (event) {
+    //             event.stopPropagation();
+    //         });
+    //     }
 
-        document.addEventListener('click', function (event) {
-            if (!accountWrapper.contains(event.target)) {
-                closeAccountDropdown();
-            }
-        });
+    //     document.addEventListener('click', function (event) {
+    //         if (!accountWrapper.contains(event.target)) {
+    //             closeAccountDropdown();
+    //         }
+    //     });
 
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape') {
-                closeAccountDropdown();
-                accountToggle.focus();
-            }
-        });
-    }
+    //     document.addEventListener('keydown', function (event) {
+    //         if (event.key === 'Escape') {
+    //             closeAccountDropdown();
+    //             accountToggle.focus();
+    //         }
+    //     });
+    // }
 
     const passwordForm = document.getElementById('profile-password-form');
 

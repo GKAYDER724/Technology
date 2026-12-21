@@ -34,7 +34,7 @@ class ProductVariant extends Model
             Product::class,
             'product_id',
             'product_id'
-        );
+        )->withTrashed();
     }
 
     /**

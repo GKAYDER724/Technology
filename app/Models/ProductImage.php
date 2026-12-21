@@ -15,7 +15,6 @@ class ProductImage extends Model
 
     protected $guarded = [];
 
-
     protected $casts = [
         'is_primary' => 'boolean',
     ];
@@ -24,11 +23,11 @@ class ProductImage extends Model
      * Hình ảnh thuộc một sản phẩm.
      */
     public function product(): BelongsTo
-    {
-        return $this->belongsTo(
-            Product::class,
-            'product_id',
-            'product_id'
-        );
-    }
+{
+    return $this->belongsTo(
+        Product::class,
+        'product_id',
+        'product_id'
+    )->withTrashed();
+}
 }

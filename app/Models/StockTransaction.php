@@ -23,13 +23,13 @@ class StockTransaction extends Model
     ];
 
     public function product(): BelongsTo
-    {
-        return $this->belongsTo(
-            Product::class,
-            'product_id',
-            'product_id'
-        );
-    }
+{
+    return $this->belongsTo(
+        Product::class,
+        'product_id',
+        'product_id'
+    )->withTrashed();
+}
 
     public function variant(): BelongsTo
     {

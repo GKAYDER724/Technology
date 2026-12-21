@@ -15,6 +15,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use App\Filament\Resources\Products\Pages\TrashedProducts;
 
 class ProductResource extends Resource
 {
@@ -53,12 +54,13 @@ class ProductResource extends Resource
     }
 
     public static function getPages(): array
-    {
-        return [
-            'index' => ListProducts::route('/'),
-            'create' => CreateProduct::route('/create'),
-            'view' => ViewProduct::route('/{record}'),
-            'edit' => EditProduct::route('/{record}/edit'),
-        ];
-    }
+{
+    return [
+        'index' => ListProducts::route('/'),
+        'create' => CreateProduct::route('/create'),
+        'trash' => TrashedProducts::route('/trash'),
+        'view' => ViewProduct::route('/{record}'),
+        'edit' => EditProduct::route('/{record}/edit'),
+    ];
+}
 }

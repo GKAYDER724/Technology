@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Categories\Tables;
 
+use Alareqi\FilamentTree\Columns\TreeColumn;
 use App\Models\Category;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -22,15 +23,15 @@ class CategoriesTable
                     ->withCount(['products', 'children'])
             )
             ->columns([
-                TextColumn::make('category_id')
-                    ->label('Mã danh mục')
-                    ->sortable(),
-
-                TextColumn::make('name')
+                TreeColumn::make('name')
                     ->label('Tên danh mục')
                     ->searchable()
                     ->sortable()
                     ->weight('medium'),
+
+                TextColumn::make('category_id')
+                    ->label('Mã danh mục')
+                    ->sortable(),
 
                 TextColumn::make('parent.name')
                     ->label('Danh mục cha')
@@ -130,6 +131,12 @@ class CategoriesTable
                     })
                     ->successNotificationTitle('Đã cập nhật trạng thái danh mục'),
             ])
-            ->defaultSort('category_id', 'asc');
+            ->defaultSort('category_id', 'asc')
+            ->tree(
+                parentColumn: 'parent_id',
+                treeColumn: 'name',
+                rootValue: null,
+                defaultExpanded: true,
+            );
     }
 }

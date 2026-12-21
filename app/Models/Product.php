@@ -7,9 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
 {
+    use SoftDeletes;
+
     protected $table = 'products';
 
     protected $primaryKey = 'product_id';
@@ -52,10 +55,16 @@ class Product extends Model
      */
     public function images(): HasMany
     {
-        return $this->hasMany(ProductImage::class, 'product_id', 'product_id');
+        return $this->hasMany(
+            ProductImage::class,
+            'product_id',
+            'product_id'
+        );
     }
 
-    // Lấy ảnh đại diện chính
+    /**
+     * Lấy ảnh đại diện chính.
+     */
     public function primaryImage(): HasOne
     {
         return $this->hasOne(
@@ -68,21 +77,22 @@ class Product extends Model
     public function syncTotalStock(): void
     {
         if ($this->variants()->exists()) {
-
             $totalStock = $this->variants()->sum('stock');
 
             $this->updateQuietly([
-                'stock' => $totalStock
+                'stock' => $totalStock,
             ]);
         }
     }
 
-
-    // Hoàn kho sản phẩm
+    /**
+     * Hoàn kho sản phẩm.
+     */
     public function restoreStock(int $quantity): void
     {
         $this->increment('stock', $quantity);
     }
+
     public function stockTransactions(): HasMany
     {
         return $this->hasMany(
@@ -104,12 +114,18 @@ class Product extends Model
     }
 
     /**
-     * Khoảng giá của các biến thể: ['min' => ?float, 'max' => ?float].
-     * $attribute: 'price' (giá gốc) | 'sale_price' | 'effective_price' (giá bán thực tế).
+     * Khoảng giá của các biến thể:
+     * ['min' => ?float, 'max' => ?float].
+     *
+     * $attribute: price | sale_price | effective_price.
      */
-    public function variantPriceRange(string $attribute = 'price', bool $onlyActive = false): array
-    {
-        $variants = $this->relationLoaded('variants') ? $this->variants : $this->variants()->get();
+    public function variantPriceRange(
+        string $attribute = 'price',
+        bool $onlyActive = false
+    ): array {
+        $variants = $this->relationLoaded('variants')
+            ? $this->variants
+            : $this->variants()->get();
 
         if ($onlyActive) {
             $variants = $variants->where('status', 'active');
@@ -126,33 +142,47 @@ class Product extends Model
         ];
     }
 
-    /** Ảnh đại diện: ảnh chính → ảnh đầu thư viện → ảnh đầu tiên của nhóm ảnh theo màu. */
+    /**
+     * Ảnh đại diện:
+     * ảnh chính → ảnh đầu thư viện → ảnh đầu tiên của nhóm ảnh theo màu.
+     */
     public function getThumbnailUrlAttribute(): ?string
     {
-        $images = $this->relationLoaded('images') ? $this->images : $this->images()->get();
+        $images = $this->relationLoaded('images')
+            ? $this->images
+            : $this->images()->get();
 
         return $images->firstWhere('is_primary', true)?->image
             ?? $images->first()?->image
             ?? VariantMatrix::firstImage($this->attribute_config);
     }
 
-    /** Ô màu cho storefront: ['Màu sắc' => ['Đen' => '#111827', ...]] */
+    /**
+     * Ô màu cho storefront.
+     */
     public function colorSwatches(): array
     {
         return VariantMatrix::swatches($this->attribute_config);
     }
 
     /**
-     * Biến thể chọn sẵn khi khách vào trang (giống "Default Form Values" của Woo):
-     * biến thể đang bán khớp mọi giá trị chọn sẵn; không có thì lấy biến thể đang bán đầu tiên.
+     * Biến thể chọn sẵn khi khách vào trang:
+     * biến thể đang bán khớp mọi giá trị chọn sẵn;
+     * không có thì lấy biến thể đang bán đầu tiên.
      */
     public function getDefaultVariantAttribute(): ?ProductVariant
     {
-        $variants = ($this->relationLoaded('variants') ? $this->variants : $this->variants()->get())
-            ->where('status', 'active');
+        $variants = (
+            $this->relationLoaded('variants')
+                ? $this->variants
+                : $this->variants()->get()
+        )->where('status', 'active');
 
         return $variants->first(
-            fn (ProductVariant $v) => VariantMatrix::matchesDefaults($this->attribute_config, (array) $v->attribute_values)
+            fn (ProductVariant $v) => VariantMatrix::matchesDefaults(
+                $this->attribute_config,
+                (array) $v->attribute_values
+            )
         ) ?? $variants->first();
     }
 }

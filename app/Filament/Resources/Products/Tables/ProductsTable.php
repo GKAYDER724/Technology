@@ -11,6 +11,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\DB;
+use Filament\Actions\DeleteAction;
 
 class ProductsTable
 {
@@ -118,12 +119,22 @@ class ProductsTable
                         'hidden' => 'Đang ẩn',
                     ]),
             ])
-            ->recordActions([
+                        ->recordActions([
                 ViewAction::make()
                     ->label('Xem'),
 
                 EditAction::make()
                     ->label('Chỉnh sửa'),
+
+                DeleteAction::make()
+                    ->label('Chuyển vào thùng rác')
+                    ->modalHeading('Chuyển sản phẩm vào thùng rác')
+                    ->modalDescription('Sản phẩm sẽ được chuyển vào thùng rác. Bạn có 5 phút để khôi phục trước khi hệ thống xét xóa tự động.')
+                    ->visible(fn (): bool => (int) auth()->user()?->role_id === 1)
+                    ->authorize(fn (Product $record): bool =>
+                        (int) auth()->user()?->role_id === 1
+                        && ! $record->trashed()
+                    ),
             ])
             ->toolbarActions([]);
     }
